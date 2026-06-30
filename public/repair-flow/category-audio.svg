@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+  <defs>
+    <linearGradient id="bench" x1="72" y1="38" x2="568" y2="382" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fffaf2"/>
+      <stop offset="1" stop-color="#f7f1e7"/>
+    </linearGradient>
+    <radialGradient id="warm" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(478 112) rotate(126) scale(272 330)">
+      <stop stop-color="#d99455" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#d99455" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="0" y="0" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#17201d" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect width="640" height="420" rx="36" fill="url(#bench)"/>
+  <rect width="640" height="420" rx="36" fill="url(#warm)"/>
+  <path d="M86 322C158 282 224 284 303 310C379 335 459 344 552 292" stroke="#dfd5c8" stroke-width="18" stroke-linecap="round" opacity="0.48"/>
+  <circle cx="102" cy="88" r="34" fill="#d99455" opacity="0.14"/>
+  <circle cx="546" cy="318" r="48" fill="#17201d" opacity="0.08"/>
+  <g filter="url(#shadow)">
+    <path d="M222 142C196 158 184 187 193 218C201 247 227 270 258 272" stroke="#17201d" stroke-width="22" stroke-linecap="round"/>
+    <path d="M418 142C444 158 456 187 447 218C439 247 413 270 382 272" stroke="#17201d" stroke-width="22" stroke-linecap="round"/>
+    <rect x="164" y="212" width="76" height="106" rx="34" fill="#2f423b"/>
+    <rect x="400" y="212" width="76" height="106" rx="34" fill="#2f423b"/>
+    <rect x="284" y="104" width="72" height="188" rx="34" fill="#17201d"/>
+    <circle cx="320" cy="206" r="58" fill="#d99455" opacity="0.12"/>
+  </g>
+</svg>

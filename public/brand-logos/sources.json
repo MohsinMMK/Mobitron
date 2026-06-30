@@ -1,0 +1,356 @@
+[
+  {
+    "slug": "acer",
+    "name": "Acer",
+    "sourceUrl": "https://www.acer.com/logo-acer.png",
+    "retrievedFrom": "https://www.acer.com/in-en"
+  },
+  {
+    "slug": "amazfit",
+    "name": "Amazfit",
+    "sourceUrl": "https://www.amazfit.com/cdn/shop/files/logo_32x32.jpg?v=1726728749",
+    "retrievedFrom": "https://www.amazfit.com/"
+  },
+  {
+    "slug": "apple",
+    "name": "Apple",
+    "sourceUrl": "https://www.apple.com/apple-touch-icon.png",
+    "retrievedFrom": "https://www.apple.com/legal/sales-support/certification/docs/logo_guidelines.pdf"
+  },
+  {
+    "slug": "asus",
+    "name": "Asus",
+    "sourceUrl": "https://www.asus.com/media/img/2017/images/n-logo-asus.svg",
+    "retrievedFrom": "https://www.asus.com/in/"
+  },
+  {
+    "slug": "avita",
+    "name": "Avita",
+    "sourceUrl": "https://www.avita.com/favicon.ico",
+    "retrievedFrom": "https://www.avita.com/in/"
+  },
+  {
+    "slug": "beats",
+    "name": "Beats",
+    "sourceUrl": "https://www.beatsbydre.com/assets/resources/images/beats_logo.png",
+    "retrievedFrom": "https://www.beatsbydre.com/"
+  },
+  {
+    "slug": "boat",
+    "name": "boAt",
+    "sourceUrl": "https://www.boat-lifestyle.com/cdn/shop/files/boAt_logo_black_24889e30-925c-4185-a028-9fef497a8e44.svg?v=1732879339",
+    "retrievedFrom": "https://www.boat-lifestyle.com/"
+  },
+  {
+    "slug": "bose",
+    "name": "Bose",
+    "sourceUrl": "https://www.bose.com/on/demandware.static/Sites-Bose_US-Site/-/default/dw9a40ef65/images/logo.svg",
+    "retrievedFrom": "https://www.bose.com/home"
+  },
+  {
+    "slug": "boult",
+    "name": "Boult",
+    "sourceUrl": "https://goboult.co.in/cdn/shop/files/new_website_logo_3a14c34b-4c3d-473d-8e7a-bf28f8d8db00_500x.png?v=1766048119",
+    "retrievedFrom": "https://goboult.co.in/"
+  },
+  {
+    "slug": "crossbeats",
+    "name": "Crossbeats",
+    "sourceUrl": "https://crossbeats.com/cdn/shop/files/Logo_Color_312843d6-1a0e-45d3-b998-517f402a39eb.png?v=1674192349",
+    "retrievedFrom": "https://crossbeats.com/"
+  },
+  {
+    "slug": "cultsport",
+    "name": "Cultsport",
+    "sourceUrl": "https://cultstore.com/cdn/shop/files/cult-logo.png?v=1727173449&width=130",
+    "retrievedFrom": "https://cultstore.com/"
+  },
+  {
+    "slug": "dell",
+    "name": "Dell",
+    "sourceUrl": "https://www.delldesignsystem.com/images/DellTech_Logo_mobile.svg",
+    "retrievedFrom": "https://www.delldesignsystem.com/partners/brand"
+  },
+  {
+    "slug": "dynabook",
+    "name": "Dynabook",
+    "sourceUrl": "https://asia.dynabook.com/assets_new/images/new-logo.png",
+    "retrievedFrom": "https://asia.dynabook.com/"
+  },
+  {
+    "slug": "fastrack",
+    "name": "Fastrack",
+    "sourceUrl": "https://www.fastrack.in/favicon.ico",
+    "retrievedFrom": "https://www.fastrack.in/"
+  },
+  {
+    "slug": "fire-boltt",
+    "name": "Fire-Boltt",
+    "sourceUrl": "https://www.fireboltt.com/cdn/shop/files/Fireboltt_logo-white_200x.png?v=1765798289",
+    "retrievedFrom": "https://www.fireboltt.com/"
+  },
+  {
+    "slug": "fitbit",
+    "name": "Fitbit",
+    "sourceUrl": "https://www.gstatic.com/store/images/favicons/favicon_gstore_96px_new.png",
+    "retrievedFrom": "https://www.fitbit.com/global/in/home"
+  },
+  {
+    "slug": "fossil",
+    "name": "Fossil",
+    "sourceUrl": "https://www.fossil.in/assets/images/Fossil_TYPELogo-1C_Black.svg",
+    "retrievedFrom": "https://www.fossil.in/"
+  },
+  {
+    "slug": "fujitsu",
+    "name": "Fujitsu",
+    "sourceUrl": "https://global.fujitsu/-/media/Project/Fujitsu/Fujitsu-HQ/assets/img/logo-fujitsu.svg?rev=e2b407d69a85407fade55f71f6e06af3&hash=429F74EE7FA9AF5CB7772EA57F57FF8E",
+    "retrievedFrom": "https://global.fujitsu/en-global"
+  },
+  {
+    "slug": "garmin",
+    "name": "Garmin",
+    "sourceUrl": "https://res.garmin.com/www/garmin-style-guide/resources__garmin-logo-without-delta.svg",
+    "retrievedFrom": "https://www.garmin.com/en-US/creative/styleguide/"
+  },
+  {
+    "slug": "gigabyte",
+    "name": "Gigabyte",
+    "sourceUrl": "https://www.gigabyte.com/iisApplicationNuxt/Images/common/Apple-touch-icon-v20230116.png",
+    "retrievedFrom": "https://www.gigabyte.com/"
+  },
+  {
+    "slug": "google",
+    "name": "Google Pixel",
+    "sourceUrl": "https://www.google.com/images/branding/googleg/1x/googleg_standard_color_128dp.png",
+    "retrievedFrom": "https://developers.google.com/identity/branding-guidelines"
+  },
+  {
+    "slug": "harman-kardon",
+    "name": "Harman Kardon",
+    "sourceUrl": "https://www.harmankardon.com/favicon.ico",
+    "retrievedFrom": "https://www.harmankardon.com/"
+  },
+  {
+    "slug": "honor",
+    "name": "Honor",
+    "sourceUrl": "https://www-file.honor.com/content/dam/honor/common/logo/honor-logo-black.svg",
+    "retrievedFrom": "https://www.honor.com/in/"
+  },
+  {
+    "slug": "hp",
+    "name": "HP",
+    "sourceUrl": "https://www.hp.com/content/dam/sites/worldwide/hp-information/visual-identity/logo-with-white-background-spacing-alignment@2x.png",
+    "retrievedFrom": "https://www.hp.com/us-en/hp-information/brandcentral/our-visual-identity.html"
+  },
+  {
+    "slug": "huawei",
+    "name": "Huawei",
+    "sourceUrl": "https://consumer.huawei.com/content/dam/huawei-cbg-site/common/huawei-logo.png",
+    "retrievedFrom": "https://consumer.huawei.com/in/"
+  },
+  {
+    "slug": "infinix",
+    "name": "Infinix",
+    "sourceUrl": "https://www.infinixmobility.com/_nuxt/img/footerlogo.99b6809.png",
+    "retrievedFrom": "https://www.infinixmobility.com/"
+  },
+  {
+    "slug": "iqoo",
+    "name": "iQOO",
+    "sourceUrl": "https://in-exstatic-vivofs.vivo.com/gdHFRinHEMrj3yPG/1681199333723/3e0b665793b8e3aa4743fc8137ee311e.svg",
+    "retrievedFrom": "https://www.iqoo.com/in"
+  },
+  {
+    "slug": "itel",
+    "name": "Itel",
+    "sourceUrl": "https://www.itel-india.com/itel.svg",
+    "retrievedFrom": "https://www.itel-india.com/"
+  },
+  {
+    "slug": "jabra",
+    "name": "Jabra",
+    "sourceUrl": "https://www.jabra.com/-/media/Images/OpenGraph/jabra_logo.jpg?h=630&iar=0&w=1200&hash=7AE57EEC1C55134004E15F262EFA87CF",
+    "retrievedFrom": "https://www.jabra.com/"
+  },
+  {
+    "slug": "jbl",
+    "name": "JBL",
+    "sourceUrl": "https://www.jbl.com/favicon.ico",
+    "retrievedFrom": "https://www.jbl.com/"
+  },
+  {
+    "slug": "lava",
+    "name": "Lava",
+    "sourceUrl": "https://www.lavamobiles.com/assets/img/favicon.png",
+    "retrievedFrom": "https://www.lavamobiles.com/"
+  },
+  {
+    "slug": "lenovo",
+    "name": "Lenovo",
+    "sourceUrl": "https://news.lenovo.com/wp-content/themes/hw-boilerplate-four-quarters/assets/images/logo-horizontal-transparent.svg",
+    "retrievedFrom": "https://news.lenovo.com/press-kits/"
+  },
+  {
+    "slug": "lg",
+    "name": "LG",
+    "sourceUrl": "https://www.lg.com/content/dam/lge/common/logo/logo-lg-100-44.svg",
+    "retrievedFrom": "https://www.lg.com/in/"
+  },
+  {
+    "slug": "marshall",
+    "name": "Marshall",
+    "sourceUrl": "https://www.marshall.com/mobify/bundle/3481/static/img/Marshall-logo.png",
+    "retrievedFrom": "https://www.marshall.com/in/en"
+  },
+  {
+    "slug": "micromax",
+    "name": "Micromax",
+    "sourceUrl": "https://micromaxinfo.com/wp-content/uploads/2026/01/MMX-Logo-Orange-without-tagline-1024x209.png",
+    "retrievedFrom": "https://micromaxinfo.com/"
+  },
+  {
+    "slug": "microsoft",
+    "name": "Microsoft",
+    "sourceUrl": "https://uhf.microsoft.com/images/microsoft/RE1Mu3b.png",
+    "retrievedFrom": "https://www.microsoft.com/en-in/"
+  },
+  {
+    "slug": "motorola",
+    "name": "Motorola",
+    "sourceUrl": "https://motorolain.vtexassets.com/arquivos/motorola-logo.png",
+    "retrievedFrom": "https://www.motorola.in/"
+  },
+  {
+    "slug": "msi",
+    "name": "MSI",
+    "sourceUrl": "https://storage-asset.msi.com/frontend/imgs/logo-footer.png",
+    "retrievedFrom": "https://in.msi.com/"
+  },
+  {
+    "slug": "noise",
+    "name": "Noise",
+    "sourceUrl": "https://www.gonoise.com/cdn/shop/files/logonameblack_0815a646-5ace-405a-bd13-66c1f3c89f04_grande.png?v=1614338191",
+    "retrievedFrom": "https://www.gonoise.com/"
+  },
+  {
+    "slug": "nokia",
+    "name": "Nokia",
+    "sourceUrl": "https://www.nokia.com/themes/custom/onenokia_reskin/logo.svg",
+    "retrievedFrom": "https://www.nokia.com/support/licensed-products/"
+  },
+  {
+    "slug": "nothing",
+    "name": "Nothing",
+    "sourceUrl": "https://cdn.shopify.com/s/files/1/0376/5420/0459/files/LOGO_400X200_0b0683f1-5666-4cc5-9b12-996061e29fd1.png?v=1666624074",
+    "retrievedFrom": "https://nothing.tech/"
+  },
+  {
+    "slug": "oneplus",
+    "name": "OnePlus",
+    "sourceUrl": "https://www.oneplus.com/content/dam/oasis/page/common/logo/OnePlus_Logo.png",
+    "retrievedFrom": "https://www.oneplus.com/us/brand/asset"
+  },
+  {
+    "slug": "oppo",
+    "name": "Oppo",
+    "sourceUrl": "https://www.oppo.com/jimu/oppo-site-nav/resources/images/svg/brand-icon-en-dark.svg",
+    "retrievedFrom": "https://www.oppo.com/in/"
+  },
+  {
+    "slug": "panasonic",
+    "name": "Panasonic",
+    "sourceUrl": "https://www.panasonic.com/content/dam/panasonic/common/plogo-horizontal.svg",
+    "retrievedFrom": "https://www.panasonic.com/in/"
+  },
+  {
+    "slug": "pebble",
+    "name": "Pebble",
+    "sourceUrl": "https://www.pebblecart.com/cdn/shop/files/Pebble_Logo-2.png?v=1669287881&width=300",
+    "retrievedFrom": "https://www.pebblecart.com/"
+  },
+  {
+    "slug": "poco",
+    "name": "Poco",
+    "sourceUrl": "https://i01.appmifile.com/webfile/globalimg/poco/logo.svg",
+    "retrievedFrom": "https://www.po.co/global/"
+  },
+  {
+    "slug": "portronics",
+    "name": "Portronics",
+    "sourceUrl": "https://www.portronics.com/cdn/shop/files/logo_f6f5e2d7-11ef-46f4-b9b8-4d4c99fe098f.png?v=1707295711&width=600",
+    "retrievedFrom": "https://www.portronics.com/"
+  },
+  {
+    "slug": "razer",
+    "name": "Razer",
+    "sourceUrl": "https://assets2.razerzone.com/images/phoenix/razer-ths-logo.svg",
+    "retrievedFrom": "https://www.razer.com/"
+  },
+  {
+    "slug": "realme",
+    "name": "Realme",
+    "sourceUrl": "https://www.realme.com/favicon.ico",
+    "retrievedFrom": "https://www.realme.com/in/"
+  },
+  {
+    "slug": "samsung",
+    "name": "Samsung",
+    "sourceUrl": "https://images.samsung.com/is/image/samsung/assets/global/about-us/brand/logo/300_186_2.png?$568_N_PNG$",
+    "retrievedFrom": "https://www.samsung.com/us/about-us/brand-identity/logo/"
+  },
+  {
+    "slug": "sennheiser",
+    "name": "Sennheiser",
+    "sourceUrl": "https://spares.sennheiser.com/assets/default/img/sennheiser_logo.svg",
+    "retrievedFrom": "https://spares.sennheiser.com/"
+  },
+  {
+    "slug": "skullcandy",
+    "name": "Skullcandy",
+    "sourceUrl": "https://www.skullcandy.com/cdn/shop/files/skdylogosvg.svg?v=1710432982",
+    "retrievedFrom": "https://www.skullcandy.com/"
+  },
+  {
+    "slug": "sony",
+    "name": "Sony",
+    "sourceUrl": "https://www.account.sony.com/webdata/assets/images/sony-text-logo-mobile.svg",
+    "retrievedFrom": "https://www.sony.com/"
+  },
+  {
+    "slug": "soundcore",
+    "name": "Soundcore",
+    "sourceUrl": "https://cdn.shopify.com/s/files/1/0501/7678/6607/files/logo-d_f9a37426-3dd4-4c03-9591-0da953d1f997_600x.png?v=1681962161",
+    "retrievedFrom": "https://www.soundcore.com/"
+  },
+  {
+    "slug": "tecno",
+    "name": "Tecno",
+    "sourceUrl": "https://d13pvy8xd75yde.cloudfront.net/global/x_new/tecno_icon.svg",
+    "retrievedFrom": "https://www.tecno-mobile.com/in/"
+  },
+  {
+    "slug": "vaio",
+    "name": "Vaio",
+    "sourceUrl": "https://vaio.com/wp-content/uploads/2021/12/logo-vaio.png",
+    "retrievedFrom": "https://vaio.com/"
+  },
+  {
+    "slug": "vivo",
+    "name": "Vivo",
+    "sourceUrl": "https://in-exstatic-vivofs.vivo.com/gdHFRinHEMrj3yPG/1610957362852/fd7fc5b5d983b0cafac50325d4b39806.svg",
+    "retrievedFrom": "https://www.vivo.com/in/"
+  },
+  {
+    "slug": "xiaomi",
+    "name": "Xiaomi",
+    "sourceUrl": "https://i02.appmifile.com/i18n/share/new-logo.png",
+    "retrievedFrom": "https://www.mi.com/global/discover/article?id=1660"
+  },
+  {
+    "slug": "zebronics",
+    "name": "Zebronics",
+    "sourceUrl": "https://zebronics.com/cdn/shop/files/zebronics-logo_ad73b950-14df-4055-a3d3-2324ca6ec2f1.png?v=1659673623&width=500",
+    "retrievedFrom": "https://zebronics.com/"
+  }
+]

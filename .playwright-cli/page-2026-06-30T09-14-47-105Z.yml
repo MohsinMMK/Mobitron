@@ -1,0 +1,231 @@
+- generic:
+  - main:
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - img
+          - generic:
+            - generic: Mobitron
+            - generic: Hyderabad repair network
+        - navigation:
+          - button: Book repair
+          - link:
+            - /url: "#how-it-works"
+            - text: Process
+          - link:
+            - /url: "#devices"
+            - text: Devices
+          - link:
+            - /url: "#start"
+            - text: Start
+        - button [active]:
+          - text: Start request
+          - img
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - img
+            - text: Hyderabad doorstep repair
+          - heading [level=1]: Doorstep smart-device repair in Hyderabad.
+          - paragraph: Book repairs for phones, tablets, laptops, watches, and audio gear without guessing the price upfront. Share the issue, add photos if useful, and approve a technician quote before work begins.
+          - generic:
+            - button:
+              - text: Start repair request
+              - img
+            - link:
+              - /url: "#how-it-works"
+              - text: See process
+        - generic:
+          - generic:
+            - generic:
+              - generic:
+                - generic:
+                  - paragraph: Repair request
+                  - heading [level=2]: Screen repair review
+                - generic:
+                  - img
+              - generic:
+                - generic:
+                  - img
+                  - text: Photos received
+                - generic:
+                  - img
+                  - text: Doorstep visit requested
+                - generic:
+                  - img
+                  - text: Quote shared before work
+          - generic:
+            - generic:
+              - generic:
+                - paragraph: Covered devices
+                - generic:
+                  - generic:
+                    - img
+                  - generic:
+                    - img
+                  - generic:
+                    - img
+                  - generic:
+                    - img
+                  - generic:
+                    - img
+            - generic:
+              - paragraph: Before work begins
+              - paragraph: You approve the quote before any part is replaced.
+    - generic:
+      - generic:
+        - generic:
+          - generic: Quote first
+          - generic: Technician confirms cost before repair
+        - generic:
+          - generic: Doorstep or pickup
+          - generic: Based on issue and device condition
+        - generic:
+          - generic: Hyderabad service
+          - generic: Across Hyderabad service areas
+        - generic:
+          - generic: Warranty record
+          - generic: 90 days on eligible completed repairs
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - paragraph: Built around quote-first repair
+            - heading [level=2]: Clear details up front. Fewer surprises after pickup.
+            - paragraph: "Mobitron collects the information a repair specialist needs to understand the job: device, issue, photos, area, and contact details. The quote comes before the repair, not after."
+            - button:
+              - text: Start repair request
+              - img
+          - generic:
+            - generic:
+              - img
+              - heading [level=3]: Guided request
+              - paragraph: The form asks only for details that help identify the right repair path.
+            - generic:
+              - img
+              - heading [level=3]: WhatsApp first
+              - paragraph: A repair specialist can follow up quickly with the details already in hand.
+            - generic:
+              - img
+              - heading [level=3]: Data-safe handling
+              - paragraph: Damage photos are used for repair review and kept out of public view.
+            - generic:
+              - img
+              - heading [level=3]: Warranty record
+              - paragraph: Eligible completed repairs can receive a clear warranty status link.
+    - generic:
+      - generic:
+        - generic:
+          - paragraph: Process
+          - heading [level=2]: A repair request that feels simple.
+          - paragraph: Start with the essentials, add photos when they help, and get a quote before committing to the repair.
+        - generic:
+          - generic:
+            - generic: "1"
+            - generic:
+              - heading [level=3]: Tell us the device
+              - paragraph: Choose the device type, brand, model, and the issue you are facing.
+            - img
+          - generic:
+            - generic: "2"
+            - generic:
+              - heading [level=3]: Add helpful context
+              - paragraph: Photos, locality, urgency, and notes help us prepare before we call.
+            - img
+          - generic:
+            - generic: "3"
+            - generic:
+              - heading [level=3]: Approve the quote
+              - paragraph: You receive the price and repair path before any work begins.
+            - img
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - paragraph: Device coverage
+              - heading [level=2]: Repairs for the devices you rely on every day.
+              - paragraph: Mobitron accepts Hyderabad repair requests across common personal devices. If the exact model is not listed, submit the closest match and add a note.
+            - generic:
+              - generic:
+                - generic: Phones
+                - generic: Screens, batteries, charging, camera, speaker, and water-damage checks.
+              - generic:
+                - generic: Tablets
+                - generic: Display, battery, charging, and diagnosis requests.
+              - generic:
+                - generic: Laptops
+                - generic: Keyboard, charging, screen, battery, and performance repair requests.
+              - generic:
+                - generic: Watches & audio
+                - generic: Smartwatch, earbud, speaker, and headset repair review.
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - paragraph: Ready to check your device?
+            - heading [level=2]: Start with the issue. We will help with the next step.
+            - paragraph: Share what happened, where you are in Hyderabad, and how to reach you. A quote is confirmed before repair work begins.
+          - generic:
+            - button:
+              - text: Start repair request
+              - img
+    - generic:
+      - generic:
+        - generic:
+          - generic:
+            - generic:
+              - img
+          - generic: Mobitron smart-device repair, Hyderabad.
+        - generic:
+          - generic: Quote before work
+          - generic: Doorstep or pickup
+          - generic: Warranty on eligible repairs
+  - button "Open Next.js Dev Tools" [ref=e197] [cursor=pointer]:
+    - img [ref=e198]
+  - alert
+  - dialog "Start repair request" [ref=e203]:
+    - generic [ref=e205]:
+      - heading "Start repair request" [level=2]
+      - paragraph: Share device and issue details for Hyderabad repair support. A repair specialist will quote before work begins.
+    - button "Close repair drawer" [ref=e206]:
+      - img [ref=e207]
+      - generic [ref=e210]: Close repair drawer
+    - generic [ref=e212]:
+      - generic [ref=e215]:
+        - heading "Device" [level=2] [ref=e217]
+        - generic [ref=e218]:
+          - generic [ref=e222]: Device
+          - generic [ref=e226]: Brand
+          - generic [ref=e230]: Model
+          - generic [ref=e234]: Issue
+          - generic [ref=e238]: Photos
+          - generic [ref=e242]: Contact
+      - generic [ref=e243]:
+        - generic [ref=e246]:
+          - heading "What are we repairing?" [level=3] [ref=e247]
+          - generic [ref=e248]:
+            - button "Photo of a smartphone being repaired Mobile phones" [ref=e249]:
+              - img "Photo of a smartphone being repaired" [ref=e251]
+              - generic [ref=e252]: Mobile phones
+            - button "Photo of a tablet device Tablets" [ref=e253]:
+              - img "Photo of a tablet device" [ref=e255]
+              - generic [ref=e256]: Tablets
+            - button "Photo of a laptop being repaired Laptops" [ref=e257]:
+              - img "Photo of a laptop being repaired" [ref=e259]
+              - generic [ref=e260]: Laptops
+            - button "Photo of a smartwatch Smart watches" [ref=e261]:
+              - img "Photo of a smartwatch" [ref=e263]
+              - generic [ref=e264]: Smart watches
+            - button "Photo of wireless headphones Audio devices" [ref=e265]:
+              - img "Photo of wireless headphones" [ref=e267]
+              - generic [ref=e268]: Audio devices
+        - generic [ref=e271]:
+          - button "Back" [disabled] [ref=e272]:
+            - img [ref=e273]
+            - text: Back
+          - button "Continue" [disabled] [ref=e275]:
+            - text: Continue
+            - img [ref=e276]

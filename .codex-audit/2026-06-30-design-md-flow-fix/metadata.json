@@ -1,0 +1,35 @@
+{
+  "pageStateBefore": {
+    "hasHeroCta": true,
+    "hasShell": false,
+    "title": "Mobitron | Doorstep smart-device repair in Hyderabad",
+    "url": "http://localhost:3000/"
+  },
+  "flowMeta": {
+    "bodyGridTemplate": "304.633px 591.367px",
+    "hasCustomerHeading": true,
+    "hasHorizontalOverflow": false,
+    "hasInternalCopy": false,
+    "hasQuoteFirst": true,
+    "hasStepRail": true,
+    "header": {
+      "background": "rgb(255, 255, 255)",
+      "borderColor": "rgb(221, 221, 221)",
+      "boxShadow": "none",
+      "color": "rgb(24, 29, 38)"
+    },
+    "primary": {
+      "background": "rgb(155, 154, 145)",
+      "borderColor": "lab(91.9397 -0.686854 2.55626)",
+      "boxShadow": "none",
+      "color": "rgb(255, 255, 255)"
+    },
+    "shell": {
+      "background": "rgb(255, 255, 255)",
+      "borderColor": "rgb(221, 221, 221)",
+      "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px",
+      "color": "lab(3.26204 -0.309289 1.13377)"
+    },
+    "textSample": "Start repair requestTell us what needs fixingQuote before workQuote firstStep 3 of 6Keep the request focused. Mobitron only asks for details that help prepare a clear quote before repair work begins.DeviceBrandModelIssuePhotosContactChoose the closest model. We will confirm details before quoting.Saved draft restored.Start overChoose your iPhoneApple iPhone repairAppleiPhone 17 Series5 modelsiPhone 16 Series5 modelsiPhone 15 Series4 modelsiPhone 14 Series4 modelsiPhone 13 Series4 modelsiPhone 12 Series4 modelsiPhone 11 Series3 modelsiPhone X Series4 modelsiPhone 8 Series2 modelsiPhone 7 Series2 modelsiPhone 6 Series4 modelsiPhone 5 Series3 modelsiPhone 17currentiPhone 17 ProcurrentiPhone 17 Pro MaxcurrentiPhone AircurrentiPhone 17ecurrentStep 3 of 6ModelQuote before workBackContinue"
+  }
+}

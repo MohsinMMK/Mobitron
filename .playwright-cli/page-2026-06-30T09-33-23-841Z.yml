@@ -1,0 +1,158 @@
+- generic [active] [ref=e1]:
+  - main [ref=e2]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - img [ref=e7]
+        - generic [ref=e10]:
+          - generic [ref=e11]: Mobitron
+          - generic [ref=e12]: Hyderabad repair network
+      - navigation [ref=e13]:
+        - button "Book repair" [ref=e14]
+        - link "Process" [ref=e15] [cursor=pointer]:
+          - /url: "#how-it-works"
+        - link "Devices" [ref=e16] [cursor=pointer]:
+          - /url: "#devices"
+        - link "Start" [ref=e17] [cursor=pointer]:
+          - /url: "#start"
+      - button "Start request" [ref=e18]:
+        - text: Start request
+        - img
+    - generic [ref=e20]:
+      - generic [ref=e21]:
+        - generic [ref=e22]:
+          - img [ref=e23]
+          - text: Hyderabad doorstep repair
+        - heading "Doorstep smart-device repair in Hyderabad." [level=1] [ref=e26]
+        - paragraph [ref=e27]: Book repairs for phones, tablets, laptops, and watches without guessing the price upfront. Share the issue, add photos if useful, and approve a technician quote before work begins.
+        - generic [ref=e28]:
+          - button "Start repair request" [ref=e29]:
+            - text: Start repair request
+            - img
+          - link "See process" [ref=e30] [cursor=pointer]:
+            - /url: "#how-it-works"
+      - generic [ref=e31]:
+        - generic [ref=e33]:
+          - generic [ref=e34]:
+            - generic [ref=e35]:
+              - paragraph [ref=e36]: Repair request
+              - heading "Screen repair review" [level=2] [ref=e37]
+            - img [ref=e39]
+          - generic [ref=e41]:
+            - generic [ref=e42]:
+              - img [ref=e43]
+              - text: Photos received
+            - generic [ref=e46]:
+              - img [ref=e47]
+              - text: Doorstep visit requested
+            - generic [ref=e50]:
+              - img [ref=e51]
+              - text: Quote shared before work
+        - generic [ref=e54]:
+          - generic [ref=e56]:
+            - paragraph [ref=e57]: Covered devices
+            - generic [ref=e58]:
+              - img [ref=e60]
+              - img [ref=e62]
+              - img [ref=e64]
+              - img [ref=e66]
+          - generic [ref=e67]:
+            - paragraph [ref=e68]: Before work begins
+            - paragraph [ref=e69]: You approve the quote before any part is replaced.
+    - generic [ref=e71]:
+      - generic [ref=e72]:
+        - generic [ref=e73]: Quote first
+        - generic [ref=e74]: Technician confirms cost before repair
+      - generic [ref=e75]:
+        - generic [ref=e76]: Doorstep or pickup
+        - generic [ref=e77]: Based on issue and device condition
+      - generic [ref=e78]:
+        - generic [ref=e79]: Hyderabad service
+        - generic [ref=e80]: Across Hyderabad service areas
+      - generic [ref=e81]:
+        - generic [ref=e82]: Warranty record
+        - generic [ref=e83]: 90 days on eligible completed repairs
+    - generic [ref=e86]:
+      - generic [ref=e87]:
+        - paragraph [ref=e88]: Built around quote-first repair
+        - heading "Clear details up front. Fewer surprises after pickup." [level=2] [ref=e89]
+        - paragraph [ref=e90]: "Mobitron collects the information a repair specialist needs to understand the job: device, issue, photos, area, and contact details. The quote comes before the repair, not after."
+        - button "Start repair request" [ref=e91]:
+          - text: Start repair request
+          - img
+      - generic [ref=e92]:
+        - generic [ref=e93]:
+          - img [ref=e94]
+          - heading "Guided request" [level=3] [ref=e97]
+          - paragraph [ref=e98]: The form asks only for details that help identify the right repair path.
+        - generic [ref=e99]:
+          - img [ref=e100]
+          - heading "WhatsApp first" [level=3] [ref=e102]
+          - paragraph [ref=e103]: A repair specialist can follow up quickly with the details already in hand.
+        - generic [ref=e104]:
+          - img [ref=e105]
+          - heading "Data-safe handling" [level=3] [ref=e108]
+          - paragraph [ref=e109]: Damage photos are used for repair review and kept out of public view.
+        - generic [ref=e110]:
+          - img [ref=e111]
+          - heading "Warranty record" [level=3] [ref=e114]
+          - paragraph [ref=e115]: Eligible completed repairs can receive a clear warranty status link.
+    - generic [ref=e117]:
+      - generic [ref=e118]:
+        - paragraph [ref=e119]: Process
+        - heading "A repair request that feels simple." [level=2] [ref=e120]
+        - paragraph [ref=e121]: Start with the essentials, add photos when they help, and get a quote before committing to the repair.
+      - generic [ref=e122]:
+        - generic [ref=e123]:
+          - generic [ref=e124]: "1"
+          - generic [ref=e125]:
+            - heading "Tell us the device" [level=3] [ref=e126]
+            - paragraph [ref=e127]: Choose the device type, brand, model, and the issue you are facing.
+          - img [ref=e128]
+        - generic [ref=e131]:
+          - generic [ref=e132]: "2"
+          - generic [ref=e133]:
+            - heading "Add helpful context" [level=3] [ref=e134]
+            - paragraph [ref=e135]: Photos, locality, urgency, and notes help us prepare before we call.
+          - img [ref=e136]
+        - generic [ref=e139]:
+          - generic [ref=e140]: "3"
+          - generic [ref=e141]:
+            - heading "Approve the quote" [level=3] [ref=e142]
+            - paragraph [ref=e143]: You receive the price and repair path before any work begins.
+          - img [ref=e144]
+    - generic [ref=e150]:
+      - generic [ref=e151]:
+        - paragraph [ref=e152]: Device coverage
+        - heading "Repairs for the devices you rely on every day." [level=2] [ref=e153]
+        - paragraph [ref=e154]: Mobitron accepts Hyderabad repair requests across common personal devices. If the exact model is not listed, submit the closest match and add a note.
+      - generic [ref=e155]:
+        - generic [ref=e156]:
+          - generic [ref=e157]: Phones
+          - generic [ref=e158]: Screens, batteries, charging, camera, speaker, and water-damage checks.
+        - generic [ref=e159]:
+          - generic [ref=e160]: Tablets
+          - generic [ref=e161]: Display, battery, charging, and diagnosis requests.
+        - generic [ref=e162]:
+          - generic [ref=e163]: Laptops
+          - generic [ref=e164]: Keyboard, charging, screen, battery, and performance repair requests.
+        - generic [ref=e165]:
+          - generic [ref=e166]: Watches
+          - generic [ref=e167]: Smartwatch diagnostics, battery, display, and pairing support.
+    - generic [ref=e170]:
+      - generic [ref=e171]:
+        - paragraph [ref=e172]: Ready to check your device?
+        - heading "Start with the issue. We will help with the next step." [level=2] [ref=e173]
+        - paragraph [ref=e174]: Share what happened, where you are in Hyderabad, and how to reach you. A quote is confirmed before repair work begins.
+      - button "Start repair request" [ref=e176]:
+        - text: Start repair request
+        - img
+    - generic [ref=e178]:
+      - generic [ref=e179]:
+        - img [ref=e182]
+        - generic [ref=e185]: Mobitron smart-device repair, Hyderabad.
+      - generic [ref=e186]:
+        - generic [ref=e187]: Quote before work
+        - generic [ref=e188]: Doorstep or pickup
+        - generic [ref=e189]: Warranty on eligible repairs
+  - button "Open Next.js Dev Tools" [ref=e195] [cursor=pointer]:
+    - img [ref=e196]
