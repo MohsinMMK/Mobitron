@@ -1,54 +1,43 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { LandingPage } from "./LandingPage";
 
-vi.mock("./RepairRequestDrawer", () => ({
-  RepairRequestDrawer: ({ open }: { open: boolean }) =>
-    open ? <div role="dialog">Repair drawer open</div> : null,
-}));
-
 describe("LandingPage", () => {
-  it("uses the DESIGN.md editorial rhythm while preserving the repair CTA", () => {
+  it("uses the visual system with an interactive task-first hero", () => {
     render(<LandingPage />);
 
     expect(screen.getByTestId("landing-page")).toHaveClass("bg-white");
-    expect(screen.getByTestId("hero-band")).toHaveClass("bg-white", "py-24");
+    expect(screen.getByTestId("hero-band")).toHaveClass("max-w-7xl");
     expect(screen.getByRole("heading", { level: 1 })).toHaveClass(
       "font-normal",
-      "text-[#181d26]",
     );
     expect(screen.getByTestId("primary-hero-cta")).toHaveClass(
       "rounded-xl",
       "bg-[#181d26]",
     );
-    expect(screen.getByTestId("signature-coral-card")).toHaveClass(
-      "bg-[#aa2d00]",
-      "rounded-xl",
-    );
-    expect(screen.getByTestId("cream-callout-card")).toHaveClass(
-      "bg-[#f5e9d4]",
-      "rounded-lg",
-    );
-    expect(screen.getByTestId("dark-cta-band")).toHaveClass(
-      "bg-[#181d26]",
-      "rounded-xl",
-    );
-    expect(screen.getByTestId("signature-repair-cta")).toHaveClass(
-      "bg-white",
-      "hover:!bg-[#f5e9d4]",
-      "hover:!text-[#181d26]",
-    );
-    expect(screen.getByTestId("signature-repair-cta")).not.toHaveClass(
-      "hover:bg-primary/80",
+    expect(screen.getByTestId("primary-hero-cta")).toHaveAttribute(
+      "href",
+      "/book?category=mobile",
     );
 
-    fireEvent.click(screen.getByTestId("primary-hero-cta"));
-    expect(screen.getByRole("dialog")).toHaveTextContent("Repair drawer open");
+    fireEvent.click(screen.getByRole("button", { name: "Screen" }));
+
+    expect(screen.getByRole("button", { name: "Screen" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByTestId("primary-hero-cta")).toHaveAttribute(
+      "href",
+      "/book?category=mobile&issue=screen-repair",
+    );
+    expect(screen.getByTestId("primary-hero-cta")).toHaveTextContent(
+      "Repair screen",
+    );
   });
 
-  it("does not expose prototype, SEO, or internal operations language on the customer landing page", () => {
+  it("keeps the customer page concise and free of internal language", () => {
     render(<LandingPage />);
 
     const pageText = screen.getByTestId("landing-page").textContent ?? "";
@@ -59,5 +48,6 @@ describe("LandingPage", () => {
     expect(pageText).not.toMatch(/staff ready|staff login|technician portal/i);
     expect(pageText).not.toMatch(/\bv1\b|repair intake/i);
     expect(pageText).not.toMatch(/\baudio\b|earbud|headset/i);
+    expect(pageText.length).toBeLessThan(700);
   });
 });

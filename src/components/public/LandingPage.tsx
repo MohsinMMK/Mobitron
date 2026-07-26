@@ -1,432 +1,529 @@
 "use client";
 
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import {
   ArrowRight,
-  BadgeCheck,
-  CheckCircle2,
-  ClipboardList,
-  FileText,
-  MapPin,
-  MessageCircle,
+  BatteryCharging,
+  Check,
+  ChevronRight,
+  MonitorSmartphone,
+  PlugZap,
   ShieldCheck,
-  Sparkles,
   Wrench,
 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { useRef, useState } from "react";
 
-import { Logo } from "@/components/brand/Logo";
-import { Button } from "@/components/ui/button";
+gsap.registerPlugin(useGSAP);
 
-import { CustomerRepairController } from "./CustomerRepairController";
-
-const serviceNotes = [
-  ["Quote first", "Technician confirms cost before repair"],
-  ["Doorstep or pickup", "Based on issue and device condition"],
-  ["Hyderabad service", "Across Hyderabad service areas"],
-  ["Warranty record", "90 days on eligible completed repairs"],
-];
-
-const intakeSteps = [
+const repairOptions = [
   {
-    title: "Tell us the device",
-    detail: "Choose the device type, brand, model, and the issue you are facing.",
+    label: "Screen",
+    issue: "screen-repair",
+    cta: "Repair screen",
+    status: "Screen repair",
+    mode: "Doorstep",
+    accent: "#f5e9d4",
+    icon: MonitorSmartphone,
   },
   {
-    title: "Add helpful context",
-    detail: "Photos, locality, urgency, and notes help us prepare before we call.",
+    label: "Battery",
+    issue: "battery-replacement",
+    cta: "Replace battery",
+    status: "Battery replacement",
+    mode: "Doorstep",
+    accent: "#a8d8c4",
+    icon: BatteryCharging,
   },
   {
-    title: "Approve the quote",
-    detail: "You receive the price and repair path before any work begins.",
+    label: "Charging",
+    issue: "charging-port",
+    cta: "Fix charging",
+    status: "Charging repair",
+    mode: "Doorstep",
+    accent: "#f4d35e",
+    icon: PlugZap,
   },
-];
+  {
+    label: "Not sure",
+    issue: "",
+    cta: "Start diagnosis",
+    status: "Device diagnosis",
+    mode: "We’ll identify it",
+    accent: "#e0e2e6",
+    icon: Wrench,
+  },
+] as const;
 
-const deviceFamilies = [
-  ["Mobile", "/repair-flow/category-mobile-phones.jpg"],
-  ["Tablet", "/repair-flow/category-tablet-device.jpg"],
-  ["Laptop", "/repair-flow/category-laptop-desk.jpg"],
-  ["Watch", "/repair-flow/category-smartwatch.jpg"],
-];
+const deviceCategories = [
+  {
+    label: "Laptops",
+    category: "laptop",
+    image: "/repair-flow/category-laptop-desk.jpg",
+    alt: "Laptops arranged on a repair desk",
+    className:
+      "col-span-2 min-h-72 md:col-span-1 md:row-span-2 md:min-h-[560px]",
+  },
+  {
+    label: "Tablets",
+    category: "tablet",
+    image: "/repair-flow/category-tablet-device.jpg",
+    alt: "Tablet ready for repair",
+    className: "min-h-52 md:min-h-0",
+  },
+  {
+    label: "Smart watches",
+    category: "watch",
+    image: "/repair-flow/category-smartwatch.jpg",
+    alt: "Smartwatch worn on a wrist",
+    className: "min-h-52 md:min-h-0",
+  },
+] as const;
 
-const primaryButton =
-  "h-12 rounded-xl bg-[#181d26] px-6 text-base font-medium text-white shadow-[0_12px_28px_rgba(27,97,201,0.12)] hover:bg-[#0d1218] hover:text-white focus-visible:border-[#458fff] focus-visible:ring-[#458fff]/30";
+const repairSteps = [
+  { number: "1", title: "Pick", detail: "Device + issue" },
+  { number: "2", title: "Approve", detail: "Quote on WhatsApp" },
+  { number: "3", title: "Repair", detail: "Doorstep or pickup" },
+] as const;
 
-const lightPanelButton =
-  "h-12 rounded-xl border border-white/30 bg-white px-6 text-base font-medium text-[#181d26] shadow-none hover:border-white hover:!bg-[#f5e9d4] hover:!text-[#181d26] focus-visible:border-white focus-visible:ring-white/35 active:!bg-[#eadcc4]";
+const progressSteps = [
+  { label: "Requested", complete: true },
+  { label: "Quote ready", complete: true },
+  { label: "Repair visit", complete: false },
+  { label: "Done", complete: false },
+] as const;
 
 export function LandingPage() {
-  return (
-    <CustomerRepairController
-      sourcePath="/"
-      bottomLabel="Hyderabad smart-device repair"
-      bottomContext="Quote before work"
-      bottomBarClassName="lg:hidden"
-    >
-      {({ openRepair }) => (
-        <main
-          className="min-h-screen bg-white pb-28 text-[#181d26]"
-          data-testid="landing-page"
-        >
-          <header className="sticky top-0 z-40 border-b border-[#dddddd] bg-white/95 backdrop-blur">
-            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
-              <Logo />
-              <nav className="hidden items-center gap-8 text-sm font-normal text-[#41454d] md:flex">
-                <button type="button" onClick={openRepair}>
-                  Book repair
-                </button>
-                <a href="#how-it-works">Process</a>
-                <a href="#devices">Devices</a>
-                <a href="#start">Start</a>
-              </nav>
-              <Button
-                className={primaryButton}
-                variant={null}
-                type="button"
-                onClick={openRepair}
-              >
-                Start request
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Button>
-            </div>
-          </header>
+  const rootRef = useRef<HTMLElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const statusRef = useRef<HTMLDivElement>(null);
+  const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
+  const selectedRepair =
+    repairOptions.find((repair) => repair.label === selectedLabel) ?? null;
+  const bookingHref = selectedRepair?.issue
+    ? `/book?category=mobile&issue=${selectedRepair.issue}`
+    : "/book?category=mobile";
+  const StatusIcon = selectedRepair?.icon ?? Wrench;
 
-          <section
-            id="request"
-            className="bg-white py-24 sm:py-28"
-            data-testid="hero-band"
-          >
-            <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-8 lg:grid-cols-[0.88fr_1.12fr] lg:items-center">
-              <div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#dddddd] bg-white px-3 py-1.5 text-sm font-medium text-[#41454d]">
-                  <MapPin className="size-4 text-[#1b61c9]" aria-hidden="true" />
-                  Hyderabad doorstep repair
-                </div>
-                <h1 className="mt-8 max-w-4xl text-5xl font-normal leading-[1.06] tracking-normal text-[#181d26] sm:text-6xl lg:text-[4rem]">
-                  Doorstep smart-device repair in Hyderabad.
-                </h1>
-                <p className="mt-6 max-w-2xl text-sm font-normal leading-7 text-[#333840] sm:text-base">
-                  Book repairs for phones, tablets, laptops, and watches
-                  without guessing the price upfront. Share the issue, add
-                  photos if useful, and approve a technician quote before work
-                  begins.
-                </p>
-                <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                  <Button
-                    className={primaryButton}
-                    data-testid="primary-hero-cta"
-                    variant={null}
-                    type="button"
-                    onClick={openRepair}
-                  >
-                    Start repair request
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Button>
-                  <a
-                    href="#how-it-works"
-                    className="inline-flex h-12 items-center justify-center rounded-xl border border-[#dddddd] bg-white px-6 text-base font-medium text-[#181d26]"
-                  >
-                    See process
-                  </a>
-                </div>
-              </div>
+  useGSAP(
+    () => {
+      const canAnimate =
+        typeof window.matchMedia === "function" &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!canAnimate) return;
 
-              <div className="grid gap-4 sm:grid-cols-[1fr_0.84fr]">
-                <div className="rounded-xl bg-[#fcab79] p-4">
-                  <div className="rounded-lg bg-white p-5">
-                    <div className="flex items-center justify-between border-b border-[#dddddd] pb-4">
-                      <div>
-                        <p className="text-sm font-medium text-[#41454d]">
-                          Repair request
-                        </p>
-                        <h2 className="mt-1 text-2xl font-normal text-[#181d26]">
-                          Screen repair review
-                        </h2>
-                      </div>
-                      <div className="grid size-11 place-items-center rounded-full border border-[#dddddd] bg-white">
-                        <Wrench className="size-5" aria-hidden="true" />
-                      </div>
-                    </div>
-                    <div className="mt-5 grid gap-3">
-                      {[
-                        "Photos received",
-                        "Doorstep visit requested",
-                        "Quote shared before work",
-                      ].map((item) => (
-                        <div
-                          className="flex items-center gap-3 rounded-lg border border-[#dddddd] px-3 py-3 text-sm text-[#333840]"
-                          key={item}
-                        >
-                          <CheckCircle2
-                            className="size-4 text-[#006400]"
-                            aria-hidden="true"
-                          />
-                          {item}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+      const timeline = gsap.timeline({
+        defaults: { ease: "power4.out" },
+      });
 
-                <div className="grid gap-4">
-                  <div className="rounded-lg bg-[#a8d8c4] p-4">
-                    <div className="rounded-md bg-white p-4">
-                      <p className="text-sm font-medium text-[#41454d]">
-                        Covered devices
-                      </p>
-                      <div className="mt-4 grid grid-cols-3 gap-3">
-                        {deviceFamilies.map(([label, src]) => (
-                          <div
-                            className="relative aspect-square overflow-hidden rounded-md border border-[#dddddd] bg-white"
-                            key={label}
-                          >
-                            <Image
-                              src={src}
-                              alt=""
-                              fill
-                              sizes="72px"
-                              className="object-cover"
-                              aria-hidden="true"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="rounded-lg bg-[#f5e9d4] p-5">
-                    <p className="text-sm font-medium text-[#41454d]">
-                      Before work begins
-                    </p>
-                    <p className="mt-3 text-3xl font-normal leading-tight">
-                      You approve the quote before any part is replaced.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="border-y border-[#dddddd] bg-white">
-            <div className="mx-auto grid max-w-7xl divide-y divide-[#dddddd] px-4 sm:grid-cols-4 sm:divide-x sm:divide-y-0 sm:px-8">
-              {serviceNotes.map(([title, detail]) => (
-                <div className="py-8 sm:px-6" key={title}>
-                  <div className="text-sm font-medium text-[#181d26]">
-                    {title}
-                  </div>
-                  <div className="mt-2 text-sm leading-6 text-[#333840]">
-                    {detail}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="bg-white py-24 sm:py-28">
-            <div className="mx-auto max-w-7xl px-4 sm:px-8">
-              <div
-                className="grid gap-10 rounded-xl bg-[#aa2d00] p-8 text-white sm:p-12 lg:grid-cols-[0.86fr_1.14fr] lg:p-14"
-                data-testid="signature-coral-card"
-              >
-                <div>
-                  <p className="text-sm font-medium text-white/80">
-                    Built around quote-first repair
-                  </p>
-                  <h2 className="mt-4 text-4xl font-normal leading-tight sm:text-5xl">
-                    Clear details up front. Fewer surprises after pickup.
-                  </h2>
-                  <p className="mt-5 max-w-xl text-sm leading-7 text-white/85">
-                    Mobitron collects the information a repair specialist needs
-                    to understand the job: device, issue, photos, area, and
-                    contact details. The quote comes before the repair, not
-                    after.
-                  </p>
-                  <Button
-                    className={`mt-8 ${lightPanelButton}`}
-                    data-testid="signature-repair-cta"
-                    variant={null}
-                    type="button"
-                    onClick={openRepair}
-                  >
-                    Start repair request
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Button>
-                </div>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <SignalCard
-                    icon={ClipboardList}
-                    title="Guided request"
-                    detail="The form asks only for details that help identify the right repair path."
-                  />
-                  <SignalCard
-                    icon={MessageCircle}
-                    title="WhatsApp first"
-                    detail="A repair specialist can follow up quickly with the details already in hand."
-                  />
-                  <SignalCard
-                    icon={ShieldCheck}
-                    title="Data-safe handling"
-                    detail="Damage photos are used for repair review and kept out of public view."
-                  />
-                  <SignalCard
-                    icon={BadgeCheck}
-                    title="Warranty record"
-                    detail="Eligible completed repairs can receive a clear warranty status link."
-                  />
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section
-            id="how-it-works"
-            className="border-y border-[#dddddd] bg-[#f8fafc] py-24 sm:py-28"
-          >
-            <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-8 lg:grid-cols-[0.72fr_1.28fr]">
-              <div>
-                <p className="text-sm font-medium text-[#1b61c9]">Process</p>
-                <h2 className="mt-4 text-4xl font-normal leading-tight text-[#181d26] sm:text-5xl">
-                  A repair request that feels simple.
-                </h2>
-                <p className="mt-5 text-sm leading-7 text-[#333840]">
-                  Start with the essentials, add photos when they help, and get
-                  a quote before committing to the repair.
-                </p>
-              </div>
-              <div className="grid gap-4">
-                {intakeSteps.map((step, index) => (
-                  <div
-                    className="grid gap-5 rounded-lg border border-[#dddddd] bg-white p-6 sm:grid-cols-[auto_1fr_auto] sm:items-center"
-                    key={step.title}
-                  >
-                    <div className="grid size-11 place-items-center rounded-md bg-[#181d26] text-sm font-medium text-white">
-                      {index + 1}
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-normal text-[#181d26]">
-                        {step.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-6 text-[#333840]">
-                        {step.detail}
-                      </p>
-                    </div>
-                    <FileText
-                      className="hidden size-5 text-[#1b61c9] sm:block"
-                      aria-hidden="true"
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section id="devices" className="bg-white py-24 sm:py-28">
-            <div className="mx-auto max-w-7xl px-4 sm:px-8">
-              <div
-                className="rounded-lg bg-[#f5e9d4] p-6 sm:p-8"
-                data-testid="cream-callout-card"
-              >
-                <div className="grid gap-10 lg:grid-cols-[0.76fr_1.24fr]">
-                  <div>
-                    <p className="text-sm font-medium text-[#41454d]">
-                      Device coverage
-                    </p>
-                    <h2 className="mt-4 text-4xl font-normal leading-tight text-[#181d26]">
-                      Repairs for the devices you rely on every day.
-                    </h2>
-                    <p className="mt-5 text-sm leading-7 text-[#333840]">
-                      Mobitron accepts Hyderabad repair requests across common
-                      personal devices. If the exact model is not listed, submit
-                      the closest match and add a note.
-                    </p>
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {[
-                      ["Phones", "Screens, batteries, charging, camera, speaker, and water-damage checks."],
-                      ["Tablets", "Display, battery, charging, and diagnosis requests."],
-                      ["Laptops", "Keyboard, charging, screen, battery, and performance repair requests."],
-                      ["Watches", "Smartwatch diagnostics, battery, display, and pairing support."],
-                    ].map(([title, detail]) => (
-                      <div
-                        className="rounded-lg border border-[#dddddd] bg-white px-4 py-4 text-[#181d26]"
-                        key={title}
-                      >
-                        <div className="text-sm font-medium">{title}</div>
-                        <div className="mt-2 text-sm leading-6 text-[#41454d]">
-                          {detail}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section id="start" className="bg-white pb-24 sm:pb-28">
-            <div className="mx-auto max-w-7xl px-4 sm:px-8">
-              <div
-                className="grid gap-8 rounded-xl bg-[#181d26] p-8 text-white sm:p-12 lg:grid-cols-[1fr_auto] lg:items-center"
-                data-testid="dark-cta-band"
-              >
-                <div>
-                  <p className="text-sm font-medium text-white/70">
-                    Ready to check your device?
-                  </p>
-                  <h2 className="mt-4 max-w-3xl text-4xl font-normal leading-tight">
-                    Start with the issue. We will help with the next step.
-                  </h2>
-                  <p className="mt-5 max-w-2xl text-sm leading-7 text-white/75">
-                    Share what happened, where you are in Hyderabad, and how to
-                    reach you. A quote is confirmed before repair work begins.
-                  </p>
-                </div>
-                <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-                  <Button
-                    className={lightPanelButton}
-                    variant={null}
-                    type="button"
-                    onClick={openRepair}
-                  >
-                    Start repair request
-                    <ArrowRight className="size-4" aria-hidden="true" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <footer className="border-t border-[#dddddd] bg-white">
-            <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 text-sm text-[#41454d] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-              <div className="flex items-center gap-3">
-                <Logo compact />
-                <span>Mobitron smart-device repair, Hyderabad.</span>
-              </div>
-              <div className="flex flex-wrap gap-5 text-[#41454d]">
-                <span>Quote before work</span>
-                <span>Doorstep or pickup</span>
-                <span>Warranty on eligible repairs</span>
-              </div>
-            </div>
-          </footer>
-        </main>
-      )}
-    </CustomerRepairController>
+      timeline
+        .from("[data-hero-copy]", {
+          y: 28,
+          duration: 0.62,
+        })
+        .from(
+          "[data-repair-option]",
+          {
+            x: 14,
+            duration: 0.42,
+            stagger: 0.055,
+          },
+          "-=0.34",
+        )
+        .from(
+          imageRef.current,
+          {
+            scale: 1.065,
+            duration: 0.82,
+            ease: "power3.out",
+          },
+          "-=0.48",
+        )
+        .from(
+          statusRef.current,
+          {
+            y: 16,
+            duration: 0.4,
+          },
+          "-=0.32",
+        );
+    },
+    { scope: rootRef },
   );
-}
 
-function SignalCard({
-  icon: Icon,
-  title,
-  detail,
-}: {
-  icon: typeof Sparkles;
-  title: string;
-  detail: string;
-}) {
+  useGSAP(
+    () => {
+      if (!selectedRepair) return;
+
+      const canAnimate =
+        typeof window.matchMedia === "function" &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!canAnimate) return;
+
+      gsap.fromTo(
+        imageRef.current,
+        { scale: 1.022 },
+        {
+          scale: 1,
+          duration: 0.48,
+          ease: "power3.out",
+        },
+      );
+      gsap.fromTo(
+        statusRef.current,
+        { y: 9, autoAlpha: 0.72 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.3,
+          ease: "power4.out",
+          clearProps: "transform,opacity,visibility",
+        },
+      );
+    },
+    { scope: rootRef, dependencies: [selectedLabel] },
+  );
+
+  useGSAP(
+    () => {
+      const canAnimate =
+        typeof window.matchMedia === "function" &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        typeof window.IntersectionObserver === "function";
+      if (!canAnimate) return;
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+
+            const section = entry.target as HTMLElement;
+            const motionGroup = section.dataset.motionSection;
+
+            if (motionGroup === "devices") {
+              gsap.from(section.querySelectorAll("[data-device-tile]"), {
+                y: 20,
+                duration: 0.52,
+                stagger: 0.07,
+                ease: "power4.out",
+              });
+            }
+
+            if (motionGroup === "process") {
+              gsap.from(section.querySelectorAll("[data-process-step]"), {
+                x: 16,
+                duration: 0.46,
+                stagger: 0.08,
+                ease: "power4.out",
+              });
+            }
+
+            if (motionGroup === "tracking") {
+              gsap.from(section.querySelector("[data-track-line]"), {
+                scaleY: 0,
+                transformOrigin: "top",
+                duration: 0.68,
+                ease: "power3.out",
+              });
+            }
+
+            observer.unobserve(section);
+          });
+        },
+        { threshold: 0.18 },
+      );
+
+      rootRef.current
+        ?.querySelectorAll<HTMLElement>("[data-motion-section]")
+        .forEach((section) => observer.observe(section));
+
+      return () => observer.disconnect();
+    },
+    { scope: rootRef },
+  );
+
   return (
-    <div className="rounded-lg bg-white/10 p-5">
-      <Icon className="size-5 text-white" aria-hidden="true" />
-      <h3 className="mt-5 text-lg font-medium text-white">{title}</h3>
-      <p className="mt-2 text-sm leading-6 text-white/78">{detail}</p>
-    </div>
+    <main
+      ref={rootRef}
+      className="min-h-screen bg-white text-[#181d26]"
+      data-testid="landing-page"
+    >
+      <section
+        className="mx-auto max-w-7xl px-4 pb-10 pt-4 sm:px-8 sm:pb-16 sm:pt-10"
+        data-testid="hero-band"
+      >
+        <div className="overflow-hidden rounded-xl bg-[#aa2d00] lg:grid lg:min-h-[650px] lg:grid-cols-[0.86fr_1.14fr]">
+          <div className="flex flex-col justify-center px-5 py-10 text-white sm:p-10 lg:p-14">
+            <div data-hero-copy>
+              <h1 className="max-w-3xl text-[clamp(3rem,5.2vw,5.5rem)] font-normal leading-[0.96] tracking-[-0.035em] text-balance">
+                Phone repair, at your door.
+              </h1>
+              <p className="mt-5 max-w-md text-base leading-7 text-white/88 text-pretty">
+                Choose the issue. Approve the quote.
+              </p>
+            </div>
+
+            <div className="mt-8">
+              <p className="text-sm font-medium text-white/80">What happened?</p>
+              <div
+                className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+                role="group"
+                aria-label="Choose a repair issue"
+              >
+                {repairOptions.map((repair) => {
+                  const active = selectedLabel === repair.label;
+
+                  return (
+                    <button
+                      key={repair.label}
+                      type="button"
+                      aria-pressed={active}
+                      data-repair-option
+                      onClick={() => setSelectedLabel(repair.label)}
+                      className={`min-h-11 rounded-xl border px-4 text-sm font-medium transition-[background-color,color,border-color,transform] duration-150 active:scale-[0.97] ${
+                        active
+                          ? "border-white bg-white text-[#181d26]"
+                          : "border-white/35 bg-transparent text-white hover:border-white/70 hover:bg-white/10"
+                      }`}
+                    >
+                      {repair.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-7">
+              <Link
+                className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-[#181d26] px-6 text-base font-medium text-white transition-transform duration-150 hover:scale-[1.02] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#aa2d00]"
+                data-testid="primary-hero-cta"
+                href={bookingHref}
+              >
+                {selectedRepair?.cta ?? "Start repair"}
+                <ArrowRight
+                  className="size-4 transition-transform duration-150 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/85">
+              <span className="inline-flex items-center gap-2">
+                <Check className="size-4" aria-hidden="true" />
+                Quote first
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck className="size-4" aria-hidden="true" />
+                Eligible warranty
+              </span>
+            </div>
+          </div>
+
+          <div className="relative min-h-[420px] overflow-hidden bg-[#fcab79] sm:min-h-[540px] lg:min-h-full">
+            <Image
+              ref={imageRef}
+              src="/repair-flow/category-mobile-phones.jpg"
+              alt="Mobile phones ready for repair"
+              fill
+              priority
+              unoptimized
+              sizes="(min-width: 1024px) 56vw, 100vw"
+              className="object-cover"
+            />
+
+            <div
+              ref={statusRef}
+              className="absolute bottom-4 left-4 flex min-h-16 items-center gap-3 rounded-xl px-4 py-3 text-[#181d26] sm:bottom-6 sm:left-6"
+              style={{ backgroundColor: selectedRepair?.accent ?? "#ffffff" }}
+              aria-live="polite"
+            >
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#181d26] text-white">
+                <StatusIcon className="size-5" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block text-sm font-medium">
+                  {selectedRepair?.status ?? "Doorstep phone repair"}
+                </span>
+                <span className="mt-0.5 block text-xs text-[#41454d]">
+                  {selectedRepair?.mode ?? "Hyderabad"}
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="border-y border-[#dddddd] bg-[#f8fafc] py-12 sm:py-20"
+        data-motion-section="devices"
+        aria-labelledby="device-coverage-title"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+          <div className="flex items-end justify-between gap-5">
+            <h2
+              className="max-w-xl text-3xl font-normal leading-tight tracking-[-0.025em] text-balance sm:text-5xl"
+              id="device-coverage-title"
+            >
+              More devices. Same care.
+            </h2>
+            <Link
+              href="/services"
+              className="hidden min-h-11 items-center gap-2 text-sm font-medium text-[#181d26] sm:inline-flex"
+            >
+              All repairs
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-[1.2fr_0.8fr] md:grid-rows-2">
+            {deviceCategories.map((device) => (
+              <Link
+                key={device.category}
+                href={`/book?category=${device.category}`}
+                data-device-tile
+                className={`group relative overflow-hidden rounded-xl bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#aa2d00] focus-visible:ring-offset-2 ${device.className}`}
+              >
+                <Image
+                  src={device.image}
+                  alt={device.alt}
+                  fill
+                  unoptimized
+                  loading={device.category === "laptop" ? "eager" : "lazy"}
+                  sizes={
+                    device.category === "laptop"
+                      ? "(min-width: 768px) 58vw, 100vw"
+                      : "(min-width: 768px) 36vw, 50vw"
+                  }
+                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
+                />
+                <span className="absolute inset-x-3 bottom-3 flex min-h-12 items-center justify-between gap-3 rounded-xl bg-white px-4 text-sm font-medium text-[#181d26]">
+                  {device.label}
+                  <ArrowRight
+                    className="size-4 text-[#aa2d00] transition-transform duration-150 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="bg-[#181d26] py-12 text-white sm:py-20"
+        data-motion-section="process"
+        aria-labelledby="repair-process-title"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-8">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <h2
+              className="max-w-2xl text-3xl font-normal leading-tight tracking-[-0.025em] text-balance sm:text-5xl"
+              id="repair-process-title"
+            >
+              From request to repair.
+            </h2>
+            <Link
+              href="/how-it-works"
+              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-white/30 px-4 text-sm font-medium text-white transition-colors hover:bg-white hover:text-[#181d26]"
+            >
+              How it works
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <ol className="mt-10 border-y border-white/20 md:grid md:grid-cols-3 md:divide-x md:divide-white/20">
+            {repairSteps.map((step) => (
+              <li
+                key={step.number}
+                data-process-step
+                className="flex items-center gap-5 border-b border-white/20 py-6 last:border-b-0 md:border-b-0 md:px-7 md:first:pl-0 md:last:pr-0"
+              >
+                <span className="text-5xl font-normal leading-none text-white/25">
+                  {step.number}
+                </span>
+                <span>
+                  <span className="block text-xl font-medium">{step.title}</span>
+                  <span className="mt-1 block text-sm text-white/70">
+                    {step.detail}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section
+        className="bg-white py-12 sm:py-20"
+        data-motion-section="tracking"
+        aria-labelledby="tracking-title"
+      >
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-8 lg:grid-cols-[0.78fr_1.22fr] lg:items-center lg:gap-16">
+          <div>
+            <h2
+              className="max-w-lg text-3xl font-normal leading-tight tracking-[-0.025em] text-balance sm:text-5xl"
+              id="tracking-title"
+            >
+              Know where your repair is.
+            </h2>
+            <Link
+              href="/track"
+              className="mt-7 inline-flex min-h-12 items-center gap-3 rounded-xl bg-[#181d26] px-5 text-base font-medium text-white transition-transform duration-150 hover:scale-[1.02] active:scale-[0.97]"
+            >
+              Track repair
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="rounded-xl bg-[#f5e9d4] p-5 sm:p-7">
+            <div className="flex items-center justify-between gap-4">
+              <h3 className="text-base font-medium text-[#181d26]">
+                Typical progress
+              </h3>
+              <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-[#41454d]">
+                Live updates
+              </span>
+            </div>
+            <div className="relative mt-7">
+              <div
+                className="absolute bottom-4 left-[15px] top-4 w-px bg-[#aa2d00]"
+                data-track-line
+                aria-hidden="true"
+              />
+              <ol className="relative grid gap-5">
+                {progressSteps.map((progress, index) => (
+                  <li className="flex items-center gap-4" key={progress.label}>
+                    <span
+                      className={`z-10 grid size-8 shrink-0 place-items-center rounded-full border text-xs font-medium ${
+                        progress.complete
+                          ? "border-[#181d26] bg-[#181d26] text-white"
+                          : "border-[#aa2d00] bg-[#f5e9d4] text-[#aa2d00]"
+                      }`}
+                    >
+                      {progress.complete ? (
+                        <Check className="size-4" aria-hidden="true" />
+                      ) : (
+                        index + 1
+                      )}
+                    </span>
+                    <span
+                      className={`text-sm font-medium ${
+                        progress.complete
+                          ? "text-[#181d26]"
+                          : "text-[#6b554c]"
+                      }`}
+                    >
+                      {progress.label}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 }

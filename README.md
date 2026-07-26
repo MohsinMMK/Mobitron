@@ -1,7 +1,7 @@
 # Mobitron
 
 Mobitron is a functional MVP for a Hyderabad smart-device repair lead platform.
-It combines a one-page guided customer journey with admin lead assignment,
+It combines a focused, multi-page customer journey with admin lead assignment,
 technician assigned-job views, SEO repair pages, and Supabase-ready data
 interfaces.
 
@@ -16,7 +16,11 @@ Open `http://localhost:3000`.
 
 Useful routes:
 
-- `/` - public guided repair request journey
+- `/` - public mobile-first service entry
+- `/services` - supported devices and common repairs
+- `/how-it-works` - quote-first repair process
+- `/book` - guided repair request
+- `/track` - customer status-link entry
 - `/admin` - protected admin dashboard
 - `/technician` - protected technician assigned-jobs portal
 - `/login` - Supabase Auth staff login
@@ -25,11 +29,14 @@ Useful routes:
 
 ## Current MVP Behavior
 
-Public customer requests submit through API routes. With Supabase configured,
+Public customer requests submit through the guided `/book` route and API
+routes. With Supabase configured,
 requests, photo storage paths, timeline events, and warranty records are written
 server-side. Without Supabase credentials, requests use an in-memory server
 fallback for local prototype review only. Staff dashboards require Supabase Auth
-users with matching `profiles.role` values.
+users with matching `profiles.role` values. Technician access is scoped to the
+authenticated technician record and its assigned jobs. Quotes remain pending
+until the customer approves them from the private status link.
 
 ## Supabase Setup
 
@@ -41,8 +48,9 @@ users with matching `profiles.role` values.
 5. Add rows to `profiles` and `technicians` for role-based access.
 
 The code includes Supabase browser/server clients, protected staff routes,
-server-side request persistence, private repair-photo storage, and RLS policies
-for catalog, lead, photo, technician, timeline, and warranty data.
+server-side request persistence, bounded request-linked photo uploads, short-lived
+signed photo links for authorized staff, session-refresh proxy handling, and RLS
+policies for catalog, lead, photo, technician, timeline, and warranty data.
 
 ## Verification
 

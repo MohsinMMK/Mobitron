@@ -26,6 +26,17 @@ function makeId(prefix: string) {
   return `${prefix}_${random}`;
 }
 
+function makeStatusToken() {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return `mobi_${crypto.randomUUID().replaceAll("-", "")}`;
+  }
+
+  const random = Array.from({ length: 4 }, () =>
+    Math.random().toString(36).slice(2, 10),
+  ).join("");
+  return `mobi_${random}`;
+}
+
 function makeUuid() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
@@ -89,7 +100,7 @@ export function createRepairRequest(input: RepairRequestInput): RepairRequest {
   return {
     ...input,
     id: makeUuid(),
-    statusToken: makeId("mobi"),
+    statusToken: makeStatusToken(),
     status: "new",
     createdAt,
     updatedAt: createdAt,
@@ -134,25 +145,35 @@ export function recordQuote(
   request: RepairRequest,
   quote: {
     amount: number;
-    accepted: boolean;
-    technicianId: string;
   },
 ): RepairRequest {
-  const quoted = withTimeline(
+  return withTimeline(
     {
       ...request,
-      status: quote.accepted ? "quote_accepted" : "quote_sent",
+      status: "quote_sent",
       quotedAmount: quote.amount,
-      quoteAccepted: quote.accepted,
-      paymentStatus: quote.accepted ? "awaiting_quote" : "quote_rejected",
+      quoteAccepted: null,
+      paymentStatus: "awaiting_quote",
     },
-    quote.accepted ? "quote_accepted" : "quote_shared",
-    quote.accepted
-      ? `Customer accepted the technician quote of Rs ${quote.amount}.`
-      : `Technician shared a quote of Rs ${quote.amount}.`,
+    "quote_shared",
+    `Technician shared a quote of Rs ${quote.amount}.`,
   );
+}
 
-  return quoted;
+export function acceptQuote(request: RepairRequest): RepairRequest {
+  if (request.status !== "quote_sent" || request.quotedAmount == null) {
+    return request;
+  }
+
+  return withTimeline(
+    {
+      ...request,
+      status: "quote_accepted",
+      quoteAccepted: true,
+    },
+    "quote_accepted",
+    `Customer accepted the technician quote of Rs ${request.quotedAmount}.`,
+  );
 }
 
 export function calculateCommission(amount: number, commissionRate: number) {
@@ -228,6 +249,8 @@ export function getCustomerStatusView(
     status: request.status,
     deviceLabel: getDeviceLabel(request),
     issueLabel: getIssueLabel(request.issueSlug),
+    quotedAmount: request.quotedAmount,
+    quoteAccepted: request.quoteAccepted,
     timeline: request.timeline.filter((event) => event.visibleToCustomer),
     warranty: request.warranty,
   };

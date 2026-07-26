@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { RepairWizard } from "./RepairWizard";
 
@@ -21,14 +21,15 @@ vi.mock("next/image", () => ({
 
 vi.mock("motion/react", () => ({
   AnimatePresence: ({ children }: { children: ReactNode }) => <>{children}</>,
+  useReducedMotion: () => true,
   motion: {
     div: (
       props: React.HTMLAttributes<HTMLDivElement> & {
-      animate?: unknown;
-      exit?: unknown;
-      initial?: unknown;
-      transition?: unknown;
-    },
+        animate?: unknown;
+        exit?: unknown;
+        initial?: unknown;
+        transition?: unknown;
+      },
     ) => {
       const divProps = { ...props };
       delete divProps.animate;
@@ -41,209 +42,238 @@ vi.mock("motion/react", () => ({
   },
 }));
 
+function continueFlow() {
+  fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
+}
+
 describe("RepairWizard", () => {
   beforeEach(() => {
     window.sessionStorage.clear();
   });
 
-  it("uses customer-ready language in the drawer chrome and step guidance", () => {
-    render(<RepairWizard sourcePath="/test" />);
+  it("renders compact semantic seven-step progress and a full-page presentation", () => {
+    const { rerender } = render(<RepairWizard sourcePath="/test" />);
 
-    expect(screen.getAllByText("Device").length).toBeGreaterThan(0);
-
-    const drawerText = document.body.textContent ?? "";
-
-    expect(drawerText).not.toMatch(/admin/i);
-    expect(drawerText).not.toMatch(/repair intake/i);
-    expect(drawerText).not.toMatch(/build the repair request/i);
-    expect(drawerText).not.toMatch(/quote before work/i);
-    expect(drawerText).not.toMatch(/Step 1 of 6/i);
-  });
-
-  it("uses the Design MD editorial form pattern for the customer flow", () => {
-    render(<RepairWizard sourcePath="/test" />);
-
-    expect(screen.getByTestId("repair-wizard-shell")).toHaveClass(
-      "bg-white",
-      "border-[#dddddd]",
-      "shadow-none",
-    );
-    expect(screen.getByTestId("repair-wizard-header")).toHaveClass(
-      "bg-white",
-      "text-[#181d26]",
-    );
-    expect(screen.getByTestId("repair-wizard-header")).not.toHaveTextContent(
-      "Tell us what needs fixing",
-    );
-    expect(screen.getByTestId("repair-wizard-header")).not.toHaveTextContent(
-      "Step 1 of 6",
-    );
-    expect(screen.getByTestId("repair-wizard-header")).not.toHaveTextContent(
-      "Repair request",
-    );
-    expect(screen.getByTestId("repair-wizard-header")).not.toHaveTextContent(
-      "Start with the broad device type",
-    );
-    expect(screen.getByTestId("repair-wizard-header-title")).toHaveTextContent(
-      "Device",
-    );
+    const progress = screen.getByRole("progressbar", {
+      name: /repair request progress/i,
+    });
+    expect(progress).toHaveAttribute("aria-valuemin", "1");
+    expect(progress).toHaveAttribute("aria-valuemax", "7");
+    expect(progress).toHaveAttribute("aria-valuenow", "1");
+    expect(progress).toHaveAttribute("aria-valuetext", "Device, step 1 of 7");
     expect(screen.getByTestId("repair-wizard-header-progress")).toHaveClass(
       "bg-[#aa2d00]",
     );
-    expect(screen.getByTestId("repair-wizard-body")).toHaveClass(
-      "justify-center",
-      "px-6",
-    );
-    expect(screen.getByTestId("repair-wizard-footer")).toHaveClass(
-      "bg-white",
-      "px-6",
-      "py-4",
-      "shadow-none",
-    );
-    expect(screen.getByTestId("repair-wizard-footer")).not.toHaveTextContent(
-      "Step 1 of 6",
-    );
-    expect(screen.getByTestId("repair-wizard-footer")).not.toHaveTextContent(
-      /quote before work/i,
-    );
-    expect(screen.queryByTestId("repair-wizard-step-rail")).not.toBeInTheDocument();
-    expect(screen.getByTestId("repair-wizard-stepper")).toHaveTextContent(
-      "Device",
-    );
-    expect(screen.getByTestId("repair-wizard-stepper")).toHaveTextContent(
-      "Contact",
-    );
-    expect(screen.getByTestId("repair-wizard-step-Device")).toHaveClass(
-      "text-center",
-    );
-    expect(screen.getByTestId("repair-wizard-primary-action")).toHaveClass(
-      "rounded-xl",
-      "bg-[#181d26]",
-    );
+    expect(screen.getByTestId("repair-wizard-primary-action")).toBeDisabled();
     expect(
       screen.queryByRole("button", { name: /audio devices/i }),
     ).not.toBeInTheDocument();
+
+    rerender(
+      <RepairWizard
+        sourcePath="/test"
+        presentation="page"
+        initialValues={{
+          categorySlug: "mobile",
+          brandSlug: "samsung",
+          modelSlug: "galaxy-s24",
+          issueSlug: "screen-repair",
+        }}
+      />,
+    );
+    expect(screen.getByTestId("repair-wizard-shell")).toHaveClass(
+      "h-full",
+      "min-h-0",
+    );
   });
 
-  it("advances to the next selection step when a choice is clicked", () => {
+  it("keeps selection steps explicit and exposes selected state", () => {
     render(<RepairWizard sourcePath="/test" />);
 
+    const mobile = screen.getByRole("button", { name: /mobile phones/i });
+    fireEvent.click(mobile);
+
+    expect(mobile).toHaveAttribute("aria-pressed", "true");
     expect(
-      screen.getByRole("button", { name: /mobile phones/i }),
-    ).toContainElement(
-      screen.getByAltText("Photo of a smartphone being repaired"),
-    );
+      screen.getByRole("heading", { name: /what are we repairing/i }),
+    ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /mobile phones/i }));
-    expect(screen.getByRole("heading", { name: /select the brand/i })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /oneplus/i }));
-    expect(screen.getByRole("heading", { name: /pick the model/i })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /oneplus 12/i }));
-    expect(screen.getByRole("heading", { name: /what is broken/i })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /screen repair/i }));
+    continueFlow();
     expect(
-      screen.getByRole("heading", { name: /add photos if available/i }),
+      screen.getByRole("heading", { name: /choose a brand/i }),
+    ).toBeInTheDocument();
+
+    const onePlus = screen.getByRole("button", { name: /oneplus/i });
+    fireEvent.click(onePlus);
+    expect(onePlus).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByRole("heading", { name: /choose a brand/i }),
+    ).toBeInTheDocument();
+
+    continueFlow();
+    expect(
+      screen.getByRole("heading", { name: /choose a model/i }),
     ).toBeInTheDocument();
   });
 
-  it("adds Samsung Galaxy flow context after Samsung is selected", () => {
-    render(<RepairWizard sourcePath="/test" />);
-
-    fireEvent.click(screen.getByRole("button", { name: /mobile phones/i }));
-    expect(screen.getByRole("button", { name: /samsung/i })).toContainElement(
-      screen.getByAltText("Samsung logo"),
+  it("filters brands and preserves an out-of-order issue preset", () => {
+    render(
+      <RepairWizard
+        sourcePath="/book"
+        initialValues={{
+          categorySlug: "mobile",
+          issueSlug: "screen-repair",
+        }}
+      />,
     );
+
+    expect(
+      screen.getByRole("heading", { name: /choose a brand/i }),
+    ).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("searchbox", { name: /search brands/i }), {
+      target: { value: "sams" },
+    });
+    expect(screen.getByRole("button", { name: /samsung/i })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /oneplus/i }),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /samsung/i }));
+    continueFlow();
+    fireEvent.click(
+      screen.getByRole("button", { name: /select galaxy s24/i }),
+    );
+    continueFlow();
 
     expect(
-      screen.getByRole("heading", { name: /choose your galaxy device/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/samsung galaxy repair/i)).toBeInTheDocument();
-    expect(
-      screen.queryByText(/independent mobitron repair intake/i),
-    ).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /select galaxy s24/i }));
-    fireEvent.click(screen.getByRole("button", { name: /screen repair/i }));
-
-    expect(
-      screen.getByRole("heading", { name: /add photos if available/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Samsung · Galaxy S24 · Screen repair")).toBeInTheDocument();
-    expect(
-      screen.queryByText(/independent mobitron repair intake/i),
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: /screen repair/i }),
+    ).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("adds Apple iPhone flow context after Apple is selected", () => {
+  it("uses horizontal series controls and one-column model selection", () => {
     render(<RepairWizard sourcePath="/test" />);
 
     fireEvent.click(screen.getByRole("button", { name: /mobile phones/i }));
-    expect(screen.getByRole("button", { name: /apple/i })).toContainElement(
-      screen.getByAltText("Apple logo"),
-    );
-
+    continueFlow();
     fireEvent.click(screen.getByRole("button", { name: /apple/i }));
+    continueFlow();
 
-    expect(
-      screen.getByRole("heading", { name: /choose your iphone/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/apple iphone repair/i)).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /show iphone 17 series models/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /show iphone 15 series models/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /^select iphone 17 pro$/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /select iphone air/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /^select iphone 15$/i }),
-    ).not.toBeInTheDocument();
-    expect(screen.getAllByAltText("iPhone 17 product image")).toHaveLength(1);
-
+    const series = screen.getByRole("group", { name: /model series/i });
+    expect(series).toHaveClass("overflow-x-auto");
     fireEvent.click(
       screen.getByRole("button", { name: /show iphone 15 series models/i }),
     );
     expect(
-      screen.getByRole("button", { name: /select iphone 15 pro max/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /select iphone 17/i }),
-    ).not.toBeInTheDocument();
-    expect(screen.getAllByAltText("iPhone 15 product image")).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: /^select iphone 15$/i }));
-    fireEvent.click(screen.getByRole("button", { name: /screen repair/i }));
+      screen.getByRole("button", { name: /show iphone 15 series models/i }),
+    ).toHaveAttribute("aria-pressed", "true");
 
+    const model = screen.getByRole("button", {
+      name: /^select iphone 15$/i,
+    });
+    fireEvent.click(model);
+    expect(model).toHaveAttribute("aria-pressed", "true");
+    continueFlow();
     expect(
-      screen.getByRole("heading", { name: /add photos if available/i }),
+      screen.getByRole("heading", { name: /what’s wrong/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Apple · iPhone 15 · Screen repair")).toBeInTheDocument();
   });
 
-  it("keeps unbranded pilot brands on the generic model step", () => {
-    render(<RepairWizard sourcePath="/test" />);
+  it("supports camera capture, photo removal, contact validation, and review", async () => {
+    render(
+      <RepairWizard
+        sourcePath="/book"
+        initialValues={{
+          categorySlug: "mobile",
+          brandSlug: "samsung",
+          modelSlug: "galaxy-s24",
+          issueSlug: "screen-repair",
+        }}
+      />,
+    );
 
-    fireEvent.click(screen.getByRole("button", { name: /mobile phones/i }));
-    fireEvent.click(screen.getByRole("button", { name: /oneplus/i }));
+    const photoInput = screen.getByLabelText(
+      /take or add damage photos/i,
+    ) as HTMLInputElement;
+    expect(photoInput).toHaveAttribute("capture", "environment");
 
-    expect(screen.getByRole("heading", { name: /pick the model/i })).toBeInTheDocument();
+    const photo = new File(["damage"], "damage.jpg", { type: "image/jpeg" });
+    fireEvent.change(photoInput, { target: { files: [photo] } });
+    expect(screen.getByText("damage.jpg")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /remove damage.jpg/i }));
+    expect(screen.queryByText("damage.jpg")).not.toBeInTheDocument();
+
+    continueFlow();
+    const phone = screen.getByLabelText("Phone");
+    expect(phone).toHaveAttribute("type", "tel");
+    expect(phone).toHaveAttribute("inputmode", "tel");
+    expect(phone).toHaveAttribute("autocomplete", "tel");
     expect(
-      screen.queryByRole("button", { name: /show oneplus 12 series models/i }),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText(/samsung galaxy repair/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/apple iphone repair/i)).not.toBeInTheDocument();
+      screen.getByRole("checkbox", { name: /whatsapp is the same/i }),
+    ).toBeChecked();
+
+    continueFlow();
+    expect(await screen.findByText(/enter the customer name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("Name")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+
+    fireEvent.change(screen.getByLabelText("Name"), {
+      target: { value: "Asha Khan" },
+    });
+    fireEvent.change(phone, { target: { value: "9000000000" } });
+    fireEvent.change(screen.getByLabelText(/hyderabad area or address/i), {
+      target: { value: "Banjara Hills" },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByLabelText("Name")).toHaveAttribute(
+        "aria-invalid",
+        "false",
+      ),
+    );
+    continueFlow();
+
+    expect(
+      await screen.findByRole("heading", { name: /^review$/i }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("9000000000")).toHaveLength(2);
+    expect(
+      screen.getByRole("button", { name: /send request/i }),
+    ).toBeInTheDocument();
   });
 
-  it("lets users start over when a saved draft restores a later step", () => {
+  it("treats URL initial values as authoritative over a stale draft", () => {
+    window.sessionStorage.setItem(
+      "mobitron.repairWizardDraft.v1",
+      JSON.stringify({
+        step: 4,
+        values: {
+          categorySlug: "laptop",
+          brandSlug: "dell",
+          modelSlug: "xps-13",
+          issueSlug: "keyboard-repair",
+        },
+      }),
+    );
+
+    render(
+      <RepairWizard
+        sourcePath="/book"
+        initialValues={{
+          categorySlug: "mobile",
+          issueSlug: "screen-repair",
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("heading", { name: /choose a brand/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/saved draft restored/i)).not.toBeInTheDocument();
+  });
+
+  it("restores and clears a saved draft when no URL preset is present", () => {
     window.sessionStorage.setItem(
       "mobitron.repairWizardDraft.v1",
       JSON.stringify({
@@ -257,13 +287,8 @@ describe("RepairWizard", () => {
 
     render(<RepairWizard sourcePath="/test" />);
 
-    expect(
-      screen.getByRole("heading", { name: /select the brand/i }),
-    ).toBeInTheDocument();
     expect(screen.getByText(/saved draft restored/i)).toBeInTheDocument();
-
     fireEvent.click(screen.getByRole("button", { name: /start over/i }));
-
     expect(
       screen.getByRole("heading", { name: /what are we repairing/i }),
     ).toBeInTheDocument();

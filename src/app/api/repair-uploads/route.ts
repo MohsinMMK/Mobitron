@@ -1,51 +1,170 @@
+import {
+  consumePublicRateLimit,
+  rateLimitResponse,
+} from "@/lib/server/public-rate-limit";
+import {
+  attachServerRepairPhotos,
+  getServerRepairRequestByToken,
+} from "@/lib/server/request-store";
 import { createServiceClient } from "@/lib/server/supabase-service";
 
 const bucket = "repair-photos";
+const maximumFileBytes = 5 * 1024 * 1024;
+const maximumRequestBytes = 16 * 1024 * 1024;
+const allowedImageTypes = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+
+function hasAllowedImageSignature(bytes: Uint8Array) {
+  const isJpeg =
+    bytes.length >= 3 &&
+    bytes[0] === 0xff &&
+    bytes[1] === 0xd8 &&
+    bytes[2] === 0xff;
+  const isPng =
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4e &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0d &&
+    bytes[5] === 0x0a &&
+    bytes[6] === 0x1a &&
+    bytes[7] === 0x0a;
+  const isWebp =
+    bytes.length >= 12 &&
+    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+
+  return isJpeg || isPng || isWebp;
+}
+
+async function validateImage(file: File) {
+  if (
+    !allowedImageTypes.has(file.type) ||
+    file.size <= 0 ||
+    file.size > maximumFileBytes
+  ) {
+    return false;
+  }
+
+  const signature = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  return hasAllowedImageSignature(signature);
+}
 
 export async function POST(request: Request) {
-  const formData = await request.formData();
+  const rateLimit = consumePublicRateLimit(
+    request,
+    "repair-upload",
+    5,
+    10 * 60 * 1000,
+  );
+  if (!rateLimit.allowed) {
+    return rateLimitResponse(rateLimit.retryAfterSeconds);
+  }
+
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > maximumRequestBytes) {
+    return Response.json({ error: "Upload payload is too large" }, { status: 413 });
+  }
+
+  let formData: FormData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return Response.json({ error: "Invalid upload request" }, { status: 400 });
+  }
+
+  const requestId = String(formData.get("requestId") ?? "");
+  const statusToken = String(formData.get("statusToken") ?? "");
   const files = formData
     .getAll("photos")
-    .filter((value): value is File => value instanceof File)
-    .slice(0, 3);
+    .filter((value): value is File => typeof value !== "string");
 
-  if (files.length === 0) {
-    return Response.json({ paths: [] });
+  if (files.length === 0 || files.length > 3) {
+    return Response.json(
+      { error: "Upload between one and three images" },
+      { status: 400 },
+    );
+  }
+
+  const repairRequest = await getServerRepairRequestByToken(statusToken);
+  if (
+    !repairRequest ||
+    repairRequest.id !== requestId ||
+    repairRequest.photoUrls.length > 0
+  ) {
+    return Response.json({ error: "Invalid upload grant" }, { status: 403 });
+  }
+
+  const validationResults = await Promise.all(files.map(validateImage));
+  if (validationResults.some((isValid) => !isValid)) {
+    return Response.json(
+      { error: "Only JPEG, PNG, or WebP images up to 5 MB are supported" },
+      { status: 400 },
+    );
   }
 
   const supabase = createServiceClient();
+  const objectPaths: string[] = [];
+  const storedPaths: string[] = [];
 
   if (!supabase) {
-    return Response.json({
-      paths: files.map((file, index) => {
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-        return `demo/${Date.now()}-${index}-${safeName}`;
-      }),
+    const demoPaths = files.map((file, index) => {
+      const safeName = file.name
+        .slice(0, 120)
+        .replace(/[^a-zA-Z0-9._-]/g, "-");
+      return `demo/${Date.now()}-${index}-${safeName}`;
     });
+    const updated = await attachServerRepairPhotos(
+      requestId,
+      statusToken,
+      demoPaths,
+    );
+    return updated
+      ? Response.json({ paths: demoPaths })
+      : Response.json({ error: "Could not attach photos" }, { status: 409 });
   }
-
-  const paths: string[] = [];
 
   for (const [index, file] of files.entries()) {
-    if (!file.type.startsWith("image/")) {
-      return Response.json(
-        { error: "Only image uploads are supported" },
-        { status: 400 },
-      );
-    }
-
-    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-    const path = `requests/${crypto.randomUUID()}-${index}-${safeName}`;
+    const safeName = file.name
+      .slice(0, 120)
+      .replace(/[^a-zA-Z0-9._-]/g, "-");
+    const objectPath = `requests/${requestId}/${crypto.randomUUID()}-${index}-${safeName}`;
     const { error } = await supabase.storage
       .from(bucket)
-      .upload(path, file, { contentType: file.type, upsert: false });
+      .upload(objectPath, file, { contentType: file.type, upsert: false });
 
     if (error) {
-      return Response.json({ error: error.message }, { status: 500 });
+      if (objectPaths.length > 0) {
+        await supabase.storage.from(bucket).remove(objectPaths);
+      }
+      return Response.json({ error: "Photo upload failed" }, { status: 500 });
     }
 
-    paths.push(`${bucket}/${path}`);
+    objectPaths.push(objectPath);
+    storedPaths.push(`${bucket}/${objectPath}`);
   }
 
-  return Response.json({ paths });
+  let updated = null;
+  try {
+    updated = await attachServerRepairPhotos(
+      requestId,
+      statusToken,
+      storedPaths,
+    );
+  } catch (error) {
+    console.error("Failed to attach uploaded repair photos", error);
+    await supabase.storage.from(bucket).remove(objectPaths);
+    return Response.json({ error: "Could not attach photos" }, { status: 500 });
+  }
+
+  if (!updated) {
+    await supabase.storage.from(bucket).remove(objectPaths);
+    return Response.json({ error: "Could not attach photos" }, { status: 409 });
+  }
+
+  return Response.json({ paths: storedPaths });
 }

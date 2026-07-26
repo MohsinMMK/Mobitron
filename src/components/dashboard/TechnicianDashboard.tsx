@@ -11,31 +11,28 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { Logo } from "@/components/brand/Logo";
-import {
-  demoTechnicians,
-} from "@/lib/demo-store";
-import type { RepairRequest } from "@/lib/types";
+import type { RepairRequest, TechnicianProfile } from "@/lib/types";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 import {
   getTechnicianJobView,
 } from "@/lib/workflow";
 
 export function TechnicianDashboard({
+  technician,
   initialRequests,
 }: {
+  technician: TechnicianProfile;
   initialRequests: RepairRequest[];
 }) {
-  const [technicianId, setTechnicianId] = useState(demoTechnicians[0].id);
   const [requests, setRequests] = useState<RepairRequest[]>(initialRequests);
   const [quoteAmounts, setQuoteAmounts] = useState<Record<string, string>>({});
 
-  const technician = demoTechnicians.find((item) => item.id === technicianId);
   const jobs = useMemo(
     () =>
       requests
-        .map((request) => getTechnicianJobView(request, technicianId))
+        .map((request) => getTechnicianJobView(request, technician.id))
         .filter((job) => job !== null),
-    [requests, technicianId],
+    [requests, technician.id],
   );
 
   async function patchRequest(body: Record<string, unknown>) {
@@ -53,7 +50,7 @@ export function TechnicianDashboard({
   function quote(requestId: string) {
     const amount = Number(quoteAmounts[requestId]);
     if (!amount) return;
-    void patchRequest({ action: "quote", requestId, amount, technicianId });
+    void patchRequest({ action: "quote", requestId, amount });
   }
 
   function complete(requestId: string) {
@@ -87,30 +84,17 @@ export function TechnicianDashboard({
               Assigned repair jobs only.
             </h1>
           </div>
-          <select
-            className="h-11 rounded-lg border border-[#cfded9] bg-white px-3 text-sm font-semibold"
-            value={technicianId}
-            onChange={(event) => setTechnicianId(event.target.value)}
-          >
-            {demoTechnicians.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
         </div>
 
-        {technician ? (
-          <div className="mt-5 rounded-lg border border-[#dce6e2] bg-white p-4">
-            <div className="flex flex-wrap items-center gap-3 text-sm text-[#40544f]">
-              <span className="font-semibold text-[#10231f]">
-                {technician.name}
-              </span>
-              <span>{technician.serviceAreas.join(", ")}</span>
-              <span>{technician.services.join(", ")}</span>
-            </div>
+        <div className="mt-5 rounded-lg border border-[#dce6e2] bg-white p-4">
+          <div className="flex flex-wrap items-center gap-3 text-sm text-[#40544f]">
+            <span className="font-semibold text-[#10231f]">
+              {technician.name}
+            </span>
+            <span>{technician.serviceAreas.join(", ")}</span>
+            <span>{technician.services.join(", ")}</span>
           </div>
-        ) : null}
+        </div>
 
         <section className="mt-6 grid gap-4">
           {jobs.length === 0 ? (
@@ -146,6 +130,21 @@ export function TechnicianDashboard({
                     <div className="mt-3 text-sm text-[#60736f]">
                       {job.customer.address}
                     </div>
+                    {job.photoUrls.length > 0 ? (
+                      <div className="mt-3 flex flex-wrap gap-2 text-sm">
+                        {job.photoUrls.map((photoUrl, index) => (
+                          <a
+                            key={photoUrl}
+                            className="rounded-md border border-[#cfded9] bg-white px-3 py-2 font-semibold text-[#0f7d61]"
+                            href={photoUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            View photo {index + 1}
+                          </a>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
 
                   <div className="grid min-w-72 gap-3">
@@ -190,11 +189,18 @@ export function TechnicianDashboard({
                     </div>
                     <button
                       type="button"
+                      disabled={
+                        requests.find((request) => request.id === job.id)
+                          ?.quoteAccepted !== true
+                      }
                       onClick={() => complete(job.id)}
-                      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#cfded9] px-3 text-sm font-semibold text-[#20302d]"
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#cfded9] px-3 text-sm font-semibold text-[#20302d] disabled:cursor-not-allowed disabled:bg-[#edf2f0] disabled:text-[#7a8783]"
                     >
                       <CheckCircle2 className="size-4" aria-hidden="true" />
-                      Mark completed
+                      {requests.find((request) => request.id === job.id)
+                        ?.quoteAccepted
+                        ? "Mark completed"
+                        : "Awaiting approval"}
                     </button>
                   </div>
                 </div>
@@ -230,7 +236,10 @@ export function TechnicianDashboard({
             Current assigned jobs: {jobs.length} · Quoted value:{" "}
             {formatCurrency(
               requests
-                .filter((request) => request.assignedTechnician?.id === technicianId)
+                .filter(
+                  (request) =>
+                    request.assignedTechnician?.id === technician.id,
+                )
                 .reduce((sum, request) => sum + (request.quotedAmount ?? 0), 0),
             )}
           </div>

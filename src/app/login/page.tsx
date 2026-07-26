@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { LoginForm } from "@/components/auth/LoginForm";
 import { Logo } from "@/components/brand/Logo";
+import { getSafeStaffNextPath } from "@/lib/auth/redirects";
 
 export const metadata: Metadata = {
   title: "Staff login",
@@ -9,9 +10,15 @@ export const metadata: Metadata = {
 };
 
 export default async function LoginPage(props: {
-  searchParams: Promise<{ next?: string; role?: string }>;
+  searchParams: Promise<{
+    next?: string | string[];
+    role?: string | string[];
+  }>;
 }) {
   const searchParams = await props.searchParams;
+  const expectedRole = Array.isArray(searchParams.role)
+    ? searchParams.role[0]
+    : searchParams.role;
 
   return (
     <main className="grid min-h-screen place-items-center bg-white px-4 text-[#181d26]">
@@ -24,8 +31,12 @@ export default async function LoginPage(props: {
           Sign in with a Supabase Auth user that has the required profile role.
         </p>
         <LoginForm
-          nextPath={searchParams.next ?? "/admin"}
-          expectedRole={searchParams.role}
+          nextPath={getSafeStaffNextPath(searchParams.next)}
+          expectedRole={
+            expectedRole === "admin" || expectedRole === "technician"
+              ? expectedRole
+              : undefined
+          }
         />
       </section>
     </main>

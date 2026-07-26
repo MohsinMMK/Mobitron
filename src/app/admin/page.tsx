@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 
 import { AdminDashboard } from "@/components/dashboard/AdminDashboard";
 import { requireRole } from "@/lib/auth/server";
-import { listServerRepairRequests } from "@/lib/server/request-store";
+import {
+  listServerRepairRequestsForStaff,
+  listServerTechnicians,
+} from "@/lib/server/request-store";
 
 export const metadata: Metadata = {
   title: "Admin dashboard",
@@ -13,7 +16,15 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   await requireRole("admin", "/admin");
-  const requests = await listServerRepairRequests();
+  const [requests, technicians] = await Promise.all([
+    listServerRepairRequestsForStaff(),
+    listServerTechnicians(),
+  ]);
 
-  return <AdminDashboard initialRequests={requests} />;
+  return (
+    <AdminDashboard
+      initialRequests={requests}
+      initialTechnicians={technicians}
+    />
+  );
 }

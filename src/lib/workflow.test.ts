@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  acceptQuote,
   assignTechnician,
   calculateCommission,
   createRepairRequest,
@@ -26,7 +27,7 @@ describe("Mobitron repair workflow", () => {
     });
 
     expect(request.status).toBe("new");
-    expect(request.statusToken).toMatch(/^mobi_/);
+    expect(request.statusToken).toMatch(/^mobi_[a-f0-9]{32}$/);
     expect(request.quotedAmount).toBeNull();
     expect(request.timeline[0]).toMatchObject({
       status: "request_received",
@@ -83,12 +84,12 @@ describe("Mobitron repair workflow", () => {
       sourcePath: "/",
     });
 
-    const quoted = recordQuote(request, {
-      amount: 5200,
-      accepted: true,
-      technicianId: "tech-2",
-    });
-    const completed = markJobCompleted(quoted, {
+    const quoted = recordQuote(request, { amount: 5200 });
+    expect(quoted.status).toBe("quote_sent");
+    expect(quoted.quoteAccepted).toBeNull();
+
+    const accepted = acceptQuote(quoted);
+    const completed = markJobCompleted(accepted, {
       paidDirectlyToTechnician: true,
       finalAmount: 5200,
       commissionRate: 0.15,

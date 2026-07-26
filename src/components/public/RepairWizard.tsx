@@ -1,30 +1,26 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
-  BatteryCharging,
-  Camera,
   Check,
   ChevronRight,
-  CircleAlert,
-  Cpu,
   Headphones,
   ImagePlus,
   Laptop,
   Loader2,
-  MonitorSmartphone,
   Phone,
+  Search,
   Smartphone,
   Tablet,
+  Trash2,
   Watch,
-  X,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import {
@@ -51,41 +47,113 @@ import {
   type BrandIdentity,
 } from "./repair-flow-visuals";
 
-const stepLabels = ["Device", "Brand", "Model", "Issue", "Photos", "Contact"];
+const stepLabels = [
+  "Device",
+  "Brand",
+  "Model",
+  "Issue",
+  "Photos",
+  "Contact",
+  "Review",
+] as const;
 
 const draftKey = "mobitron.repairWizardDraft.v1";
 
 type WizardDraft = {
   step: number;
   values: Partial<RepairRequestFormValues>;
+  restored: boolean;
 };
 
-function readDraft(sourcePath: string): WizardDraft {
+export type RepairWizardProps = {
+  sourcePath?: string;
+  className?: string;
+  initialValues?: Partial<RepairRequestFormValues>;
+  presentation?: "drawer" | "page";
+};
+
+function getFirstIncompleteStep(values: Partial<RepairRequestFormValues>) {
+  if (!values.categorySlug) return 0;
+  if (!values.brandSlug) return 1;
+  if (!values.modelSlug) return 2;
+  if (!values.issueSlug) return 3;
+  return 4;
+}
+
+function createInitialDraft(
+  sourcePath: string,
+  initialValues: Partial<RepairRequestFormValues>,
+): WizardDraft {
+  const values = {
+    ...initialValues,
+    sourcePath,
+    photoUrls: [],
+  };
+
+  return {
+    step: getFirstIncompleteStep(values),
+    values,
+    restored: false,
+  };
+}
+
+function readDraft(
+  sourcePath: string,
+  initialValues: Partial<RepairRequestFormValues>,
+): WizardDraft {
+  const initialDraft = createInitialDraft(sourcePath, initialValues);
+
   if (typeof window === "undefined") {
-    return { step: 0, values: { sourcePath } };
+    return initialDraft;
   }
 
   try {
     const raw = window.sessionStorage.getItem(draftKey);
-    if (!raw) return { step: 0, values: { sourcePath } };
+    if (!raw) return initialDraft;
 
     const parsed = JSON.parse(raw) as WizardDraft;
+    const hasInitialValues = Object.keys(initialValues).length > 0;
+    if (hasInitialValues) return initialDraft;
+
+    const mergedValues = {
+      ...parsed.values,
+      sourcePath,
+      photoUrls: [],
+    };
+
     return {
       step:
         Number.isInteger(parsed.step) &&
         parsed.step >= 0 &&
         parsed.step < stepLabels.length
           ? parsed.step
-          : 0,
-      values: {
-        ...parsed.values,
-        sourcePath,
-        photoUrls: [],
-      },
+          : getFirstIncompleteStep(mergedValues),
+      values: mergedValues,
+      restored: true,
     };
   } catch {
-    return { step: 0, values: { sourcePath } };
+    return initialDraft;
   }
+}
+
+function getFormDefaults(
+  sourcePath: string,
+  values: Partial<RepairRequestFormValues>,
+) {
+  return {
+    customerName: "",
+    phone: "",
+    whatsapp: "",
+    address: "",
+    categorySlug: "",
+    brandSlug: "",
+    modelSlug: "",
+    issueSlug: "",
+    notes: "",
+    ...values,
+    sourcePath,
+    photoUrls: [],
+  };
 }
 
 function writeDraft(step: number, values: Partial<RepairRequestFormValues>) {
@@ -135,51 +203,47 @@ const categoryIcons = {
   audio: Headphones,
 };
 
-const issueIcons = {
-  "screen-repair": MonitorSmartphone,
-  "battery-replacement": BatteryCharging,
-  "charging-port": Cpu,
-  "speaker-mic": Headphones,
-  "camera-repair": Camera,
-  "keyboard-repair": Laptop,
-  "water-damage": CircleAlert,
-};
+const contactFields: Array<
+  "customerName" | "phone" | "whatsapp" | "address"
+> = ["customerName", "phone", "whatsapp", "address"];
 
 export function RepairWizard({
   sourcePath = "/",
   className,
-}: {
-  sourcePath?: string;
-  className?: string;
-}) {
-  const [initialDraft] = useState(() => readDraft(sourcePath));
+  initialValues = {},
+  presentation = "drawer",
+}: RepairWizardProps) {
+  const reduceMotion = useReducedMotion();
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const previousStepRef = useRef<number | null>(null);
+  const initialValuesRef = useRef(initialValues);
+  const [initialDraft] = useState(() =>
+    createInitialDraft(sourcePath, initialValues),
+  );
   const [step, setStep] = useState(initialDraft.step);
-  const [draftRestored, setDraftRestored] = useState(initialDraft.step > 0);
+  const [draftRestored, setDraftRestored] = useState(initialDraft.restored);
+  const [draftReady, setDraftReady] = useState(false);
   const [createdRequest, setCreatedRequest] = useState<RepairRequest | null>(
     null,
   );
   const [photoNames, setPhotoNames] = useState<string[]>([]);
   const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
   const [seriesSlugOverride, setSeriesSlugOverride] = useState("");
+  const [brandSearch, setBrandSearch] = useState("");
+  const [showAllBrands, setShowAllBrands] = useState(false);
+  const [whatsappSameAsPhone, setWhatsappSameAsPhone] = useState(
+    !initialDraft.values.whatsapp ||
+      initialDraft.values.whatsapp === initialDraft.values.phone,
+  );
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [photoUploadWarning, setPhotoUploadWarning] = useState<string | null>(
+    null,
+  );
 
   const form = useForm<RepairRequestFormValues>({
     resolver: zodResolver(repairRequestSchema),
-    defaultValues: {
-      customerName: "",
-      phone: "",
-      whatsapp: "",
-      address: "",
-      categorySlug: "",
-      brandSlug: "",
-      modelSlug: "",
-      issueSlug: "",
-      notes: "",
-      ...initialDraft.values,
-      sourcePath,
-      photoUrls: [],
-    },
+    defaultValues: getFormDefaults(sourcePath, initialDraft.values),
     mode: "onChange",
   });
 
@@ -188,10 +252,26 @@ export function RepairWizard({
   const brandSlug = useWatch({ control: form.control, name: "brandSlug" });
   const modelSlug = useWatch({ control: form.control, name: "modelSlug" });
   const issueSlug = useWatch({ control: form.control, name: "issueSlug" });
+  const phone = useWatch({ control: form.control, name: "phone" });
 
   const brands = useMemo(
     () => (categorySlug ? getBrandsForCategory(categorySlug) : []),
     [categorySlug],
+  );
+  const filteredBrands = useMemo(() => {
+    const query = brandSearch.trim().toLocaleLowerCase();
+    if (!query) return brands;
+
+    return brands.filter((brand) =>
+      brand.name.toLocaleLowerCase().includes(query),
+    );
+  }, [brandSearch, brands]);
+  const visibleBrands = useMemo(
+    () =>
+      brandSearch.trim() || showAllBrands
+        ? filteredBrands
+        : filteredBrands.slice(0, 8),
+    [brandSearch, filteredBrands, showAllBrands],
   );
   const models = useMemo(
     () =>
@@ -240,6 +320,17 @@ export function RepairWizard({
     () => issues.find((issue) => issue.slug === issueSlug) ?? null,
     [issueSlug, issues],
   );
+  const selectedCategory = useMemo(
+    () =>
+      seededCatalog.categories.find(
+        (category) => category.slug === categorySlug,
+      ) ?? null,
+    [categorySlug],
+  );
+  const selectedBrand = useMemo(
+    () => brands.find((brand) => brand.slug === brandSlug) ?? null,
+    [brandSlug, brands],
+  );
   const selectedPath = useMemo(
     () =>
       categorySlug && brandSlug && modelSlug && issueSlug
@@ -248,30 +339,83 @@ export function RepairWizard({
     [brandSlug, categorySlug, issueSlug, modelSlug],
   );
   const brandIdentity = getBrandIdentity(brandSlug, categorySlug);
+  const currentStepTitle = [
+    "What are we repairing?",
+    "Choose a brand",
+    brandIdentity?.modelStepTitle ?? "Choose a model",
+    "What’s wrong?",
+    "Add photos",
+    "Your details",
+    "Review",
+  ][step];
   const brandSummary = brandIdentity
-    ? [brandIdentity.displayName, selectedModel?.name, selectedIssue?.name]
+    ? [selectedModel?.name, selectedIssue?.name]
         .filter(Boolean)
         .join(" · ")
     : "";
-  const primaryButtonClass = brandIdentity
-    ? brandIdentity.primaryButtonClass
-    : "bg-[#181d26] hover:bg-[#0d1218] disabled:bg-[#9297a0]";
+  const primaryButtonClass =
+    "bg-[#181d26] hover:bg-[#0d1218] disabled:bg-[#9297a0]";
 
   useEffect(() => {
-    if (createdRequest) return;
+    const storedDraft = readDraft(sourcePath, initialValuesRef.current);
+
+    if (storedDraft.restored) {
+      form.reset(getFormDefaults(sourcePath, storedDraft.values));
+      setStep(storedDraft.step);
+      setDraftRestored(true);
+      setWhatsappSameAsPhone(
+        !storedDraft.values.whatsapp ||
+          storedDraft.values.whatsapp === storedDraft.values.phone,
+      );
+    }
+
+    setDraftReady(true);
+  }, [form, sourcePath]);
+
+  useEffect(() => {
+    if (!draftReady || createdRequest) return;
     writeDraft(step, form.getValues());
-  }, [createdRequest, form, formValues, step]);
+  }, [createdRequest, draftReady, form, formValues, step]);
+
+  useEffect(() => {
+    if (!draftReady || !whatsappSameAsPhone) return;
+
+    form.setValue("whatsapp", phone ?? "", {
+      shouldDirty: Boolean(phone),
+      shouldValidate: true,
+    });
+  }, [draftReady, form, phone, whatsappSameAsPhone]);
+
+  useEffect(() => {
+    if (previousStepRef.current === null) {
+      previousStepRef.current = step;
+      return;
+    }
+
+    if (previousStepRef.current !== step) {
+      previousStepRef.current = step;
+      stepHeadingRef.current?.focus({ preventScroll: true });
+    }
+  }, [step]);
 
   function choose(field: keyof RepairRequestFormValues, value: string) {
+    const categoryChanged =
+      field === "categorySlug" &&
+      form.getValues("categorySlug") !== value;
+    const brandChanged =
+      field === "brandSlug" && form.getValues("brandSlug") !== value;
+
     form.setValue(field, value, { shouldDirty: true, shouldValidate: true });
 
-    if (field === "categorySlug") {
+    if (categoryChanged) {
       setSeriesSlugOverride("");
+      setBrandSearch("");
+      setShowAllBrands(false);
       form.setValue("brandSlug", "");
       form.setValue("modelSlug", "");
       form.setValue("issueSlug", "");
     }
-    if (field === "brandSlug") {
+    if (brandChanged) {
       setSeriesSlugOverride("");
       form.setValue("modelSlug", "");
     }
@@ -292,24 +436,27 @@ export function RepairWizard({
     }
   }
 
-  function chooseAndContinue(field: keyof RepairRequestFormValues, value: string) {
-    choose(field, value);
-    setStep((current) => Math.min(current + 1, stepLabels.length - 1));
-  }
-
   function canContinue() {
     if (step === 0) return Boolean(categorySlug);
     if (step === 1) return Boolean(brandSlug);
     if (step === 2) return Boolean(modelSlug);
     if (step === 3) return Boolean(issueSlug);
     if (step === 4) return true;
+    if (step === 5) return true;
     return false;
   }
 
-  function next() {
-    if (step < stepLabels.length - 1 && canContinue()) {
-      setStep((current) => current + 1);
+  async function next() {
+    if (step >= stepLabels.length - 1 || !canContinue()) return;
+
+    if (step === 5) {
+      const contactIsValid = await form.trigger(contactFields, {
+        shouldFocus: true,
+      });
+      if (!contactIsValid) return;
     }
+
+    setStep((current) => current + 1);
   }
 
   function back() {
@@ -323,7 +470,11 @@ export function RepairWizard({
     setPhotoNames([]);
     setSelectedPhotos([]);
     setSeriesSlugOverride("");
+    setBrandSearch("");
+    setShowAllBrands(false);
+    setWhatsappSameAsPhone(true);
     setSubmitError(null);
+    setPhotoUploadWarning(null);
     form.reset({
       customerName: "",
       phone: "",
@@ -346,31 +497,22 @@ export function RepairWizard({
     form.setValue("photoUrls", [], { shouldDirty: true, shouldValidate: true });
   }
 
+  function removePhoto(indexToRemove: number) {
+    setSelectedPhotos((current) =>
+      current.filter((_, index) => index !== indexToRemove),
+    );
+    setPhotoNames((current) =>
+      current.filter((_, index) => index !== indexToRemove),
+    );
+  }
+
   async function onSubmit(values: RepairRequestFormValues) {
     setSubmitting(true);
     setSubmitError(null);
+    setPhotoUploadWarning(null);
 
     try {
-      let photoUrls: string[] = [];
-
-      if (selectedPhotos.length > 0) {
-        const uploadData = new FormData();
-        selectedPhotos.forEach((file) => uploadData.append("photos", file));
-
-        const uploadResponse = await fetch("/api/repair-uploads", {
-          method: "POST",
-          body: uploadData,
-        });
-
-        if (!uploadResponse.ok) {
-          throw new Error("Photo upload failed. Try again or submit without photos.");
-        }
-
-        const uploadJson = (await uploadResponse.json()) as { paths?: string[] };
-        photoUrls = uploadJson.paths ?? [];
-      }
-
-      const parsed = repairRequestSchema.parse({ ...values, photoUrls });
+      const parsed = repairRequestSchema.parse({ ...values, photoUrls: [] });
       const response = await fetch("/api/repair-requests", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -382,6 +524,25 @@ export function RepairWizard({
       }
 
       const request = (await response.json()) as RepairRequest;
+
+      if (selectedPhotos.length > 0) {
+        const uploadData = new FormData();
+        uploadData.set("requestId", request.id);
+        uploadData.set("statusToken", request.statusToken);
+        selectedPhotos.forEach((file) => uploadData.append("photos", file));
+
+        const uploadResponse = await fetch("/api/repair-uploads", {
+          method: "POST",
+          body: uploadData,
+        });
+
+        if (!uploadResponse.ok) {
+          setPhotoUploadWarning(
+            "Your request was saved, but the photos could not be attached.",
+          );
+        }
+      }
+
       clearDraft();
       setCreatedRequest(request);
     } catch (error) {
@@ -398,10 +559,19 @@ export function RepairWizard({
   if (createdRequest) {
     return (
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: reduceMotion ? 0 : 0.2,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        role="status"
+        aria-live="polite"
         className={cn(
-          "flex min-h-[420px] flex-col overflow-y-auto rounded-xl border border-[#dddddd] bg-white p-5 shadow-sm",
+          "flex flex-col overflow-y-auto bg-white p-5",
+          presentation === "page"
+            ? "h-full min-h-0"
+            : "min-h-[420px] rounded-xl border border-[#dddddd] shadow-sm",
           className,
         )}
       >
@@ -409,29 +579,23 @@ export function RepairWizard({
           <div className="grid size-11 place-items-center rounded-md bg-[#e5f2ea] text-[#1c6b4f]">
             <Check className="size-5" aria-hidden="true" />
           </div>
-          <h2 className="mt-4 text-2xl font-semibold text-[#151c19]">
-            Request received
+          <h2 className="mt-4 text-3xl font-normal text-[#151c19]">
+            Request sent
           </h2>
           <p className="mt-2 text-sm leading-6 text-[#64706a]">
-            Mobitron has received the repair details. A vetted Hyderabad repair
-            specialist will contact the customer with a quote before any work
-            begins.
+            Your quote comes on WhatsApp. Nothing starts without your approval.
           </p>
-          <div className="mt-4 rounded-md border border-[#ddd4c9] bg-white p-4 text-sm text-[#23302b]">
-            <div className="font-medium">
-              Status token: {createdRequest.statusToken}
-            </div>
-            <div className="mt-1 text-[#64706a]">
-              No upfront price was promised. Warranty is confirmed after
-              eligible repair completion.
-            </div>
-          </div>
+          {photoUploadWarning ? (
+            <p className="mt-3 rounded-md bg-[#fff5ed] p-3 text-sm text-[#8a3412]">
+              {photoUploadWarning}
+            </p>
+          ) : null}
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <Link
               className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#181d26] px-4 text-sm font-medium text-white transition hover:bg-[#0d1218]"
               href={`/status/${createdRequest.statusToken}`}
             >
-              View status link
+              Track repair
               <ChevronRight className="size-4" aria-hidden="true" />
             </Link>
             <button
@@ -442,7 +606,7 @@ export function RepairWizard({
                 resetWizard();
               }}
             >
-              Create another request
+              Book another repair
             </button>
           </div>
         </div>
@@ -454,7 +618,10 @@ export function RepairWizard({
     <div
       data-testid="repair-wizard-shell"
       className={cn(
-        "flex min-h-[560px] flex-col overflow-hidden rounded-xl border border-[#dddddd] bg-white shadow-none",
+        "flex flex-col overflow-hidden bg-white shadow-none",
+        presentation === "page"
+          ? "h-full min-h-0"
+          : "min-h-[560px] rounded-xl border border-[#dddddd]",
         className,
       )}
     >
@@ -465,14 +632,16 @@ export function RepairWizard({
         <div className="grid gap-5">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,0.22fr)_minmax(0,0.78fr)] lg:items-end">
             <div>
-            <h2
-              className="text-2xl font-normal leading-tight tracking-normal text-[#181d26]"
-              data-testid="repair-wizard-header-title"
-            >
-              {stepLabels[step]}
-            </h2>
+              <h2
+                ref={stepHeadingRef}
+                tabIndex={-1}
+                className="text-2xl font-normal leading-tight tracking-normal text-[#181d26] outline-none"
+                data-testid="repair-wizard-header-title"
+              >
+                {currentStepTitle}
+              </h2>
             </div>
-            <HeaderStepper step={step} />
+            <HeaderProgress step={step} />
           </div>
         </div>
       </div>
@@ -499,9 +668,9 @@ export function RepairWizard({
               </div>
             ) : null}
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={!reduceMotion}>
               {step === 0 ? (
-                <WizardPanel key="device" title="What are we repairing?">
+                <WizardPanel key="device">
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                     {seededCatalog.categories.map((category) => {
                       const Icon =
@@ -520,9 +689,7 @@ export function RepairWizard({
                               category.slug as keyof typeof categoryVisuals
                             ]?.src
                           }
-                          onClick={() =>
-                            chooseAndContinue("categorySlug", category.slug)
-                          }
+                          onClick={() => choose("categorySlug", category.slug)}
                           icon={<Icon className="size-5" aria-hidden="true" />}
                         >
                           {category.name}
@@ -534,9 +701,24 @@ export function RepairWizard({
               ) : null}
 
               {step === 1 ? (
-                <WizardPanel key="brand" title="Select the brand">
+                <WizardPanel key="brand">
+                  <label className="relative mb-4 block">
+                    <span className="sr-only">Search brands</span>
+                    <Search
+                      className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#41454d]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      value={brandSearch}
+                      onChange={(event) => setBrandSearch(event.target.value)}
+                      placeholder="Search brands"
+                      autoComplete="off"
+                      className="h-11 w-full rounded-md border border-[#dddddd] bg-white pl-10 pr-3 text-sm text-[#181d26] outline-none placeholder:text-[#5f636b] focus:border-[#1b61c9] focus:ring-4 focus:ring-[#1b61c9]/10"
+                    />
+                  </label>
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  {brands.map((brand) => {
+                  {visibleBrands.map((brand) => {
                     const visual =
                       brandVisuals[brand.slug as keyof typeof brandVisuals];
 
@@ -550,30 +732,46 @@ export function RepairWizard({
                         )}
                         imageAlt={visual?.alt}
                         imageSrc={visual?.src}
-                        onClick={() => chooseAndContinue("brandSlug", brand.slug)}
+                        onClick={() => choose("brandSlug", brand.slug)}
                       >
                         {brand.name}
                       </BrandChoiceButton>
                     );
                   })}
                 </div>
+                {!brandSearch.trim() && filteredBrands.length > 8 ? (
+                  <button
+                    className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-[#dddddd] px-4 text-sm font-medium text-[#181d26] transition-colors hover:bg-[#f8fafc]"
+                    type="button"
+                    onClick={() => setShowAllBrands((current) => !current)}
+                  >
+                    {showAllBrands ? "Show fewer" : "More brands"}
+                  </button>
+                ) : null}
+                {filteredBrands.length === 0 ? (
+                  <div
+                    className="rounded-md border border-[#dddddd] bg-[#f8fafc] px-4 py-6 text-center text-sm text-[#41454d]"
+                    role="status"
+                  >
+                    No matching brand. Try another spelling.
+                  </div>
+                ) : null}
                 </WizardPanel>
               ) : null}
 
               {step === 2 ? (
-                <WizardPanel
-                  key="model"
-                  title={
-                    brandIdentity ? brandIdentity.modelStepTitle : "Pick the model"
-                  }
-                >
+                <WizardPanel key="model">
                 <BrandContextPanel
                   identity={brandIdentity}
                   summary={brandSummary}
                 />
                 {modelSeries.length > 1 ? (
-                  <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.45fr)] items-start gap-4">
-                    <div className="flex flex-col gap-3" aria-label="Model series">
+                  <div>
+                    <div
+                      className="scrollbar-hidden -mx-6 mb-4 flex gap-2 overflow-x-auto px-6 pb-2 sm:mx-0 sm:px-0"
+                      role="group"
+                      aria-label="Model series"
+                    >
                       {modelSeries.map((series) => (
                         <ModelSeriesButton
                           key={series.slug}
@@ -589,7 +787,7 @@ export function RepairWizard({
                         />
                       ))}
                     </div>
-                    <div className="grid auto-rows-min grid-cols-1 content-start gap-4 self-start lg:grid-cols-2">
+                    <div className="grid auto-rows-min grid-cols-1 content-start gap-3">
                       {visibleModels.map((model) => {
                         const visual =
                           modelVisuals[
@@ -604,12 +802,10 @@ export function RepairWizard({
                             imageAlt={visual?.alt}
                             imageSrc={visual?.src}
                             label={`Select ${model.name}`}
-                            onClick={() =>
-                              chooseAndContinue("modelSlug", model.slug)
-                            }
+                            onClick={() => choose("modelSlug", model.slug)}
                           >
                             <span>{model.name}</span>
-                            <span className="text-xs font-medium text-[#7a766d]">
+                            <span className="text-xs font-medium capitalize text-[#7a766d]">
                               {model.releaseTier}
                             </span>
                           </ModelChoiceButton>
@@ -618,7 +814,7 @@ export function RepairWizard({
                     </div>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-3">
                     {models.map((model) => {
                       const visual =
                         modelVisuals[
@@ -633,12 +829,10 @@ export function RepairWizard({
                           imageAlt={visual?.alt}
                           imageSrc={visual?.src}
                           label={`Select ${model.name}`}
-                          onClick={() =>
-                            chooseAndContinue("modelSlug", model.slug)
-                          }
+                          onClick={() => choose("modelSlug", model.slug)}
                         >
                           <span>{model.name}</span>
-                          <span className="text-xs font-medium text-[#7a766d]">
+                          <span className="text-xs font-medium capitalize text-[#7a766d]">
                             {model.releaseTier}
                           </span>
                         </ModelChoiceButton>
@@ -650,16 +844,13 @@ export function RepairWizard({
               ) : null}
 
               {step === 3 ? (
-                <WizardPanel key="issue" title="What is broken?">
+                <WizardPanel key="issue">
                 <BrandContextPanel
                   identity={brandIdentity}
                   summary={brandSummary}
                 />
                 <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
                   {issues.map((issue) => {
-                    const Icon =
-                      issueIcons[issue.slug as keyof typeof issueIcons] ??
-                      CircleAlert;
                     return (
                       <ChoiceButton
                         key={issue.slug}
@@ -673,9 +864,8 @@ export function RepairWizard({
                           issueVisuals[issue.slug as keyof typeof issueVisuals]
                             ?.src
                         }
-                        onClick={() => chooseAndContinue("issueSlug", issue.slug)}
+                        onClick={() => choose("issueSlug", issue.slug)}
                       >
-                        <Icon className="size-5" aria-hidden="true" />
                         <span>{issue.name}</span>
                         <span className="text-xs font-medium capitalize text-[#41454d]">
                           {issue.repairMode}
@@ -693,7 +883,7 @@ export function RepairWizard({
               ) : null}
 
               {step === 4 ? (
-                <WizardPanel key="photos" title="Add photos if available">
+                <WizardPanel key="photos">
                 <BrandContextPanel
                   identity={brandIdentity}
                   summary={brandSummary}
@@ -701,28 +891,39 @@ export function RepairWizard({
                 <label className="flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-[#9297a0] bg-white px-4 text-center transition hover:border-[#aa2d00]">
                   <ImagePlus className="size-8 text-[#aa2d00]" aria-hidden="true" />
                   <span className="mt-3 text-sm font-medium text-[#181d26]">
-                    Upload up to 3 damage photos
+                    Take or add damage photos
                   </span>
                   <span className="mt-1 text-xs leading-5 text-[#41454d]">
-                    Optional. Clear photos can reduce back-and-forth on WhatsApp.
+                    Optional · up to 3 images
                   </span>
                   <input
                     className="sr-only"
                     type="file"
                     accept="image/*"
+                    capture="environment"
                     multiple
-                    onChange={(event) => handlePhotos(event.target.files)}
+                    onChange={(event) => {
+                      handlePhotos(event.target.files);
+                      event.currentTarget.value = "";
+                    }}
                   />
                 </label>
                 {photoNames.length > 0 ? (
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {photoNames.map((name) => (
+                    {photoNames.map((name, index) => (
                       <span
-                        className="inline-flex items-center gap-2 rounded-md border border-[#dddddd] bg-white px-3 py-2 text-xs font-medium text-[#333840]"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#dddddd] bg-white pl-3 text-xs font-medium text-[#333840]"
                         key={name}
                       >
-                        {name}
-                        <X className="size-3" aria-hidden="true" />
+                        <span className="max-w-48 truncate">{name}</span>
+                        <button
+                          type="button"
+                          className="grid size-11 place-items-center rounded-md text-[#aa2d00] outline-none focus-visible:ring-4 focus-visible:ring-[#1b61c9]/20"
+                          aria-label={`Remove ${name}`}
+                          onClick={() => removePhoto(index)}
+                        >
+                          <Trash2 className="size-4" aria-hidden="true" />
+                        </button>
                       </span>
                     ))}
                   </div>
@@ -731,7 +932,7 @@ export function RepairWizard({
               ) : null}
 
               {step === 5 ? (
-                <WizardPanel key="contact" title="Where should Mobitron reach you?">
+                <WizardPanel key="contact">
                 <BrandContextPanel
                   identity={brandIdentity}
                   summary={brandSummary}
@@ -740,34 +941,105 @@ export function RepairWizard({
                   <TextField
                     label="Name"
                     error={form.formState.errors.customerName?.message}
+                    autoComplete="name"
                     {...form.register("customerName")}
                   />
                   <TextField
                     label="Phone"
                     error={form.formState.errors.phone?.message}
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     {...form.register("phone")}
-                  />
-                  <TextField
-                    label="WhatsApp"
-                    error={form.formState.errors.whatsapp?.message}
-                    {...form.register("whatsapp")}
                   />
                   <TextField
                     label="Hyderabad area or address"
                     error={form.formState.errors.address?.message}
+                    autoComplete="street-address"
                     {...form.register("address")}
                   />
                 </div>
+                <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium text-[#181d26]">
+                  <input
+                    type="checkbox"
+                    checked={whatsappSameAsPhone}
+                    onChange={(event) =>
+                      setWhatsappSameAsPhone(event.target.checked)
+                    }
+                    className="size-5 rounded border-[#9297a0] accent-[#181d26]"
+                  />
+                  WhatsApp is the same number
+                </label>
+                {!whatsappSameAsPhone ? (
+                  <div className="mt-3">
+                    <TextField
+                      label="WhatsApp"
+                      error={form.formState.errors.whatsapp?.message}
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
+                      {...form.register("whatsapp")}
+                    />
+                  </div>
+                ) : null}
                 <label className="mt-3 block">
-                  <span className="text-sm font-medium text-[#181d26]">
+                  <span
+                    className="text-sm font-medium text-[#181d26]"
+                    id="repair-notes-label"
+                  >
                     Anything we should know?
                   </span>
                   <textarea
                     className="mt-1 min-h-24 w-full rounded-md border border-[#dddddd] bg-white px-3 py-3 text-sm text-[#181d26] outline-none transition focus:border-[#1b61c9] focus:ring-4 focus:ring-[#1b61c9]/10"
                     placeholder="Example: display is cracked but touch still works."
+                    aria-labelledby="repair-notes-label"
                     {...form.register("notes")}
                   />
                 </label>
+                </WizardPanel>
+              ) : null}
+
+              {step === 6 ? (
+                <WizardPanel key="review">
+                  <div className="grid gap-4">
+                    <ReviewSection
+                      title="Repair"
+                      onEdit={() => setStep(0)}
+                      rows={[
+                        ["Device", selectedCategory?.name ?? ""],
+                        ["Brand", selectedBrand?.name ?? ""],
+                        ["Model", selectedModel?.name ?? ""],
+                        ["Issue", selectedIssue?.name ?? ""],
+                      ]}
+                    />
+                    <ReviewSection
+                      title="Contact"
+                      onEdit={() => setStep(5)}
+                      rows={[
+                        ["Name", form.getValues("customerName")],
+                        ["Phone", form.getValues("phone")],
+                        ["WhatsApp", form.getValues("whatsapp")],
+                        ["Area", form.getValues("address")],
+                      ]}
+                    />
+                    <ReviewSection
+                      title="Photos"
+                      onEdit={() => setStep(4)}
+                      rows={[
+                        [
+                          "Added",
+                          photoNames.length > 0
+                            ? `${photoNames.length} photo${
+                                photoNames.length === 1 ? "" : "s"
+                              }`
+                            : "No photos",
+                        ],
+                      ]}
+                    />
+                    <p className="text-sm leading-6 text-[#41454d]">
+                      You&apos;ll approve the quote before any repair begins.
+                    </p>
+                  </div>
                 </WizardPanel>
               ) : null}
             </AnimatePresence>
@@ -780,54 +1052,60 @@ export function RepairWizard({
         >
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center justify-between gap-3 sm:ml-auto sm:justify-end">
-            <button
-              className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#dddddd] bg-white px-4 text-sm font-medium text-[#181d26] transition hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:opacity-40"
-              type="button"
-              disabled={step === 0}
-              onClick={back}
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              Back
-            </button>
-            {step < stepLabels.length - 1 ? (
               <button
-                className={cn(
-                  "inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium text-white transition disabled:cursor-not-allowed",
-                  primaryButtonClass,
-                )}
-                data-testid="repair-wizard-primary-action"
+                className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#dddddd] bg-white px-4 text-sm font-medium text-[#181d26] transition hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:opacity-40"
                 type="button"
-                disabled={!canContinue()}
-                onClick={next}
+                disabled={step === 0}
+                onClick={back}
               >
-                Continue
-                <ArrowRight className="size-4" aria-hidden="true" />
+                <ArrowLeft className="size-4" aria-hidden="true" />
+                Back
               </button>
-            ) : (
-              <div className="flex flex-col items-end gap-2">
+              {step < stepLabels.length - 1 ? (
                 <button
                   className={cn(
                     "inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium text-white transition disabled:cursor-not-allowed",
                     primaryButtonClass,
                   )}
                   data-testid="repair-wizard-primary-action"
-                  type="submit"
-                  disabled={submitting}
+                  type="button"
+                  disabled={!canContinue()}
+                  onClick={() => void next()}
                 >
-                  {submitting ? (
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Phone className="size-4" aria-hidden="true" />
-                  )}
-                  Submit request
+                  Continue
+                  <ArrowRight className="size-4" aria-hidden="true" />
                 </button>
-                {submitError ? (
-                  <p className="max-w-72 text-right text-xs font-medium text-[#a3412b]">
-                    {submitError}
-                  </p>
-                ) : null}
-              </div>
-            )}
+              ) : (
+                <div className="flex flex-col items-end gap-2">
+                  <button
+                    className={cn(
+                      "inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium text-white transition disabled:cursor-not-allowed",
+                      primaryButtonClass,
+                    )}
+                    data-testid="repair-wizard-primary-action"
+                    type="submit"
+                    disabled={submitting}
+                  >
+                    {submitting ? (
+                      <Loader2
+                        className="size-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Phone className="size-4" aria-hidden="true" />
+                    )}
+                    Send request
+                  </button>
+                  {submitError ? (
+                    <p
+                      className="max-w-72 text-right text-xs font-medium text-[#a3412b]"
+                      role="alert"
+                    >
+                      {submitError}
+                    </p>
+                  ) : null}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -836,59 +1114,56 @@ export function RepairWizard({
   );
 }
 
-function HeaderStepper({ step }: { step: number }) {
+function HeaderProgress({ step }: { step: number }) {
+  const percent = ((step + 1) / stepLabels.length) * 100;
+
   return (
     <div
-      className="grid grid-cols-6 items-start gap-2"
+      className="min-w-0"
       data-testid="repair-wizard-stepper"
+      role="progressbar"
+      aria-label="Repair request progress"
+      aria-valuemin={1}
+      aria-valuemax={stepLabels.length}
+      aria-valuenow={step + 1}
+      aria-valuetext={`${stepLabels[step]}, step ${step + 1} of ${
+        stepLabels.length
+      }`}
     >
-      {stepLabels.map((label, index) => (
+      <div className="mb-2 text-xs font-medium text-[#41454d]">
+        <span>
+          Step {step + 1} of {stepLabels.length}
+        </span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-[#dddddd]">
         <div
-          className="min-w-0 text-center"
-          data-testid={`repair-wizard-step-${label}`}
-          key={label}
-        >
-          <div className="h-1 overflow-hidden rounded-full bg-[#dddddd]">
-            <div
-              className={cn(
-                "h-full transition-all",
-                index <= step ? "bg-[#aa2d00]" : "bg-transparent",
-              )}
-              data-testid={
-                index === step ? "repair-wizard-header-progress" : undefined
-              }
-            />
-          </div>
-          <div
-            className={cn(
-              "mt-2 truncate text-xs font-medium",
-              index === step ? "text-[#181d26]" : "text-[#41454d]",
-            )}
-          >
-            {label}
-          </div>
-        </div>
-      ))}
+          className="h-full rounded-full bg-[#aa2d00] transition-[width] duration-200 motion-reduce:transition-none"
+          data-testid="repair-wizard-header-progress"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
     </div>
   );
 }
 
 function WizardPanel({
-  title,
   children,
 }: {
-  title: string;
   children: React.ReactNode;
 }) {
+  const reduceMotion = useReducedMotion();
+
   return (
     <motion.div
-      initial={{ opacity: 0, x: 16 }}
+      initial={reduceMotion ? false : { opacity: 0, x: 16 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -16 }}
-      transition={{ duration: 0.16 }}
+      exit={reduceMotion ? { opacity: 1 } : { opacity: 0, x: -16 }}
+      transition={{
+        duration: reduceMotion ? 0 : 0.18,
+        ease: [0.22, 1, 0.36, 1],
+      }}
       className="min-h-72"
     >
-      <h3 className="mb-4 text-base font-medium text-[#181d26]">{title}</h3>
       {children}
     </motion.div>
   );
@@ -961,17 +1236,20 @@ function ChoiceButton({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
-        "flex min-h-24 flex-col items-start justify-between overflow-hidden rounded-md border p-3 text-left text-sm font-semibold transition",
+        "relative flex min-h-24 flex-col items-start justify-between overflow-hidden rounded-md border p-3 text-left text-sm font-semibold transition",
         active ? activeClass : idleClass,
       )}
     >
+      <SelectedMark active={active} />
       {imageSrc && imageAlt ? (
         <div className="relative mb-3 aspect-[16/10] w-full overflow-hidden rounded-md border border-[#dddddd] bg-[#f8fafc]">
           <Image
             src={imageSrc}
             alt={imageAlt}
             fill
+            loading="eager"
             sizes="(min-width: 640px) 180px, 44vw"
             className="object-cover"
           />
@@ -1008,15 +1286,16 @@ function ModelSeriesButton({
     <button
       type="button"
       aria-label={`Show ${name} models`}
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "flex min-h-16 flex-col items-start justify-center rounded-md border px-3 py-2 text-left text-sm font-semibold transition",
+        "flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-semibold transition",
         active ? activeClass : idleClass,
       )}
     >
       <span className="leading-tight">{name}</span>
-      <span className="mt-1 text-xs font-medium text-[#7a766d]">
-        {modelCount} {modelCount === 1 ? "model" : "models"}
+      <span className="text-xs font-medium text-[#5f5b54]">
+        {modelCount}
       </span>
     </button>
   );
@@ -1050,14 +1329,16 @@ function ModelChoiceButton({
     <button
       type="button"
       aria-label={label}
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "flex min-h-40 flex-col items-start gap-3 overflow-hidden rounded-md border p-3 text-left text-sm font-semibold transition sm:min-h-32 sm:flex-row sm:items-center sm:gap-4",
+        "relative flex min-h-24 items-center gap-3 overflow-hidden rounded-md border p-3 text-left text-sm font-semibold transition",
         active ? activeClass : idleClass,
       )}
     >
+      <SelectedMark active={active} />
       {imageSrc && imageAlt ? (
-        <span className="relative grid h-24 w-full shrink-0 place-items-center rounded-md bg-[#f5f5f7] sm:w-24">
+        <span className="relative grid size-20 shrink-0 place-items-center rounded-md bg-[#f5f5f7]">
           <Image
             src={imageSrc}
             alt={imageAlt}
@@ -1067,7 +1348,7 @@ function ModelChoiceButton({
           />
         </span>
       ) : null}
-      <span className="flex min-h-20 min-w-0 flex-1 flex-col items-start justify-between gap-2">
+      <span className="flex min-h-16 min-w-0 flex-1 flex-col items-start justify-between gap-2 pr-8">
         {children}
       </span>
     </button>
@@ -1098,11 +1379,13 @@ function DeviceChoiceButton({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
-        "flex aspect-square min-h-0 flex-col items-stretch justify-between overflow-hidden rounded-md border p-0 text-center text-sm font-semibold transition",
+        "relative flex aspect-square min-h-0 flex-col items-stretch justify-between overflow-hidden rounded-md border p-0 text-center text-sm font-semibold transition",
         active ? activeClass : idleClass,
       )}
     >
+      <SelectedMark active={active} />
       <span className="relative flex h-[68%] w-full shrink-0 items-center justify-center overflow-hidden bg-[#f5f5f7]">
         {imageSrc && imageAlt ? (
           <Image
@@ -1151,13 +1434,15 @@ function BrandChoiceButton({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
-        "flex aspect-square min-h-0 flex-col items-center justify-center gap-3 rounded-md border p-3 text-center text-sm font-semibold transition",
+        "relative flex min-h-24 items-center gap-3 rounded-md border p-3 text-left text-sm font-semibold transition sm:flex-col sm:justify-center sm:text-center",
         active ? activeClass : idleClass,
       )}
     >
+      <SelectedMark active={active} />
       {imageSrc && imageAlt ? (
-        <span className="relative h-16 w-full">
+        <span className="relative h-12 w-16 shrink-0 sm:h-16 sm:w-full">
           <Image
             src={imageSrc}
             alt={imageAlt}
@@ -1175,20 +1460,98 @@ function BrandChoiceButton({
   );
 }
 
+function SelectedMark({ active }: { active: boolean }) {
+  if (!active) return null;
+
+  return (
+    <span className="absolute right-2 top-2 z-10 grid size-7 place-items-center rounded-full bg-[#181d26] text-white">
+      <Check className="size-4" aria-hidden="true" />
+      <span className="sr-only">Selected</span>
+    </span>
+  );
+}
+
+function ReviewSection({
+  title,
+  rows,
+  onEdit,
+}: {
+  title: string;
+  rows: Array<[string, string]>;
+  onEdit: () => void;
+}) {
+  return (
+    <section className="rounded-lg border border-[#dddddd] bg-white p-4">
+      <div className="flex items-center justify-between gap-4">
+        <h4 className="text-base font-medium text-[#181d26]">{title}</h4>
+        <button
+          type="button"
+          className="min-h-11 rounded-md px-3 text-sm font-medium text-[#1b61c9] outline-none focus-visible:ring-4 focus-visible:ring-[#1b61c9]/20"
+          onClick={onEdit}
+        >
+          Change
+        </button>
+      </div>
+      <dl className="mt-2 divide-y divide-[#eeeeee]">
+        {rows.map(([label, value]) => (
+          <div
+            className="flex items-start justify-between gap-4 py-2 text-sm"
+            key={label}
+          >
+            <dt className="text-[#41454d]">{label}</dt>
+            <dd className="max-w-[65%] text-right font-medium text-[#181d26]">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
 type TextFieldProps = React.InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   error?: string;
 };
 
-function TextField({ label, error, ...props }: TextFieldProps) {
+function TextField({
+  label,
+  error,
+  id,
+  "aria-describedby": ariaDescribedBy,
+  ...props
+}: TextFieldProps) {
+  const generatedId = useId();
+  const fieldId = id ?? generatedId;
+  const errorId = `${fieldId}-error`;
+  const describedBy = [ariaDescribedBy, error ? errorId : null]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <label className="block">
-      <span className="text-sm font-medium text-[#181d26]">{label}</span>
+    <div className="block">
+      <label
+        className="text-sm font-medium text-[#181d26]"
+        htmlFor={fieldId}
+      >
+        {label}
+      </label>
       <input
+        id={fieldId}
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy || undefined}
         className="mt-1 h-11 w-full rounded-md border border-[#dddddd] bg-white px-3 text-sm text-[#181d26] outline-none transition focus:border-[#1b61c9] focus:ring-4 focus:ring-[#1b61c9]/10"
         {...props}
       />
-      {error ? <span className="mt-1 block text-xs text-[#a3412b]">{error}</span> : null}
-    </label>
+      {error ? (
+        <span
+          className="mt-1 block text-xs font-medium text-[#a3412b]"
+          id={errorId}
+          role="alert"
+        >
+          {error}
+        </span>
+      ) : null}
+    </div>
   );
 }

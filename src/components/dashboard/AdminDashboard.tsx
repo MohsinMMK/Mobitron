@@ -18,18 +18,19 @@ import {
   seededCatalog,
 } from "@/lib/catalog";
 import {
-  demoTechnicians,
   getCatalogSummary,
 } from "@/lib/demo-store";
-import type { RepairRequest } from "@/lib/types";
+import type { RepairRequest, TechnicianProfile } from "@/lib/types";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
 
 type AdminTab = "leads" | "catalog" | "technicians" | "finance";
 
 export function AdminDashboard({
   initialRequests,
+  initialTechnicians,
 }: {
   initialRequests: RepairRequest[];
+  initialTechnicians: TechnicianProfile[];
 }) {
   const [requests, setRequests] = useState<RepairRequest[]>(initialRequests);
   const [activeTab, setActiveTab] = useState<AdminTab>("leads");
@@ -74,7 +75,6 @@ export function AdminDashboard({
       action: "quote",
       requestId: request.id,
       amount,
-      technicianId: request.assignedTechnician?.id ?? "admin",
     });
   }
 
@@ -176,7 +176,22 @@ export function AdminDashboard({
                     <div className="mt-3 grid gap-2 text-sm text-[#40544f] sm:grid-cols-2">
                       <span>Phone: {request.phone}</span>
                       <span>Area: {request.address}</span>
-                      <span>Photos: {request.photoUrls.length}</span>
+                      <span>
+                        Photos:{" "}
+                        {request.photoUrls.length > 0
+                          ? request.photoUrls.map((photoUrl, index) => (
+                              <a
+                                key={photoUrl}
+                                className="ml-1 font-semibold text-[#0f7d61] underline"
+                                href={photoUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                {index + 1}
+                              </a>
+                            ))
+                          : "None"}
+                      </span>
                       <span>Quote: {formatCurrency(request.quotedAmount)}</span>
                     </div>
                   </div>
@@ -184,11 +199,16 @@ export function AdminDashboard({
                   <div className="grid min-w-72 gap-3 rounded-lg bg-[#f6f8f5] p-3">
                     <select
                       className="h-10 rounded-lg border border-[#cfded9] bg-white px-3 text-sm"
+                      disabled={
+                        !["new", "assigned", "contacted"].includes(
+                          request.status,
+                        )
+                      }
                       value={request.assignedTechnician?.id ?? ""}
                       onChange={(event) => handleAssign(request, event.target.value)}
                     >
                       <option value="">Assign technician</option>
-                      {demoTechnicians.map((technician) => (
+                      {initialTechnicians.map((technician) => (
                         <option key={technician.id} value={technician.id}>
                           {technician.name}
                         </option>
@@ -217,10 +237,13 @@ export function AdminDashboard({
                     </div>
                     <button
                       type="button"
+                      disabled={request.quoteAccepted !== true}
                       onClick={() => handleComplete(request)}
-                      className="h-10 rounded-lg border border-[#cfded9] bg-white px-3 text-sm font-semibold text-[#20302d] transition hover:bg-[#f4faf8]"
+                      className="h-10 rounded-lg border border-[#cfded9] bg-white px-3 text-sm font-semibold text-[#20302d] transition hover:bg-[#f4faf8] disabled:cursor-not-allowed disabled:bg-[#edf2f0] disabled:text-[#7a8783]"
                     >
-                      Mark paid and completed
+                      {request.quoteAccepted
+                        ? "Mark paid and completed"
+                        : "Awaiting customer approval"}
                     </button>
                     <a
                       href={`/status/${request.statusToken}`}
@@ -253,7 +276,9 @@ export function AdminDashboard({
         ) : null}
 
         {activeTab === "catalog" ? <CatalogPanel /> : null}
-        {activeTab === "technicians" ? <TechnicianPanel /> : null}
+        {activeTab === "technicians" ? (
+          <TechnicianPanel technicians={initialTechnicians} />
+        ) : null}
         {activeTab === "finance" ? <FinancePanel requests={requests} /> : null}
       </div>
     </main>
@@ -336,10 +361,14 @@ function CatalogPanel() {
   );
 }
 
-function TechnicianPanel() {
+function TechnicianPanel({
+  technicians,
+}: {
+  technicians: TechnicianProfile[];
+}) {
   return (
     <section className="mt-6 grid gap-4 md:grid-cols-3">
-      {demoTechnicians.map((technician) => (
+      {technicians.map((technician) => (
         <article
           key={technician.id}
           className="rounded-lg border border-[#dce6e2] bg-white p-5"

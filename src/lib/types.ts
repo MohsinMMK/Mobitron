@@ -147,6 +147,8 @@ export type CustomerStatusView = {
   status: LeadStatus;
   deviceLabel: string;
   issueLabel: string;
+  quotedAmount: number | null;
+  quoteAccepted: boolean | null;
   timeline: TimelineEvent[];
   warranty: WarrantyRecord | null;
 };

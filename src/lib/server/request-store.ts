@@ -1,8 +1,16 @@
-import type { PostgrestError } from "@supabase/supabase-js";
-
 import { demoTechnicians } from "@/lib/demo-store";
-import type { LeadStatus, PaymentStatus, RepairRequest, RepairRequestInput, TimelineEvent, WarrantyRecord } from "@/lib/types";
+import { completionSchema, quoteSchema } from "@/lib/schemas";
+import type {
+  LeadStatus,
+  PaymentStatus,
+  RepairRequest,
+  RepairRequestInput,
+  TechnicianProfile,
+  TimelineEvent,
+  WarrantyRecord,
+} from "@/lib/types";
 import {
+  acceptQuote,
   assignTechnician,
   createRepairRequest,
   markJobCompleted,
@@ -11,7 +19,25 @@ import {
 
 import { createServiceClient } from "./supabase-service";
 
-type StoredRepairRequest = RepairRequest & {
+const photoBucket = "repair-photos";
+const requestSelection =
+  "*, repair_photos(storage_path), timeline_events(*), warranties(*), assigned_technician:technicians(*)";
+const memoryKey = "__mobitron_repair_requests__";
+
+type StoredTechnician = {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string;
+  whatsapp: string;
+  service_areas: string[];
+  services: string[];
+  verified: boolean;
+  active: boolean;
+  technician_documents?: { file_path: string }[];
+};
+
+type StoredRepairRequest = {
   repair_photos?: { storage_path: string }[];
   timeline_events?: {
     id: string;
@@ -28,9 +54,8 @@ type StoredRepairRequest = RepairRequest & {
     expires_at: string;
     notes: string;
   }[];
+  assigned_technician?: StoredTechnician | null;
 };
-
-const memoryKey = "__mobitron_repair_requests__";
 
 function memoryStore() {
   const globalObject = globalThis as typeof globalThis & {
@@ -41,16 +66,35 @@ function memoryStore() {
   return globalObject[memoryKey];
 }
 
-function throwSupabaseError(error: PostgrestError | null) {
+function throwSupabaseError(error: { message: string } | null) {
   if (error) {
-    throw new Error(error.message);
+    throw new Error(`Supabase request failed: ${error.message}`);
   }
 }
 
+function toTechnician(row: StoredTechnician): TechnicianProfile {
+  return {
+    id: String(row.id),
+    name: String(row.name),
+    email: row.email ?? undefined,
+    phone: String(row.phone),
+    whatsapp: String(row.whatsapp),
+    serviceAreas: row.service_areas ?? [],
+    services: row.services ?? [],
+    verified: Boolean(row.verified),
+    active: Boolean(row.active),
+    documentUrls:
+      row.technician_documents?.map((document) => document.file_path) ?? [],
+  };
+}
+
 function toRepairRequest(row: Record<string, unknown>): RepairRequest {
-  const photos = (row.repair_photos as StoredRepairRequest["repair_photos"]) ?? [];
-  const events = (row.timeline_events as StoredRepairRequest["timeline_events"]) ?? [];
-  const warranties = (row.warranties as StoredRepairRequest["warranties"]) ?? [];
+  const stored = row as Record<string, unknown> & StoredRepairRequest;
+  const photos = stored.repair_photos ?? [];
+  const events = [...(stored.timeline_events ?? [])].sort((first, second) =>
+    first.created_at.localeCompare(second.created_at),
+  );
+  const warranties = stored.warranties ?? [];
 
   return {
     id: String(row.id),
@@ -70,14 +114,17 @@ function toRepairRequest(row: Record<string, unknown>): RepairRequest {
     createdAt: String(row.created_at),
     updatedAt: String(row.updated_at),
     quotedAmount: row.quoted_amount == null ? null : Number(row.quoted_amount),
-    quoteAccepted: row.quote_accepted == null ? null : Boolean(row.quote_accepted),
-    assignedTechnician:
-      demoTechnicians.find((technician) => technician.id === row.assigned_technician_id) ??
-      null,
+    quoteAccepted:
+      row.quote_accepted == null ? null : Boolean(row.quote_accepted),
+    assignedTechnician: stored.assigned_technician
+      ? toTechnician(stored.assigned_technician)
+      : null,
     paymentStatus: row.payment_status as PaymentStatus,
     finalAmount: row.final_amount == null ? null : Number(row.final_amount),
     mobitronCommission:
-      row.mobitron_commission == null ? null : Number(row.mobitron_commission),
+      row.mobitron_commission == null
+        ? null
+        : Number(row.mobitron_commission),
     warranty: warranties[0]
       ? {
           id: warranties[0].id,
@@ -164,7 +211,12 @@ async function persistRequest(request: RepairRequest) {
     .upsert(requestColumns(request), { onConflict: "id" });
   throwSupabaseError(error);
 
-  await supabase.from("repair_photos").delete().eq("repair_request_id", request.id);
+  const { error: deletePhotoError } = await supabase
+    .from("repair_photos")
+    .delete()
+    .eq("repair_request_id", request.id);
+  throwSupabaseError(deletePhotoError);
+
   if (request.photoUrls.length > 0) {
     const { error: photoError } = await supabase.from("repair_photos").insert(
       request.photoUrls.map((storagePath) => ({
@@ -175,13 +227,23 @@ async function persistRequest(request: RepairRequest) {
     throwSupabaseError(photoError);
   }
 
-  await supabase.from("timeline_events").delete().eq("repair_request_id", request.id);
+  const { error: deleteTimelineError } = await supabase
+    .from("timeline_events")
+    .delete()
+    .eq("repair_request_id", request.id);
+  throwSupabaseError(deleteTimelineError);
+
   const { error: timelineError } = await supabase
     .from("timeline_events")
     .insert(timelineRows(request));
   throwSupabaseError(timelineError);
 
-  await supabase.from("warranties").delete().eq("repair_request_id", request.id);
+  const { error: deleteWarrantyError } = await supabase
+    .from("warranties")
+    .delete()
+    .eq("repair_request_id", request.id);
+  throwSupabaseError(deleteWarrantyError);
+
   if (request.warranty) {
     const { error: warrantyError } = await supabase
       .from("warranties")
@@ -192,8 +254,74 @@ async function persistRequest(request: RepairRequest) {
   return request;
 }
 
+async function getServerRepairRequestById(
+  requestId: string,
+  technicianId?: string,
+) {
+  const supabase = createServiceClient();
+
+  if (!supabase) {
+    return (
+      memoryStore().find(
+        (request) =>
+          request.id === requestId &&
+          (!technicianId ||
+            request.assignedTechnician?.id === technicianId),
+      ) ?? null
+    );
+  }
+
+  let query = supabase
+    .from("repair_requests")
+    .select(requestSelection)
+    .eq("id", requestId);
+
+  if (technicianId) {
+    query = query.eq("assigned_technician_id", technicianId);
+  }
+
+  const { data, error } = await query.maybeSingle();
+  throwSupabaseError(error);
+  return data ? toRepairRequest(data as Record<string, unknown>) : null;
+}
+
+function photoObjectPath(storagePath: string) {
+  return storagePath.startsWith(`${photoBucket}/`)
+    ? storagePath.slice(photoBucket.length + 1)
+    : storagePath;
+}
+
+async function withSignedPhotoUrls(requests: RepairRequest[]) {
+  const supabase = createServiceClient();
+  if (!supabase) return requests;
+
+  const rawPaths = requests.flatMap((request) => request.photoUrls);
+  if (rawPaths.length === 0) return requests;
+
+  const objectPaths = rawPaths.map(photoObjectPath);
+  const { data, error } = await supabase.storage
+    .from(photoBucket)
+    .createSignedUrls(objectPaths, 5 * 60);
+  throwSupabaseError(error);
+
+  const signedUrlByPath = new Map<string, string>();
+  data?.forEach((result, index) => {
+    if (result.signedUrl) {
+      signedUrlByPath.set(rawPaths[index], result.signedUrl);
+    }
+  });
+
+  return requests.map((request) => ({
+    ...request,
+    photoUrls: request.photoUrls.flatMap((path) => {
+      const signedUrl = signedUrlByPath.get(path);
+      return signedUrl ? [signedUrl] : [];
+    }),
+  }));
+}
+
 export async function createServerRepairRequest(input: RepairRequestInput) {
-  return persistRequest(createRepairRequest(input));
+  return persistRequest(createRepairRequest({ ...input, photoUrls: [] }));
 }
 
 export async function listServerRepairRequests() {
@@ -205,43 +333,176 @@ export async function listServerRepairRequests() {
 
   const { data, error } = await supabase
     .from("repair_requests")
-    .select("*, repair_photos(storage_path), timeline_events(*), warranties(*)")
+    .select(requestSelection)
     .order("created_at", { ascending: false });
   throwSupabaseError(error);
 
-  return (data ?? []).map((row) => toRepairRequest(row));
+  return (data ?? []).map((row) =>
+    toRepairRequest(row as Record<string, unknown>),
+  );
+}
+
+export async function listServerRepairRequestsForStaff() {
+  return withSignedPhotoUrls(await listServerRepairRequests());
+}
+
+export async function listServerRepairRequestsForTechnician(
+  technicianId: string,
+) {
+  const supabase = createServiceClient();
+  const requests = !supabase
+    ? memoryStore().filter(
+        (request) => request.assignedTechnician?.id === technicianId,
+      )
+    : await (async () => {
+        const { data, error } = await supabase
+          .from("repair_requests")
+          .select(requestSelection)
+          .eq("assigned_technician_id", technicianId)
+          .order("created_at", { ascending: false });
+        throwSupabaseError(error);
+        return (data ?? []).map((row) =>
+          toRepairRequest(row as Record<string, unknown>),
+        );
+      })();
+
+  return withSignedPhotoUrls(requests);
 }
 
 export async function getServerRepairRequestByToken(token: string) {
-  const requests = await listServerRepairRequests();
-  return requests.find((request) => request.statusToken === token) ?? null;
+  const supabase = createServiceClient();
+
+  if (!supabase) {
+    return (
+      memoryStore().find((request) => request.statusToken === token) ?? null
+    );
+  }
+
+  const { data, error } = await supabase
+    .from("repair_requests")
+    .select(requestSelection)
+    .eq("status_token", token)
+    .maybeSingle();
+  throwSupabaseError(error);
+
+  return data ? toRepairRequest(data as Record<string, unknown>) : null;
 }
 
-export async function assignServerTechnician(requestId: string, technicianId: string) {
-  const requests = await listServerRepairRequests();
-  const request = requests.find((item) => item.id === requestId);
-  const technician = demoTechnicians.find((item) => item.id === technicianId);
-  if (!request || !technician) return null;
+export async function listServerTechnicians() {
+  const supabase = createServiceClient();
+  if (!supabase) return demoTechnicians;
+
+  const { data, error } = await supabase
+    .from("technicians")
+    .select("*, technician_documents(file_path)")
+    .eq("active", true)
+    .order("name", { ascending: true });
+  throwSupabaseError(error);
+
+  return (data ?? []).map((row) =>
+    toTechnician(row as unknown as StoredTechnician),
+  );
+}
+
+export async function getServerTechnicianById(technicianId: string) {
+  const technicians = await listServerTechnicians();
+  return technicians.find((technician) => technician.id === technicianId) ?? null;
+}
+
+export async function assignServerTechnician(
+  requestId: string,
+  technicianId: string,
+) {
+  const request = await getServerRepairRequestById(requestId);
+  const technician = await getServerTechnicianById(technicianId);
+  if (
+    !request ||
+    !technician ||
+    !["new", "assigned", "contacted"].includes(request.status)
+  ) {
+    return null;
+  }
+
   return persistRequest(assignTechnician(request, technician));
 }
 
-export async function quoteServerRepairRequest(requestId: string, amount: number, technicianId: string) {
-  const request = (await listServerRepairRequests()).find((item) => item.id === requestId);
-  if (!request) return null;
-  return persistRequest(recordQuote(request, { amount, accepted: true, technicianId }));
+export async function quoteServerRepairRequest(
+  requestId: string,
+  amount: number,
+  technicianId?: string,
+) {
+  const parsed = quoteSchema.safeParse({ amount });
+  if (!parsed.success) return null;
+
+  const request = await getServerRepairRequestById(requestId, technicianId);
+  if (
+    !request ||
+    !request.assignedTechnician ||
+    request.status === "completed" ||
+    request.status === "cancelled"
+  ) {
+    return null;
+  }
+
+  return persistRequest(recordQuote(request, parsed.data));
 }
 
-export async function completeServerRepairRequest(requestId: string, finalAmount?: number) {
-  const request = (await listServerRepairRequests()).find((item) => item.id === requestId);
-  const amount = finalAmount ?? request?.quotedAmount;
-  if (!request || !amount) return null;
+export async function acceptServerQuoteByToken(token: string) {
+  const request = await getServerRepairRequestByToken(token);
+  if (
+    !request ||
+    request.status !== "quote_sent" ||
+    request.quotedAmount == null
+  ) {
+    return null;
+  }
+
+  return persistRequest(acceptQuote(request));
+}
+
+export async function completeServerRepairRequest(
+  requestId: string,
+  finalAmount: number,
+  technicianId?: string,
+) {
+  const parsed = completionSchema.safeParse({ finalAmount });
+  if (!parsed.success) return null;
+
+  const request = await getServerRepairRequestById(requestId, technicianId);
+  if (
+    !request ||
+    request.status !== "quote_accepted" ||
+    request.quoteAccepted !== true
+  ) {
+    return null;
+  }
+
   return persistRequest(
     markJobCompleted(request, {
       paidDirectlyToTechnician: true,
-      finalAmount: amount,
-      commissionRate: 0.15,
+      finalAmount: parsed.data.finalAmount,
+      commissionRate: parsed.data.commissionRate,
     }),
   );
+}
+
+export async function attachServerRepairPhotos(
+  requestId: string,
+  statusToken: string,
+  photoPaths: string[],
+) {
+  const request = await getServerRepairRequestById(requestId);
+  if (
+    !request ||
+    request.statusToken !== statusToken ||
+    request.photoUrls.length > 0 ||
+    photoPaths.length === 0 ||
+    photoPaths.length > 3
+  ) {
+    return null;
+  }
+
+  return persistRequest({ ...request, photoUrls: photoPaths });
 }
 
 export function resetServerRepairRequests() {

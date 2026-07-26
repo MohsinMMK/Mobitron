@@ -1,6 +1,7 @@
 import { seededCatalog } from "./catalog";
 import type { RepairRequest, RepairRequestInput, TechnicianProfile } from "./types";
 import {
+  acceptQuote,
   assignTechnician,
   createRepairRequest,
   markJobCompleted,
@@ -101,9 +102,10 @@ function createSeedRequests() {
   });
 
   const third = markJobCompleted(
-    recordQuote(
-      assignTechnician(
-        createRepairRequest({
+    acceptQuote(
+      recordQuote(
+        assignTechnician(
+          createRepairRequest({
           customerName: "Nisha Varma",
           phone: "+919700000000",
           whatsapp: "+919700000000",
@@ -115,10 +117,11 @@ function createSeedRequests() {
           notes: "Battery drains in two hours.",
           photoUrls: [],
           sourcePath: "/",
-        }),
-        demoTechnicians[0],
+          }),
+          demoTechnicians[0],
+        ),
+        { amount: 4800 },
       ),
-      { amount: 4800, accepted: true, technicianId: "tech-imran" },
     ),
     { paidDirectlyToTechnician: true, finalAmount: 4800, commissionRate: 0.15 },
   );

@@ -18,11 +18,43 @@ export type RepairRequestFormValues = z.input<typeof repairRequestSchema>;
 export type RepairRequestPayload = z.output<typeof repairRequestSchema>;
 
 export const quoteSchema = z.object({
-  amount: z.coerce.number().positive(),
-  accepted: z.boolean().default(true),
+  amount: z.coerce.number().finite().positive().max(10_000_000),
 });
 
 export const completionSchema = z.object({
-  finalAmount: z.coerce.number().positive(),
-  commissionRate: z.coerce.number().min(0).max(1).default(0.15),
+  finalAmount: z.coerce.number().finite().positive().max(10_000_000),
+  commissionRate: z.coerce.number().finite().min(0).max(1).default(0.15),
 });
+
+const requestIdSchema = z.string().uuid();
+
+export const adminRequestUpdateSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("assign"),
+    requestId: requestIdSchema,
+    technicianId: z.string().uuid(),
+  }),
+  z.object({
+    action: z.literal("quote"),
+    requestId: requestIdSchema,
+    amount: quoteSchema.shape.amount,
+  }),
+  z.object({
+    action: z.literal("complete"),
+    requestId: requestIdSchema,
+    finalAmount: completionSchema.shape.finalAmount,
+  }),
+]);
+
+export const technicianRequestUpdateSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("quote"),
+    requestId: requestIdSchema,
+    amount: quoteSchema.shape.amount,
+  }),
+  z.object({
+    action: z.literal("complete"),
+    requestId: requestIdSchema,
+    finalAmount: completionSchema.shape.finalAmount,
+  }),
+]);
