@@ -21,6 +21,11 @@ describe("LandingPage", () => {
       "href",
       "/book?category=mobile",
     );
+    expect(screen.getByText("Doorstep or pickup")).toHaveClass("text-white/80");
+    expect(screen.getByAltText("Laptops arranged on a repair desk")).toHaveAttribute(
+      "loading",
+      "lazy",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Screen" }));
 

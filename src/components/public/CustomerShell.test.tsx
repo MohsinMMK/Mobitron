@@ -24,6 +24,14 @@ describe("CustomerShell", () => {
       </CustomerShell>,
     );
 
+    expect(
+      screen.getByRole("link", { name: /skip to main content/i }),
+    ).toHaveAttribute("href", "#main-content");
+    expect(screen.getByText("Repairs page").parentElement).toHaveAttribute(
+      "id",
+      "main-content",
+    );
+
     const repairLinks = screen.getAllByRole("link", { name: "Repairs" });
     expect(repairLinks).toHaveLength(2);
     repairLinks.forEach((link) => {

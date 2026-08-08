@@ -68,6 +68,12 @@ describe("RepairWizard", () => {
     expect(
       screen.queryByRole("button", { name: /audio devices/i }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: /what are we repairing/i,
+      }),
+    ).toBeInTheDocument();
 
     rerender(
       <RepairWizard
@@ -85,6 +91,12 @@ describe("RepairWizard", () => {
       "h-full",
       "min-h-0",
     );
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: /what are we repairing/i,
+      }),
+    ).toBeInTheDocument();
   });
 
   it("keeps selection steps explicit and exposes selected state", () => {
@@ -236,6 +248,15 @@ describe("RepairWizard", () => {
 
     expect(
       await screen.findByRole("heading", { name: /^review$/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Change repair" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Change contact" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Change photos" }),
     ).toBeInTheDocument();
     expect(screen.getAllByText("9000000000")).toHaveLength(2);
     expect(

@@ -1,9 +1,11 @@
+import { findRepairPath } from "@/lib/catalog";
 import { repairRequestSchema } from "@/lib/schemas";
 import {
   consumePublicRateLimit,
   rateLimitResponse,
 } from "@/lib/server/public-rate-limit";
 import { createServerRepairRequest } from "@/lib/server/request-store";
+import { isSupabaseConfigurationError } from "@/lib/server/supabase-service";
 
 export async function POST(request: Request) {
   const rateLimit = consumePublicRateLimit(
@@ -37,10 +39,33 @@ export async function POST(request: Request) {
     );
   }
 
-  const repairRequest = await createServerRepairRequest({
-    ...parsed.data,
-    photoUrls: [],
-  });
+  if (!findRepairPath(parsed.data)) {
+    return Response.json(
+      { error: "Unsupported repair selection" },
+      { status: 400 },
+    );
+  }
 
-  return Response.json(repairRequest, { status: 201 });
+  try {
+    const repairRequest = await createServerRepairRequest({
+      ...parsed.data,
+      photoUrls: [],
+    });
+
+    return Response.json(repairRequest, { status: 201 });
+  } catch (error) {
+    if (isSupabaseConfigurationError(error)) {
+      console.error("Repair request persistence is unavailable", error);
+      return Response.json(
+        { error: "Repair service is temporarily unavailable" },
+        { status: 503 },
+      );
+    }
+
+    console.error("Failed to create repair request", error);
+    return Response.json(
+      { error: "Could not create repair request" },
+      { status: 500 },
+    );
+  }
 }

@@ -6,7 +6,10 @@ import {
   attachServerRepairPhotos,
   getServerRepairRequestByToken,
 } from "@/lib/server/request-store";
-import { createServiceClient } from "@/lib/server/supabase-service";
+import {
+  createServiceClient,
+  isSupabaseConfigurationError,
+} from "@/lib/server/supabase-service";
 
 const bucket = "repair-photos";
 const maximumFileBytes = 5 * 1024 * 1024;
@@ -90,7 +93,28 @@ export async function POST(request: Request) {
     );
   }
 
-  const repairRequest = await getServerRepairRequestByToken(statusToken);
+  let repairRequest: Awaited<
+    ReturnType<typeof getServerRepairRequestByToken>
+  >;
+
+  try {
+    repairRequest = await getServerRepairRequestByToken(statusToken);
+  } catch (error) {
+    if (isSupabaseConfigurationError(error)) {
+      console.error("Repair photo persistence is unavailable", error);
+      return Response.json(
+        { error: "Repair service is temporarily unavailable" },
+        { status: 503 },
+      );
+    }
+
+    console.error("Failed to validate repair photo upload", error);
+    return Response.json(
+      { error: "Could not validate the upload" },
+      { status: 500 },
+    );
+  }
+
   if (
     !repairRequest ||
     repairRequest.id !== requestId ||

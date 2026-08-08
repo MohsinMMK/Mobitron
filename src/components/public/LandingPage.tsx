@@ -327,8 +327,7 @@ export function LandingPage() {
               src="/repair-flow/category-mobile-phones.jpg"
               alt="Mobile phones ready for repair"
               fill
-              priority
-              unoptimized
+              preload
               sizes="(min-width: 1024px) 56vw, 100vw"
               className="object-cover"
             />
@@ -389,8 +388,6 @@ export function LandingPage() {
                   src={device.image}
                   alt={device.alt}
                   fill
-                  unoptimized
-                  loading={device.category === "laptop" ? "eager" : "lazy"}
                   sizes={
                     device.category === "laptop"
                       ? "(min-width: 768px) 58vw, 100vw"
@@ -445,7 +442,7 @@ export function LandingPage() {
                 </span>
                 <span>
                   <span className="block text-xl font-medium">{step.title}</span>
-                  <span className="mt-1 block text-sm text-white/70">
+                  <span className="mt-1 block text-sm text-white/80">
                     {step.detail}
                   </span>
                 </span>

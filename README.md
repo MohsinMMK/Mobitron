@@ -8,7 +8,7 @@ interfaces.
 ## Run Locally
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -46,6 +46,16 @@ until the customer approves them from the private status link.
 3. Run `supabase/schema.sql` in the Supabase SQL editor.
 4. Create authenticated admin and technician users.
 5. Add rows to `profiles` and `technicians` for role-based access.
+
+All three variables must be configured together. A completely unconfigured
+development or test run uses volatile in-memory storage for local prototype
+review only; partial configuration is rejected. Production requires persistent
+Supabase configuration and returns `503` for customer mutations when it is
+missing, so the app never issues a tracking token for data that will be lost on
+restart.
+
+`SUPABASE_SERVICE_ROLE_KEY` is server-only and bypasses Row Level Security. Do
+not expose it in browser code or prefix it with `NEXT_PUBLIC_`.
 
 The code includes Supabase browser/server clients, protected staff routes,
 server-side request persistence, bounded request-linked photo uploads, short-lived

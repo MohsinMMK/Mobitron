@@ -55,6 +55,13 @@ export function CustomerShell({ children }: { children: ReactNode }) {
           "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0",
       )}
     >
+      <a
+        href="#main-content"
+        className="sr-only z-50 rounded-md bg-white px-4 py-3 text-sm font-medium text-[#181d26] shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to main content
+      </a>
+
       {isBookingRoute ? (
         <BookingHeader />
       ) : (
@@ -64,7 +71,9 @@ export function CustomerShell({ children }: { children: ReactNode }) {
         </>
       )}
 
-      <div className="flex-1">{children}</div>
+      <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
+        {children}
+      </div>
 
       {!isBookingRoute ? (
         <>

@@ -348,6 +348,7 @@ export function RepairWizard({
     "Your details",
     "Review",
   ][step];
+  const StepHeading = presentation === "page" ? "h1" : "h2";
   const brandSummary = brandIdentity
     ? [selectedModel?.name, selectedIssue?.name]
         .filter(Boolean)
@@ -632,14 +633,14 @@ export function RepairWizard({
         <div className="grid gap-5">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,0.22fr)_minmax(0,0.78fr)] lg:items-end">
             <div>
-              <h2
+              <StepHeading
                 ref={stepHeadingRef}
                 tabIndex={-1}
                 className="text-2xl font-normal leading-tight tracking-normal text-[#181d26] outline-none"
                 data-testid="repair-wizard-header-title"
               >
                 {currentStepTitle}
-              </h2>
+              </StepHeading>
             </div>
             <HeaderProgress step={step} />
           </div>
@@ -1483,9 +1484,10 @@ function ReviewSection({
   return (
     <section className="rounded-lg border border-[#dddddd] bg-white p-4">
       <div className="flex items-center justify-between gap-4">
-        <h4 className="text-base font-medium text-[#181d26]">{title}</h4>
+        <h3 className="text-base font-medium text-[#181d26]">{title}</h3>
         <button
           type="button"
+          aria-label={`Change ${title.toLowerCase()}`}
           className="min-h-11 rounded-md px-3 text-sm font-medium text-[#1b61c9] outline-none focus-visible:ring-4 focus-visible:ring-[#1b61c9]/20"
           onClick={onEdit}
         >

@@ -21,8 +21,13 @@ export async function createClient() {
           cookiesToSet.forEach(({ name, value, options }) =>
             cookieStore.set(name, value, options),
           );
-        } catch {
-          // Server Components cannot always set cookies; middleware can refresh sessions.
+        } catch (error) {
+          if (process.env.NODE_ENV === "development") {
+            console.debug(
+              "Supabase session cookies were not set in a Server Component; proxy refresh remains active",
+              error,
+            );
+          }
         }
       },
     },

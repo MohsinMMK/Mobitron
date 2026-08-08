@@ -4,17 +4,34 @@ import {
   adminRequestUpdateSchema,
   completionSchema,
   quoteSchema,
+  repairRequestSchema,
   technicianRequestUpdateSchema,
 } from "./schemas";
 
 const requestId = "10000000-1000-4000-8000-100000000000";
 
-describe("financial request schemas", () => {
+describe("request schemas", () => {
   it("accepts finite positive repair amounts", () => {
     expect(quoteSchema.parse({ amount: "3200" }).amount).toBe(3200);
     expect(completionSchema.parse({ finalAmount: 3200 }).finalAmount).toBe(
       3200,
     );
+  });
+
+  it("bounds customer-controlled repair request fields", () => {
+    expect(
+      repairRequestSchema.safeParse({
+        customerName: "A".repeat(81),
+        phone: "9".repeat(10),
+        whatsapp: "9".repeat(10),
+        address: "Banjara Hills, Hyderabad",
+        categorySlug: "mobile",
+        brandSlug: "samsung",
+        modelSlug: "galaxy-s24",
+        issueSlug: "screen-repair",
+        sourcePath: "/book",
+      }).success,
+    ).toBe(false);
   });
 
   it("rejects negative and non-finite repair amounts", () => {
