@@ -63,7 +63,8 @@ not expose it in browser code or prefix it with `NEXT_PUBLIC_`.
 
 The code includes Supabase browser/server clients, protected staff routes,
 server-side request persistence, bounded request-linked photo uploads, short-lived
-signed photo links for authorized staff, session-refresh proxy handling, and RLS
+signed photo links for authorized staff, atomic single-batch photo attachment with
+losing-upload cleanup, session-refresh proxy handling, and RLS
 policies for catalog, lead, photo, technician, timeline, and warranty data.
 
 ## Verification

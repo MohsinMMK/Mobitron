@@ -20,6 +20,32 @@ const allowedImageTypes = new Set([
   "image/webp",
 ]);
 
+type RepairStorageClient = NonNullable<
+  ReturnType<typeof createServiceClient>
+>;
+
+async function removeUploadedObjects(
+  supabase: RepairStorageClient,
+  objectPaths: string[],
+) {
+  if (objectPaths.length === 0) return;
+
+  try {
+    const { error } = await supabase.storage.from(bucket).remove(objectPaths);
+    if (!error) return;
+
+    console.error("Failed to clean up repair photo objects", {
+      error,
+      objectPaths,
+    });
+  } catch (error) {
+    console.error("Repair photo cleanup request failed", {
+      error,
+      objectPaths,
+    });
+  }
+}
+
 function hasAllowedImageSignature(bytes: Uint8Array) {
   const isJpeg =
     bytes.length >= 3 &&
@@ -162,9 +188,7 @@ export async function POST(request: Request) {
       .upload(objectPath, file, { contentType: file.type, upsert: false });
 
     if (error) {
-      if (objectPaths.length > 0) {
-        await supabase.storage.from(bucket).remove(objectPaths);
-      }
+      await removeUploadedObjects(supabase, objectPaths);
       return Response.json({ error: "Photo upload failed" }, { status: 500 });
     }
 
@@ -181,12 +205,12 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     console.error("Failed to attach uploaded repair photos", error);
-    await supabase.storage.from(bucket).remove(objectPaths);
+    await removeUploadedObjects(supabase, objectPaths);
     return Response.json({ error: "Could not attach photos" }, { status: 500 });
   }
 
   if (!updated) {
-    await supabase.storage.from(bucket).remove(objectPaths);
+    await removeUploadedObjects(supabase, objectPaths);
     return Response.json({ error: "Could not attach photos" }, { status: 409 });
   }
 

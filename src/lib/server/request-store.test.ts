@@ -52,7 +52,10 @@ describe("server request store", () => {
       created.statusToken,
       ["repair-photos/lead/front.jpg"],
     );
-    expect(attached?.photoUrls).toEqual(["repair-photos/lead/front.jpg"]);
+    expect(attached).toBe(true);
+    expect((await listServerRepairRequests())[0].photoUrls).toEqual([
+      "repair-photos/lead/front.jpg",
+    ]);
 
     const quoted = await quoteServerRepairRequest(created.id, 3200);
     expect(quoted?.status).toBe("quote_sent");

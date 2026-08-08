@@ -456,6 +456,19 @@ export async function attachServerRepairPhotos(
   statusToken: string,
   photoPaths: string[],
 ) {
+  const supabase = createServiceClient();
+
+  if (supabase) {
+    const { data, error } = await supabase.rpc("attach_repair_photos", {
+      p_request_id: requestId,
+      p_status_token: statusToken,
+      p_photo_paths: photoPaths,
+    });
+    throwSupabaseError(error);
+
+    return data === true;
+  }
+
   const request = await getServerRepairRequestById(requestId);
   if (
     !request ||
@@ -464,10 +477,11 @@ export async function attachServerRepairPhotos(
     photoPaths.length === 0 ||
     photoPaths.length > 3
   ) {
-    return null;
+    return false;
   }
 
-  return persistRequest({ ...request, photoUrls: photoPaths });
+  await persistRequest({ ...request, photoUrls: photoPaths });
+  return true;
 }
 
 export function resetServerRepairRequests() {

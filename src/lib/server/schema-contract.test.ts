@@ -12,6 +12,12 @@ const migration = readFileSync(
   ),
   "utf8",
 );
+const photoAttachmentMigration = readFileSync(
+  resolve(
+    "supabase/migrations/202608080002_atomic_photo_attachment.sql",
+  ),
+  "utf8",
+);
 
 describe.each([
   ["bootstrap schema", schema],
@@ -51,6 +57,33 @@ describe("technician write-policy migration", () => {
     );
     expect(migration).toContain(
       'drop policy if exists "technicians add assigned timeline events"',
+    );
+  });
+});
+
+describe.each([
+  ["bootstrap schema", schema],
+  ["atomic photo attachment migration", photoAttachmentMigration],
+])("%s photo attachment contract", (_name, sql) => {
+  it("locks the request before attaching one request-scoped photo batch", () => {
+    expect(sql).toMatch(
+      /from public\.repair_requests[\s\S]+status_token = p_status_token[\s\S]+for update;/,
+    );
+    expect(sql).toContain(
+      "'repair-photos/requests/' || p_request_id::text || '/'",
+    );
+    expect(sql).toMatch(
+      /if exists \([\s\S]+from public\.repair_photos[\s\S]+repair_request_id = p_request_id[\s\S]+return false;/,
+    );
+  });
+
+  it("restricts photo attachment to the service role", () => {
+    expect(sql).toContain("security invoker\nset search_path = ''");
+    expect(sql).toMatch(
+      /revoke execute on function public\.attach_repair_photos\(uuid, text, text\[\]\)\s+from public, anon, authenticated;/,
+    );
+    expect(sql).toMatch(
+      /grant execute on function public\.attach_repair_photos\(uuid, text, text\[\]\)\s+to service_role;/,
     );
   });
 });
