@@ -47,6 +47,10 @@ until the customer approves them from the private status link.
 4. Create authenticated admin and technician users.
 5. Add rows to `profiles` and `technicians` for role-based access.
 
+For an existing database, review and apply the checked-in files under
+`supabase/migrations/` in order before deploying application code that depends
+on them. Never apply migrations from an unreviewed local checkout.
+
 All three variables must be configured together. A completely unconfigured
 development or test run uses volatile in-memory storage for local prototype
 review only; partial configuration is rejected. Production requires persistent

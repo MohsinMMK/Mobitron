@@ -206,50 +206,15 @@ async function persistRequest(request: RepairRequest) {
     return request;
   }
 
-  const { error } = await supabase
-    .from("repair_requests")
-    .upsert(requestColumns(request), { onConflict: "id" });
+  const { error } = await supabase.rpc("persist_repair_request", {
+    p_request: requestColumns(request),
+    p_photo_paths: request.photoUrls,
+    p_timeline_events: timelineRows(request),
+    p_warranty: request.warranty
+      ? warrantyRow(request, request.warranty)
+      : null,
+  });
   throwSupabaseError(error);
-
-  const { error: deletePhotoError } = await supabase
-    .from("repair_photos")
-    .delete()
-    .eq("repair_request_id", request.id);
-  throwSupabaseError(deletePhotoError);
-
-  if (request.photoUrls.length > 0) {
-    const { error: photoError } = await supabase.from("repair_photos").insert(
-      request.photoUrls.map((storagePath) => ({
-        repair_request_id: request.id,
-        storage_path: storagePath,
-      })),
-    );
-    throwSupabaseError(photoError);
-  }
-
-  const { error: deleteTimelineError } = await supabase
-    .from("timeline_events")
-    .delete()
-    .eq("repair_request_id", request.id);
-  throwSupabaseError(deleteTimelineError);
-
-  const { error: timelineError } = await supabase
-    .from("timeline_events")
-    .insert(timelineRows(request));
-  throwSupabaseError(timelineError);
-
-  const { error: deleteWarrantyError } = await supabase
-    .from("warranties")
-    .delete()
-    .eq("repair_request_id", request.id);
-  throwSupabaseError(deleteWarrantyError);
-
-  if (request.warranty) {
-    const { error: warrantyError } = await supabase
-      .from("warranties")
-      .insert(warrantyRow(request, request.warranty));
-    throwSupabaseError(warrantyError);
-  }
 
   return request;
 }
