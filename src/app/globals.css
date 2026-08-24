@@ -360,9 +360,12 @@ textarea {
 
   .site-desktop-nav {
     display: none;
+    width: max-content;
     min-width: 0;
+    max-width: 100%;
     align-items: center;
     justify-content: center;
+    justify-self: center;
     gap: 0.15rem;
     border: 1px solid transparent;
     border-radius: 0.6rem;
