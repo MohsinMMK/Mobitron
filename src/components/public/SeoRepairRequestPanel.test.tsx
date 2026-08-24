@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { SeoRepairRequestPanel } from "./SeoRepairRequestPanel";
 
 function renderPanel(
-  sourcePath = "/hyderabad/mobile/samsung/galaxy-s24/screen-repair",
+  sourcePath = "/doha/mobile/samsung/galaxy-s24/screen-repair",
 ) {
   render(
     <SeoRepairRequestPanel
@@ -52,7 +52,7 @@ describe("SeoRepairRequestPanel", () => {
     renderPanel();
 
     const expectedHref =
-      "/book?category=mobile&brand=samsung&model=galaxy-s24&issue=screen-repair&sourcePath=%2Fhyderabad%2Fmobile%2Fsamsung%2Fgalaxy-s24%2Fscreen-repair";
+      "/book?category=mobile&brand=samsung&model=galaxy-s24&issue=screen-repair&sourcePath=%2Fdoha%2Fmobile%2Fsamsung%2Fgalaxy-s24%2Fscreen-repair";
 
     expect(screen.getByTestId("seo-repair-primary-link")).toHaveAttribute(
       "href",
@@ -66,7 +66,7 @@ describe("SeoRepairRequestPanel", () => {
 
   it("normalizes absolute source URLs before deriving booking slugs", () => {
     renderPanel(
-      "https://mobitron.in/hyderabad/mobile/apple/iphone-15/battery-service/?campaign=seo#book",
+      "https://mobitron.in/doha/mobile/apple/iphone-15/battery-service/?campaign=seo#book",
     );
 
     const href = screen
@@ -80,7 +80,7 @@ describe("SeoRepairRequestPanel", () => {
     expect(bookingUrl.searchParams.get("model")).toBe("iphone-15");
     expect(bookingUrl.searchParams.get("issue")).toBe("battery-service");
     expect(bookingUrl.searchParams.get("sourcePath")).toBe(
-      "/hyderabad/mobile/apple/iphone-15/battery-service",
+      "/doha/mobile/apple/iphone-15/battery-service",
     );
   });
 });

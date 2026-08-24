@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+
+import { getSiteUrl, siteConfig } from "@/lib/site-config";
+
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,20 +16,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://mobitron.in"),
+  metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "Mobitron | Doorstep smart-device repair in Hyderabad",
+    default: "Mobitron | Devices, repairs, and business technology in Doha",
     template: "%s | Mobitron",
   },
-  description:
-    "Mobitron routes Hyderabad smart-device repair requests to vetted technicians for quote-first doorstep and pickup service.",
+  description: siteConfig.description,
   openGraph: {
-    title: "Mobitron smart-device repair in Hyderabad",
-    description:
-      "Guided phone, tablet, laptop, watch, and audio repair requests with technician assignment and warranty tracking.",
-    url: "https://mobitron.in",
+    title: "Mobitron technology in Doha",
+    description: siteConfig.description,
+    url: getSiteUrl(),
     siteName: "Mobitron",
-    locale: "en_IN",
+    locale: "en_QA",
     type: "website",
   },
   robots: {
@@ -34,6 +35,18 @@ export const metadata: Metadata = {
     follow: true,
   },
 };
+
+const themeScript = `(() => {
+  try {
+    const storedTheme = window.localStorage.getItem("mobitron-theme");
+    const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    const theme = storedTheme === "dark" || storedTheme === "light" ? storedTheme : preferredTheme;
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+  } catch {
+    document.documentElement.dataset.theme = "light";
+  }
+})();`;
 
 export default function RootLayout({
   children,
@@ -43,8 +56,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`h-full antialiased ${geistSans.variable} ${geistMono.variable}`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

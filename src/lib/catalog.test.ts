@@ -120,18 +120,18 @@ describe("Mobitron catalog", () => {
     ]);
   });
 
-  it("generates Hyderabad SEO pages from seeded catalog paths", () => {
+  it("generates Doha SEO pages from seeded catalog paths", () => {
     const pages = getGeneratedSeoPages();
     const screenPage = pages.find(
       (page) =>
         page.slug ===
-        "hyderabad/mobile/samsung/galaxy-s24/screen-repair",
+        "doha/mobile/samsung/galaxy-s24/screen-repair",
     );
 
     expect(screenPage).toMatchObject({
-      title: "Samsung Galaxy S24 screen repair in Hyderabad | Mobitron",
+      title: "Samsung Galaxy S24 screen repair in Doha | Mobitron",
       category: "Mobile phones",
-      city: "Hyderabad",
+      city: "Doha",
       issue: "Screen repair",
     });
     expect(pages.length).toBeGreaterThan(20);

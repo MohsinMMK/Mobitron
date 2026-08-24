@@ -57,7 +57,7 @@ export function StatusTracker({
   return (
     <CustomerRepairController
       sourcePath={sourcePath}
-      bottomLabel="Hyderabad repair"
+      bottomLabel="Doha repair"
       bottomContext="Start another request"
       bottomBarClassName="lg:hidden"
     >

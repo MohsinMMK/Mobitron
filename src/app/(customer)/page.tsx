@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { LandingPage } from "@/components/public/LandingPage";
 
 export const metadata: Metadata = {
-  title: "Doorstep phone repair in Hyderabad",
+  title: "Devices, repairs, and business technology in Doha",
   description:
-    "Choose the phone problem, get a quote, and approve before a Mobitron repair begins.",
+    "Shop devices, request expert repairs, and plan company technology projects with Mobitron in Doha.",
 };
 
 export default function HomePage() {

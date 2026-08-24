@@ -7,7 +7,7 @@ import { RepairRequestDrawer } from "./RepairRequestDrawer";
 
 export function CustomerRepairController({
   sourcePath = "/",
-  bottomLabel = "Hyderabad repair",
+  bottomLabel = "Doha repair",
   bottomContext = "Quote before work",
   bottomBarClassName,
   children,

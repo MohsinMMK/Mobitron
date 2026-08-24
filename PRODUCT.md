@@ -4,58 +4,40 @@
 
 product
 
+## Context
+
+Mobitron is a Doha, Qatar technology business with three customer systems:
+
+1. **Shop** — one catalogue for new devices, certified pre-owned devices, and accessories.
+2. **Services** — mobile phone, laptop, tablet, and smart-watch repair requests with quote approval and repair tracking.
+3. **Business** — device and hardware procurement, project contracting, deployment, and ongoing maintenance for companies.
+
+Home introduces these paths without mixing their actions. Track remains a direct utility destination for existing repair customers.
+
 ## Users
 
-Mobitron primarily serves Hyderabad residents who need a phone or other smart
-device repaired at home or through pickup. They are often using the product on
-the same mobile device family that is damaged, may be in a hurry, and need to
-understand the next action without reading a long explanation. Admin and
-technician users remain important secondary users of the existing operational
-routes.
+- Individuals in Doha comparing or buying devices and accessories.
+- Device owners who need clear, low-friction repair support.
+- Company buyers and operations teams planning hardware quantities or technology projects.
+- Admin and technician users operating the existing repair workflow.
 
 ## Product Purpose
 
-Mobitron turns an uncertain repair problem into a clear, qualified service
-request. Customers identify the device and issue, optionally add photos, share
-their location and contact details, receive a quote before work begins, and can
-track the repair afterward. Success means that a first-time customer can begin
-booking immediately, complete the request without confusion, and understand
-what happens next.
+Mobitron gives each technology need a clear route. Products belong in a single segmented shop, repairs use a guided service request, and organization-scale requirements enter a dedicated business project path. Success means a first-time visitor can identify the correct system immediately and move forward without reading a long explanation.
 
 ## Brand Personality
 
-Calm, capable, and human. The product should feel like an experienced local
-repair specialist: direct without being abrupt, reassuring without over-selling,
-and polished without feeling precious.
-
-## Anti-references
-
-- Generic AI-generated landing pages with gradients, glass panels, decorative
-  glow, interchangeable card grids, or inflated marketing language.
-- Long single-page brochures that make customers scroll through repeated claims
-  before they can act.
-- Navigation that looks like separate destinations but only jumps between
-  sections on one page.
-- Text-heavy service jargon, unexplained icon-only controls, and dense forms
-  that expose every decision at once.
-- Motion that delays interaction, hijacks scrolling, or exists only to look
-  impressive.
+Precise, composed, premium, and practical. The visual character is cinematic without feeling ornamental: confident oversized typography, real device imagery, controlled maroon and gold accents, and disciplined black or white environments.
 
 ## Design Principles
 
-1. Put the repair task before the sales pitch.
-2. Ask for one meaningful decision at a time and keep progress visible.
-3. Prefer visual recognition and direct manipulation over explanation.
-4. Show trust, price, privacy, and warranty context only where it helps a
-   decision.
-5. Use motion to connect cause and effect, preserve orientation, and confirm
-   progress.
+1. Keep buying, repairing, and business procurement distinct.
+2. Show one primary action per major viewport.
+3. Use real device imagery and concise language instead of generic feature-card decoration.
+4. Keep stock, pricing, warranty, and contact claims honest until business data is connected.
+5. Support device-preference light or dark mode and a persistent manual choice.
+6. Use motion for hierarchy and continuity, never as a barrier to interaction.
 
 ## Accessibility & Inclusion
 
-Target WCAG 2.2 AA. Preserve browser zoom and responsive reflow, provide visible
-keyboard focus, maintain strong color contrast, and never rely on color alone.
-Primary controls should use at least 44 by 44 CSS-pixel touch targets. Icons need
-visible labels or accessible names. Respect `prefers-reduced-motion` with an
-instant or short crossfade alternative, and keep language short, plain, and
-specific for customers with varied technical familiarity.
+Target WCAG 2.2 AA. Preserve zoom and responsive reflow, visible keyboard focus, strong contrast, 44px minimum touch targets, accessible icon names, and reduced-motion behavior. Keep language plain for customers with varied technical familiarity.

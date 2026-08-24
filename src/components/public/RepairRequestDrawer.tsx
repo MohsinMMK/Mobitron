@@ -28,7 +28,7 @@ export function RepairRequestDrawer({
         <DrawerHeader className="sr-only">
           <DrawerTitle>Start repair request</DrawerTitle>
           <DrawerDescription>
-            Share device and issue details for Hyderabad repair support. A
+            Share device and issue details for Doha repair support. A
             repair specialist will quote before work begins.
           </DrawerDescription>
         </DrawerHeader>

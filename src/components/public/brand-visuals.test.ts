@@ -66,14 +66,14 @@ describe("brand visuals", () => {
     }
   });
 
-  it("generates Hyderabad SEO pages for every curated model", () => {
+  it("generates Doha SEO pages for every curated model", () => {
     const seoPages = getGeneratedSeoPages();
 
     for (const model of seededCatalog.models) {
       expect(
         seoPages.some((page) =>
           page.slug.includes(
-            `hyderabad/${model.categorySlug}/${model.brandSlug}/${model.slug}/`,
+            `doha/${model.categorySlug}/${model.brandSlug}/${model.slug}/`,
           ),
         ),
       ).toBe(true);
