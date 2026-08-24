@@ -72,14 +72,14 @@ export default function ServicesPage() {
             <p className="site-body-copy lg:col-span-5">Choose a device to start.</p>
           </div>
 
-          <ul className="mt-10 grid gap-px overflow-hidden rounded-[1.25rem] border border-[var(--site-line)] bg-[var(--site-line)] md:grid-cols-2">
+          <ul className="service-category-list mt-10 grid gap-px overflow-hidden rounded-[1.25rem] border border-[var(--site-line)] bg-[var(--site-line)] md:grid-cols-2">
             {serviceCategories.map((service, index) => {
               const Icon = service.icon;
               return (
                 <li key={service.slug} className="bg-[var(--site-surface)]">
                   <Link
                     href={`/book?category=${service.slug}`}
-                    className="site-focus-ring group flex min-h-64 flex-col justify-between p-6 sm:p-8"
+                    className="service-category-link site-focus-ring group flex min-h-64 flex-col justify-between p-6 sm:p-8"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <span className="grid size-12 place-items-center rounded-full bg-[var(--site-surface-strong)] text-[var(--site-maroon)]">

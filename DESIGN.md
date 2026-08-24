@@ -56,7 +56,7 @@ Hero type enters in a short stagger while its image settles from a subtle scale.
 
 ## Responsive Behavior
 
-Below 768px, navigation becomes a labeled menu, split layouts stack, type scales with `clamp()`, and CTAs remain full-touch-size. Cinematic images retain their focal subject through explicit object positioning. Every visual review checks both themes at desktop and mobile sizes for overflow, hierarchy, focus, and CTA clearance.
+Below 768px, navigation becomes a persistent five-destination bottom tab bar for thumb reach; focused booking and repair-detail flows replace it with their own contextual action. Mobile heroes shorten to reveal the next section, primary actions fill the available width, and dense desktop groupings become compact lists or horizontal snap rails with a visible next-item cue. Cinematic images retain their focal subject through explicit object positioning, safe-area padding protects fixed controls, and every visual review checks both themes at desktop, portrait mobile, and landscape sizes for overflow, hierarchy, focus, and CTA clearance.
 
 ## Avoid
 

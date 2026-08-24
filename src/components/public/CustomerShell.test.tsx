@@ -72,6 +72,12 @@ describe("CustomerShell", () => {
     screen.getAllByRole("link", { name: "Track" }).forEach((link) => {
       expect(link).toHaveAttribute("href", "/track");
     });
+    expect(
+      screen.getByRole("navigation", { name: /mobile customer/i }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Repair" }),
+    ).toHaveAttribute("href", "/services");
   });
 
   it("uses a focused booking header without the mobile tab bar", () => {

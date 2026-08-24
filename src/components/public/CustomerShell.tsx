@@ -1,9 +1,16 @@
 "use client";
 
-import { ArrowUpRight, Menu, ShoppingBag, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Building2,
+  Home,
+  Search,
+  ShoppingBag,
+  Wrench,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 
 import { Logo } from "@/components/brand/Logo";
 import { SignalParticleField } from "@/components/public/SignalParticleField";
@@ -21,6 +28,14 @@ const navigation: NavigationItem[] = [
   { href: "/business", label: "Business" },
   { href: "/track", label: "Track" },
 ];
+
+const mobileNavigation = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/shop", label: "Shop", icon: ShoppingBag },
+  { href: "/services", label: "Repair", icon: Wrench },
+  { href: "/business", label: "Business", icon: Building2 },
+  { href: "/track", label: "Track", icon: Search },
+] as const;
 
 function matchesPath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -45,7 +60,6 @@ function getServerScrollSnapshot() {
 
 export function CustomerShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
   const scrollState = useSyncExternalStore(
     subscribeToScroll,
     getScrollSnapshot,
@@ -60,9 +74,16 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       (href) => matchesPath(pathname, href),
     );
   const usesDarkHero = usesIntegratedHero && pathname !== "/";
+  const usesContextualMobileAction = matchesPath(pathname, "/doha");
+  const showMobileTabbar = !isBookingRoute && !usesContextualMobileAction;
 
   return (
-    <div className="site-shell flex min-h-dvh flex-col">
+    <div
+      className={cn(
+        "site-shell flex min-h-dvh flex-col",
+        showMobileTabbar && "has-mobile-tabbar",
+      )}
+    >
       <SignalParticleField />
       <header
         className={cn(
@@ -78,7 +99,6 @@ export function CustomerShell({ children }: { children: ReactNode }) {
             href="/"
             aria-label="Mobitron home"
             className="site-brand-link site-focus-ring"
-            onClick={() => setMenuOpen(false)}
           >
             <Logo />
           </Link>
@@ -111,7 +131,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
             {!isBookingRoute ? (
               <Link
                 href="/shop"
-                className="site-icon-button hidden sm:inline-flex"
+                className="site-icon-button site-shop-button hidden sm:inline-flex"
                 aria-label="Open shop"
               >
                 <ShoppingBag className="size-[18px]" aria-hidden="true" />
@@ -121,58 +141,42 @@ export function CustomerShell({ children }: { children: ReactNode }) {
               <Link href="/services" className="site-header-action">
                 Close
               </Link>
-            ) : (
-              <button
-                type="button"
-                className="site-icon-button md:hidden"
-                aria-expanded={menuOpen}
-                aria-controls="mobile-navigation"
-                aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-                onClick={() => setMenuOpen((current) => !current)}
-              >
-                {menuOpen ? (
-                  <X className="size-5" aria-hidden="true" />
-                ) : (
-                  <Menu className="size-5" aria-hidden="true" />
-                )}
-              </button>
-            )}
+            ) : null}
           </div>
         </div>
-
-        {!isBookingRoute && menuOpen ? (
-          <nav
-            id="mobile-navigation"
-            aria-label="Mobile navigation"
-            className="site-mobile-nav"
-          >
-            {navigation.map((item) => {
-              const active = matchesPath(pathname, item.href);
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn("site-mobile-nav-link", active && "is-active")}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            <Link
-              href="/book"
-              className="site-primary-button mt-4"
-              onClick={() => setMenuOpen(false)}
-            >
-              Book a repair
-            </Link>
-          </nav>
-        ) : null}
       </header>
 
       <div className="flex-1">{children}</div>
+
+      {showMobileTabbar ? (
+        <nav
+          className="site-mobile-tabbar"
+          aria-label="Mobile customer navigation"
+        >
+          {mobileNavigation.map((item) => {
+            const active =
+              item.href === "/"
+                ? pathname === "/"
+                : matchesPath(pathname, item.href);
+            const Icon = item.icon;
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "site-mobile-tabbar-link",
+                  active && "is-active",
+                )}
+              >
+                <Icon aria-hidden="true" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      ) : null}
 
       {!isBookingRoute ? <CustomerFooter /> : null}
     </div>

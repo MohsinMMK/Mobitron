@@ -164,7 +164,7 @@ export function LandingPage() {
             <p className="site-body-copy max-w-md">Shop, repair, or plan a business rollout.</p>
           </div>
 
-          <div className="mt-10 grid gap-3 lg:grid-cols-12 lg:grid-rows-2">
+          <div className="mobitron-path-grid mt-10 grid gap-3 lg:grid-cols-12 lg:grid-rows-2">
             {paths.map((path) => {
               const Icon = path.icon;
 

@@ -84,7 +84,7 @@ export default function ShopPage() {
             <p className="site-subpage-hero-copy">
               New, pre-owned, and accessories.
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="mobitron-mobile-chip-rail flex flex-wrap gap-2">
               {catalogueSections.map((section) => (
                 <Link
                   key={section.id}

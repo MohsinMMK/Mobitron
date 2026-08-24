@@ -86,7 +86,7 @@ export default function BusinessPage() {
       <section className="border-y border-[var(--site-line)] bg-[var(--site-surface)] py-16 sm:py-24">
         <div className="site-frame">
           <p className="site-rule-label">Project rhythm</p>
-          <ol className="mt-8 grid gap-px overflow-hidden rounded-[1.25rem] border border-[var(--site-line)] bg-[var(--site-line)] sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="business-project-steps mt-8 grid gap-px overflow-hidden rounded-[1.25rem] border border-[var(--site-line)] bg-[var(--site-line)] sm:grid-cols-2 lg:grid-cols-4">
             {projectSteps.map((step, index) => (
               <li key={step} className="min-h-48 bg-[var(--site-bg)] p-6 sm:p-8">
                 <span className="text-xs font-semibold tracking-[0.14em] text-[var(--site-gold-ink)]">0{index + 1}</span>
