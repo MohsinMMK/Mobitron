@@ -98,7 +98,9 @@ textarea {
   --site-frost-line: rgb(11 12 13 / 18%);
   --site-frost-shadow: rgb(11 12 13 / 8%);
   --site-max-width: 90rem;
+  --site-content-max-width: calc(var(--site-max-width) - 15rem);
   --site-gutter: clamp(1rem, 3vw, 2.5rem);
+  --site-content-gutter: var(--site-gutter);
   --background: oklch(1 0 0);
   --foreground: oklch(0.153 0.006 107.1);
   --card: oklch(1 0 0);
@@ -252,8 +254,8 @@ textarea {
 
   .site-frame {
     width: min(
-      calc(100% - (var(--site-gutter) * 2)),
-      var(--site-max-width)
+      calc(100% - (var(--site-content-gutter) * 2)),
+      var(--site-content-max-width)
     );
     margin-inline: auto;
   }
@@ -313,22 +315,6 @@ textarea {
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: clamp(0.75rem, 2vw, 1.5rem);
-    border: 1px solid transparent;
-    border-radius: 0.75rem;
-    padding-inline: 0.75rem;
-    transition:
-      background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 220ms ease,
-      box-shadow 220ms ease;
-  }
-
-  .site-header-inner:is(:hover, :focus-within),
-  .site-header.is-scrolled .site-header-inner {
-    border-color: color-mix(in oklab, var(--header-line) 62%, transparent);
-    background: var(--header-frost);
-    box-shadow: 0 0.5rem 1.8rem var(--site-frost-shadow);
-    -webkit-backdrop-filter: blur(20px) saturate(135%);
-    backdrop-filter: blur(20px) saturate(135%);
   }
 
   .site-brand-link {
@@ -378,7 +364,23 @@ textarea {
     align-items: center;
     justify-content: center;
     gap: 0.15rem;
-    padding: 0.28rem 0;
+    border: 1px solid transparent;
+    border-radius: 0.6rem;
+    background: transparent;
+    padding: 0.28rem;
+    transition:
+      background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .site-desktop-nav:is(:hover, :focus-within),
+  .site-header.is-scrolled .site-desktop-nav {
+    border-color: color-mix(in oklab, var(--header-line) 62%, transparent);
+    background: var(--header-frost);
+    box-shadow: 0 0.5rem 1.8rem var(--site-frost-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(135%);
+    backdrop-filter: blur(20px) saturate(135%);
   }
 
   .site-nav-link {
@@ -406,7 +408,7 @@ textarea {
     opacity: 1;
   }
 
-  .site-header-inner:is(:hover, :focus-within) .site-nav-link,
+  .site-desktop-nav:is(:hover, :focus-within) .site-nav-link,
   .site-header.is-scrolled .site-nav-link {
     opacity: 0.82;
   }
@@ -418,7 +420,7 @@ textarea {
     opacity: 1;
   }
 
-  .site-header-inner:is(:hover, :focus-within) .site-nav-link.is-active,
+  .site-desktop-nav:is(:hover, :focus-within) .site-nav-link.is-active,
   .site-header.is-scrolled .site-nav-link.is-active {
     opacity: 1;
   }
@@ -643,8 +645,8 @@ textarea {
     display: flex;
     min-height: 100svh;
     width: min(
-      calc(100% - (var(--site-gutter) * 2)),
-      var(--site-max-width)
+      calc(100% - (var(--site-content-gutter) * 2)),
+      var(--site-content-max-width)
     );
     flex-direction: column;
     justify-content: space-between;
@@ -753,8 +755,8 @@ textarea {
     display: flex;
     min-height: calc(100svh - 4.5rem);
     width: min(
-      calc(100% - (var(--site-gutter) * 2)),
-      var(--site-max-width)
+      calc(100% - (var(--site-content-gutter) * 2)),
+      var(--site-content-max-width)
     );
     flex-direction: column;
     justify-content: space-between;
@@ -923,8 +925,8 @@ textarea {
     margin-inline: auto;
     display: grid;
     width: min(
-      calc(100% - (var(--site-gutter) * 2)),
-      var(--site-max-width)
+      calc(100% - (var(--site-content-gutter) * 2)),
+      var(--site-content-max-width)
     );
     gap: clamp(2.5rem, 6vw, 5rem);
     padding-block: clamp(3.5rem, 8vw, 7rem) 1.5rem;
@@ -1022,6 +1024,10 @@ textarea {
 }
 
 @media (min-width: 768px) {
+  :root {
+    --site-content-gutter: calc(var(--site-gutter) + 7.5rem);
+  }
+
   .site-desktop-nav {
     display: flex;
   }

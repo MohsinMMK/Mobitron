@@ -41,7 +41,8 @@ Geist is the operating typeface. Display headings use weight 400, very tight tra
 
 ## Components
 
-- **Header:** sticky and transparent over every public image hero; logo, navigation, theme, and shop controls share one centered grid and one frosted capsule on hover or scroll. The logo remains visible while the header contrast follows the hero, then returns to the active light or dark theme after the hero passes.
+- **Header:** sticky and transparent over every public image hero. The logo and theme/shop controls remain on the outer rails, while navigation occupies a separate frosted capsule between them on hover or scroll.
+- **Desktop content rails:** page content begins after the Mobitron wordmark and ends before the theme/shop controls, preserving equal whitespace and preventing scrolled content from sitting beneath either header edge.
 - **Gold action:** primary action over photography or maroon.
 - **Maroon action:** primary action on neutral site surfaces.
 - **Outline action:** secondary action using the current theme border and ink.
