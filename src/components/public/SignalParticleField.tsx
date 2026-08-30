@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 type SurfaceRect = {
@@ -45,6 +46,7 @@ function deterministicSignal(column: number, row: number) {
 
 export function SignalParticleField() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -64,9 +66,10 @@ export function SignalParticleField() {
     const fieldCanvas = canvas;
     const drawingContext = context;
 
-    const prefersReducedMotion = window.matchMedia(
+    const reducedMotionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
-    ).matches;
+    );
+    let prefersReducedMotion = reducedMotionQuery.matches;
     const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
     const pointer = {
       active: false,
@@ -77,6 +80,7 @@ export function SignalParticleField() {
     };
 
     let animationFrame = 0;
+    let carbonSurfaces: Element[] = [];
     let devicePixelRatio = 1;
     let height = 0;
     let lastFrame = 0;
@@ -84,10 +88,26 @@ export function SignalParticleField() {
     let surfaceRects: SurfaceRect[] = [];
     let width = 0;
 
-    function collectSurfaces() {
-      const elements = Array.from(document.querySelectorAll(surfaceSelector));
-      surfaceRects = elements
-        .filter((element) => isCarbonSurface(element))
+    function stopAnimation() {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+    }
+
+    function startAnimation() {
+      if (
+        animationFrame ||
+        prefersReducedMotion ||
+        document.hidden ||
+        surfaceRects.length === 0
+      ) {
+        return;
+      }
+
+      animationFrame = window.requestAnimationFrame(animate);
+    }
+
+    function collectSurfaceRects() {
+      surfaceRects = carbonSurfaces
         .map((element) => element.getBoundingClientRect())
         .filter((rect) => rect.bottom > -72 && rect.top < height + 72)
         .map((rect) => ({
@@ -96,6 +116,22 @@ export function SignalParticleField() {
           right: Math.min(width, rect.right),
           top: Math.max(-64, rect.top - 32),
         }));
+
+      if (surfaceRects.length === 0) {
+        stopAnimation();
+        drawingContext.clearRect(0, 0, width, height);
+      } else if (prefersReducedMotion) {
+        draw(0);
+      } else {
+        startAnimation();
+      }
+    }
+
+    function discoverSurfaces() {
+      carbonSurfaces = Array.from(document.querySelectorAll(surfaceSelector)).filter(
+        (element) => isCarbonSurface(element),
+      );
+      collectSurfaceRects();
     }
 
     function resize() {
@@ -116,7 +152,7 @@ export function SignalParticleField() {
       );
       pointer.targetX = width * 0.72;
       pointer.targetY = height * 0.36;
-      collectSurfaces();
+      collectSurfaceRects();
     }
 
     function scheduleSurfaceCollection() {
@@ -124,8 +160,7 @@ export function SignalParticleField() {
 
       surfaceFrame = window.requestAnimationFrame(() => {
         surfaceFrame = 0;
-        collectSurfaces();
-        if (prefersReducedMotion) draw(0);
+        collectSurfaceRects();
       });
     }
 
@@ -225,10 +260,17 @@ export function SignalParticleField() {
     }
 
     function animate(timestamp: number) {
+      animationFrame = 0;
+      if (document.hidden || prefersReducedMotion || surfaceRects.length === 0) {
+        return;
+      }
+
+      if (timestamp - lastFrame >= 32) {
+        lastFrame = timestamp;
+        draw(timestamp);
+      }
+
       animationFrame = window.requestAnimationFrame(animate);
-      if (document.hidden || timestamp - lastFrame < 32) return;
-      lastFrame = timestamp;
-      draw(timestamp);
     }
 
     function handlePointerMove(event: PointerEvent) {
@@ -244,7 +286,26 @@ export function SignalParticleField() {
       pointer.targetY = height * 0.36;
     }
 
-    const themeObserver = new MutationObserver(scheduleSurfaceCollection);
+    function handleReducedMotionChange(event: MediaQueryListEvent) {
+      prefersReducedMotion = event.matches;
+      stopAnimation();
+
+      if (prefersReducedMotion) {
+        draw(0);
+      } else {
+        startAnimation();
+      }
+    }
+
+    function handleVisibilityChange() {
+      if (document.hidden) {
+        stopAnimation();
+      } else {
+        scheduleSurfaceCollection();
+      }
+    }
+
+    const themeObserver = new MutationObserver(discoverSurfaces);
     themeObserver.observe(document.documentElement, {
       attributeFilter: ["data-theme"],
       attributes: true,
@@ -256,24 +317,24 @@ export function SignalParticleField() {
     window.addEventListener("scroll", scheduleSurfaceCollection, {
       passive: true,
     });
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    reducedMotionQuery.addEventListener("change", handleReducedMotionChange);
 
     resize();
-    if (prefersReducedMotion) {
-      draw(0);
-    } else {
-      animationFrame = window.requestAnimationFrame(animate);
-    }
+    discoverSurfaces();
 
     return () => {
       themeObserver.disconnect();
-      window.cancelAnimationFrame(animationFrame);
+      stopAnimation();
       window.cancelAnimationFrame(surfaceFrame);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", scheduleSurfaceCollection);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      reducedMotionQuery.removeEventListener("change", handleReducedMotionChange);
     };
-  }, []);
+  }, [pathname]);
 
   return (
     <canvas

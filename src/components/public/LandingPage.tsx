@@ -115,12 +115,13 @@ export function LandingPage() {
                     src={path.image}
                     alt={path.alt}
                     fill
+                    loading={path.title === "Shop" ? "eager" : undefined}
                     sizes={
                       path.title === "Shop"
                         ? "(min-width: 1024px) 58vw, 100vw"
                         : "(min-width: 1024px) 42vw, 100vw"
                     }
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                    className="mobitron-path-media object-cover"
                   />
                   <span className="mobitron-path-overlay" aria-hidden="true" />
                   <span className="mobitron-path-content">
@@ -134,7 +135,7 @@ export function LandingPage() {
                     <span className="mt-5 inline-flex items-center gap-2 text-sm text-white/85">
                       {path.action}
                       <ArrowRight
-                        className="size-4 transition-transform group-hover:translate-x-1"
+                        className="mobitron-path-arrow size-4"
                         aria-hidden="true"
                       />
                     </span>

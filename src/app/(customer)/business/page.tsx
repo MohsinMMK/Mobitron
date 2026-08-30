@@ -2,6 +2,8 @@ import { ArrowUpRight, Boxes, ClipboardList, Network, ShieldCheck } from "lucide
 import type { Metadata } from "next";
 import Image from "next/image";
 
+import { BusinessBriefAction } from "@/components/public/BusinessBriefAction";
+
 export const metadata: Metadata = {
   title: "Business technology projects",
   description:
@@ -98,6 +100,7 @@ export default function BusinessPage() {
           <p className="mt-5 max-w-2xl text-base leading-7 text-white/75">
             Products, quantities, locations, timing, and support. We return a clear proposal.
           </p>
+          <BusinessBriefAction />
         </div>
       </section>
     </main>

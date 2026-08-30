@@ -9,9 +9,15 @@ import {
   ShoppingBag,
   Wrench,
 } from "lucide-react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 import { Logo } from "@/components/brand/Logo";
 import { SignalParticleField } from "@/components/public/SignalParticleField";
@@ -21,11 +27,16 @@ import { cn } from "@/lib/utils";
 type NavigationItem = {
   href: string;
   label: string;
+  relatedPaths?: readonly string[];
 };
 
 const navigation: NavigationItem[] = [
   { href: "/shop", label: "Shop" },
-  { href: "/services", label: "Services" },
+  {
+    href: "/services",
+    label: "Services",
+    relatedPaths: ["/book", "/how-it-works"],
+  },
   { href: "/business", label: "Business" },
   { href: "/track", label: "Track" },
 ];
@@ -33,7 +44,12 @@ const navigation: NavigationItem[] = [
 const mobileNavigation = [
   { href: "/", label: "Home", icon: Home },
   { href: "/shop", label: "Shop", icon: ShoppingBag },
-  { href: "/services", label: "Repair", icon: Wrench },
+  {
+    href: "/services",
+    label: "Repair",
+    icon: Wrench,
+    relatedPaths: ["/book", "/how-it-works"],
+  },
   { href: "/business", label: "Business", icon: Building2 },
   { href: "/track", label: "Track", icon: Search },
 ] as const;
@@ -42,10 +58,42 @@ function matchesPath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function subscribeToScroll(callback: () => void) {
-  window.addEventListener("scroll", callback, { passive: true });
+function getNavigationCurrent(
+  pathname: string,
+  item: NavigationItem,
+): "page" | "location" | undefined {
+  if (matchesPath(pathname, item.href)) return "page";
+  if (item.relatedPaths?.some((href) => matchesPath(pathname, href))) {
+    return "location";
+  }
 
-  return () => window.removeEventListener("scroll", callback);
+  return undefined;
+}
+
+function subscribeToScroll(callback: () => void) {
+  let animationFrame = 0;
+
+  function scheduleUpdate() {
+    if (animationFrame) return;
+
+    animationFrame = window.requestAnimationFrame(() => {
+      animationFrame = 0;
+      callback();
+    });
+  }
+
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate, { passive: true });
+  window.addEventListener("orientationchange", scheduleUpdate, {
+    passive: true,
+  });
+
+  return () => {
+    window.cancelAnimationFrame(animationFrame);
+    window.removeEventListener("scroll", scheduleUpdate);
+    window.removeEventListener("resize", scheduleUpdate);
+    window.removeEventListener("orientationchange", scheduleUpdate);
+  };
 }
 
 function getScrollSnapshot() {
@@ -57,6 +105,102 @@ function getScrollSnapshot() {
 
 function getServerScrollSnapshot() {
   return 0;
+}
+
+function getRouteAnnouncement(pathname: string) {
+  if (pathname === "/") return "Mobitron home";
+  if (matchesPath(pathname, "/shop")) return "Mobitron shop";
+  if (matchesPath(pathname, "/book")) return "Repair request";
+  if (matchesPath(pathname, "/how-it-works")) return "How repairs work";
+  if (matchesPath(pathname, "/services")) return "Repair services";
+  if (matchesPath(pathname, "/business")) return "Business technology";
+  if (matchesPath(pathname, "/track")) return "Track a repair";
+  if (matchesPath(pathname, "/status")) return "Repair status";
+  return "Mobitron";
+}
+
+function NavigationPendingIndicator() {
+  const { pending } = useLinkStatus();
+
+  return (
+    <span
+      className="site-nav-pending"
+      data-pending={pending ? "true" : "false"}
+      aria-hidden="true"
+    />
+  );
+}
+
+function ScrollProgress() {
+  const progressRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    let animationFrame = 0;
+
+    function updateProgress() {
+      animationFrame = 0;
+      const scrollableHeight = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const progress = Math.min(
+        1,
+        Math.max(0, window.scrollY / scrollableHeight),
+      );
+
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress})`;
+      }
+    }
+
+    function scheduleProgressUpdate() {
+      if (animationFrame) return;
+      animationFrame = window.requestAnimationFrame(updateProgress);
+    }
+
+    window.addEventListener("scroll", scheduleProgressUpdate, { passive: true });
+    window.addEventListener("resize", scheduleProgressUpdate, { passive: true });
+    window.addEventListener("orientationchange", scheduleProgressUpdate, {
+      passive: true,
+    });
+    updateProgress();
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("scroll", scheduleProgressUpdate);
+      window.removeEventListener("resize", scheduleProgressUpdate);
+      window.removeEventListener("orientationchange", scheduleProgressUpdate);
+    };
+  }, []);
+
+  return <span ref={progressRef} className="site-scroll-progress" aria-hidden="true" />;
+}
+
+function handleActiveMobileNavigation(
+  event: MouseEvent<HTMLAnchorElement>,
+  active: boolean,
+) {
+  if (
+    !active ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+
+  event.preventDefault();
+  const mainContent = document.getElementById("main-content");
+  const reduceMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  mainContent?.scrollIntoView({
+    behavior: reduceMotion ? "auto" : "smooth",
+    block: "start",
+  });
+  mainContent?.focus({ preventScroll: true });
 }
 
 export function CustomerShell({ children }: { children: ReactNode }) {
@@ -93,6 +237,9 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       </a>
 
       <SignalParticleField />
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {getRouteAnnouncement(pathname)}
+      </p>
       <header
         className={cn(
           "site-header",
@@ -114,16 +261,18 @@ export function CustomerShell({ children }: { children: ReactNode }) {
           {!isBookingRoute ? (
             <nav className="site-desktop-nav" aria-label="Primary navigation">
               {navigation.map((item) => {
-                const active = matchesPath(pathname, item.href);
+                const current = getNavigationCurrent(pathname, item);
+                const active = Boolean(current);
 
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
-                    aria-current={active ? "page" : undefined}
+                    aria-current={current}
                     className={cn("site-nav-link", active && "is-active")}
                   >
                     {item.label}
+                    <NavigationPendingIndicator />
                   </Link>
                 );
               })}
@@ -143,6 +292,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
             ) : null}
           </div>
         </div>
+        <ScrollProgress />
       </header>
 
       <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
@@ -155,17 +305,21 @@ export function CustomerShell({ children }: { children: ReactNode }) {
           aria-label="Mobile customer navigation"
         >
           {mobileNavigation.map((item) => {
-            const active =
+            const current =
               item.href === "/"
                 ? pathname === "/"
-                : matchesPath(pathname, item.href);
+                  ? "page"
+                  : undefined
+                : getNavigationCurrent(pathname, item);
+            const active = Boolean(current);
             const Icon = item.icon;
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                aria-current={active ? "page" : undefined}
+                aria-current={current}
+                onClick={(event) => handleActiveMobileNavigation(event, active)}
                 className={cn(
                   "site-mobile-tabbar-link",
                   active && "is-active",
@@ -173,6 +327,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
               >
                 <Icon aria-hidden="true" />
                 <span>{item.label}</span>
+                <NavigationPendingIndicator />
               </Link>
             );
           })}

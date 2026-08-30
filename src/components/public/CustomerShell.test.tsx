@@ -1,4 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -19,7 +25,7 @@ describe("CustomerShell", () => {
     });
   });
 
-  it("keeps the home header over the hero and frosts navigation after scrolling", () => {
+  it("keeps the home header over the hero and frosts navigation after scrolling", async () => {
     const { container } = render(
       <CustomerShell>
         <main>Home page</main>
@@ -40,7 +46,7 @@ describe("CustomerShell", () => {
     });
     fireEvent.scroll(window);
 
-    expect(header).toHaveClass("is-scrolled");
+    await waitFor(() => expect(header).toHaveClass("is-scrolled"));
   });
 
   it("exposes real customer destinations and marks the current page", () => {
@@ -114,5 +120,50 @@ describe("CustomerShell", () => {
     expect(
       screen.queryByRole("navigation", { name: /mobile customer/i }),
     ).not.toBeInTheDocument();
+  });
+
+  it("keeps related repair guidance inside the Services navigation state", () => {
+    navigationState.pathname = "/how-it-works";
+
+    render(
+      <CustomerShell>
+        <main>Repair guidance</main>
+      </CustomerShell>,
+    );
+
+    expect(
+      within(screen.getByRole("navigation", { name: "Primary navigation" }))
+        .getByRole("link", { name: "Services" }),
+    ).toHaveAttribute("aria-current", "location");
+    expect(screen.getByRole("link", { name: "Repair" })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+  });
+
+  it("respects reduced motion when the active mobile tab returns to content", () => {
+    navigationState.pathname = "/services";
+    const scrollIntoView = vi.fn();
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: vi.fn().mockReturnValue({ matches: true }),
+    });
+    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+      configurable: true,
+      value: scrollIntoView,
+    });
+
+    render(
+      <CustomerShell>
+        <main>Repair services</main>
+      </CustomerShell>,
+    );
+    fireEvent.click(screen.getByRole("link", { name: "Repair" }));
+
+    expect(scrollIntoView).toHaveBeenCalledWith({
+      behavior: "auto",
+      block: "start",
+    });
+    expect(document.getElementById("main-content")).toHaveFocus();
   });
 });

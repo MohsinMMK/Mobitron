@@ -40,4 +40,32 @@ describe("TrackRepairForm", () => {
     );
     expect(pushMock).not.toHaveBeenCalled();
   });
+
+  it("accepts a pasted status link and clears stale errors while editing", () => {
+    render(<TrackRepairForm />);
+
+    const input = screen.getByLabelText(/tracking code/i);
+    fireEvent.click(screen.getByRole("button", { name: /view status/i }));
+    expect(input).toHaveFocus();
+
+    fireEvent.change(input, {
+      target: { value: "https://mobitron.vercel.app/status/mobi_abc%20123?ref=message" },
+    });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /view status/i }));
+
+    expect(pushMock).toHaveBeenCalledWith("/status/mobi_abc%20123");
+    expect(screen.getByRole("button", { name: /view status/i })).toBeEnabled();
+  });
+
+  it("accepts a relative status link copied with trailing punctuation", () => {
+    render(<TrackRepairForm />);
+
+    fireEvent.change(screen.getByLabelText(/tracking code/i), {
+      target: { value: "/status/mobi_relative)." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /view status/i }));
+
+    expect(pushMock).toHaveBeenCalledWith("/status/mobi_relative");
+  });
 });

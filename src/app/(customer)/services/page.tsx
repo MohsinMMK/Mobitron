@@ -78,7 +78,7 @@ export default function ServicesPage() {
                     className="service-category-link site-focus-ring group flex min-h-64 flex-col justify-between p-6 sm:p-8"
                   >
                     <div className="flex items-start gap-4">
-                      <span className="grid size-12 place-items-center rounded-full bg-[var(--site-surface-strong)] text-[var(--site-maroon)]">
+                      <span className="service-category-icon grid size-12 place-items-center rounded-full bg-[var(--site-surface-strong)] text-[var(--site-maroon)]">
                         <Icon className="size-5" aria-hidden="true" />
                       </span>
                     </div>
@@ -87,7 +87,7 @@ export default function ServicesPage() {
                       <p className="mt-3 max-w-sm text-sm leading-6 text-[var(--site-muted)]">{service.detail}</p>
                       <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--site-ink)]">
                         Book repair
-                        <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                        <ArrowRight className="service-category-arrow size-4" aria-hidden="true" />
                       </span>
                     </div>
                   </Link>

@@ -1,7 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  AnimatePresence,
+  motion,
+  usePresenceData,
+  useReducedMotion,
+} from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -36,6 +41,11 @@ import {
   repairRequestSchema,
   type RepairRequestFormValues,
 } from "@/lib/schemas";
+import {
+  getRepairPhotoValidationError,
+  maximumRepairPhotos,
+  repairPhotoAccept,
+} from "@/lib/repair-photo-policy";
 import type { RepairRequest } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import {
@@ -215,12 +225,14 @@ export function RepairWizard({
 }: RepairWizardProps) {
   const reduceMotion = useReducedMotion();
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const successHeadingRef = useRef<HTMLHeadingElement>(null);
   const previousStepRef = useRef<number | null>(null);
   const initialValuesRef = useRef(initialValues);
   const [initialDraft] = useState(() =>
     createInitialDraft(sourcePath, initialValues),
   );
   const [step, setStep] = useState(initialDraft.step);
+  const [stepDirection, setStepDirection] = useState<1 | -1>(1);
   const [draftRestored, setDraftRestored] = useState(initialDraft.restored);
   const [draftReady, setDraftReady] = useState(false);
   const [createdRequest, setCreatedRequest] = useState<RepairRequest | null>(
@@ -240,6 +252,12 @@ export function RepairWizard({
   const [photoUploadWarning, setPhotoUploadWarning] = useState<string | null>(
     null,
   );
+  const [photoSelectionError, setPhotoSelectionError] = useState<string | null>(
+    null,
+  );
+  const [photoSelectionMessage, setPhotoSelectionMessage] = useState<
+    string | null
+  >(null);
 
   const form = useForm<RepairRequestFormValues>({
     resolver: zodResolver(repairRequestSchema),
@@ -399,6 +417,10 @@ export function RepairWizard({
     }
   }, [step]);
 
+  useEffect(() => {
+    if (createdRequest) successHeadingRef.current?.focus();
+  }, [createdRequest]);
+
   function choose(field: keyof RepairRequestFormValues, value: string) {
     const categoryChanged =
       field === "categorySlug" &&
@@ -457,16 +479,24 @@ export function RepairWizard({
       if (!contactIsValid) return;
     }
 
+    setStepDirection(1);
     setStep((current) => current + 1);
   }
 
   function back() {
+    setStepDirection(-1);
     setStep((current) => Math.max(0, current - 1));
+  }
+
+  function goToStep(nextStep: number) {
+    setStepDirection(nextStep >= step ? 1 : -1);
+    setStep(nextStep);
   }
 
   function resetWizard() {
     clearDraft();
     setDraftRestored(false);
+    setStepDirection(-1);
     setStep(0);
     setPhotoNames([]);
     setSelectedPhotos([]);
@@ -476,6 +506,8 @@ export function RepairWizard({
     setWhatsappSameAsPhone(true);
     setSubmitError(null);
     setPhotoUploadWarning(null);
+    setPhotoSelectionError(null);
+    setPhotoSelectionMessage(null);
     form.reset({
       customerName: "",
       phone: "",
@@ -492,18 +524,51 @@ export function RepairWizard({
   }
 
   function handlePhotos(files: FileList | null) {
-    const selected = Array.from(files ?? []).slice(0, 3);
+    const candidates = Array.from(files ?? []);
+    const combinedPhotos = [...selectedPhotos, ...candidates].filter(
+      (file, index, photos) =>
+        photos.findIndex(
+          (candidate) =>
+            candidate.name === file.name &&
+            candidate.size === file.size &&
+            candidate.lastModified === file.lastModified,
+        ) === index,
+    );
+    const validPhotos = combinedPhotos.filter(
+      (file) => getRepairPhotoValidationError(file) === null,
+    );
+    const selected = validPhotos.slice(0, maximumRepairPhotos);
+    const firstValidationError = candidates
+      .map(getRepairPhotoValidationError)
+      .find((message): message is string => Boolean(message));
+    const countError =
+      validPhotos.length > maximumRepairPhotos
+        ? `Only ${maximumRepairPhotos} photos can be attached; the first ${maximumRepairPhotos} are ready.`
+        : null;
+
     setSelectedPhotos(selected);
     setPhotoNames(selected.map((file) => file.name));
+    setPhotoSelectionError(firstValidationError ?? null);
+    setPhotoSelectionMessage(
+      countError ?? (selected.length > 0
+        ? `${selected.length} photo${selected.length === 1 ? "" : "s"} ready to attach.`
+        : null),
+    );
     form.setValue("photoUrls", [], { shouldDirty: true, shouldValidate: true });
   }
 
   function removePhoto(indexToRemove: number) {
-    setSelectedPhotos((current) =>
-      current.filter((_, index) => index !== indexToRemove),
+    const remainingPhotos = selectedPhotos.filter(
+      (_, index) => index !== indexToRemove,
     );
-    setPhotoNames((current) =>
-      current.filter((_, index) => index !== indexToRemove),
+
+    setSelectedPhotos(remainingPhotos);
+    setPhotoNames(remainingPhotos.map((file) => file.name));
+    setPhotoSelectionError(null);
+    setPhotoSelectionMessage(
+      remainingPhotos.length > 0
+        ? `${remainingPhotos.length} photo${remainingPhotos.length === 1 ? "" : "s"} ready to attach.`
+        : null,
     );
   }
 
@@ -580,7 +645,11 @@ export function RepairWizard({
           <div className="grid size-11 place-items-center rounded-md bg-[#e5f2ea] text-[#1c6b4f]">
             <Check className="size-5" aria-hidden="true" />
           </div>
-          <h2 className="mt-4 text-3xl font-normal text-[#151c19]">
+          <h2
+            ref={successHeadingRef}
+            tabIndex={-1}
+            className="mt-4 text-3xl font-normal text-[#151c19] outline-none"
+          >
             Request sent
           </h2>
           <p className="mt-2 text-sm leading-6 text-[#64706a]">
@@ -657,7 +726,7 @@ export function RepairWizard({
         >
           <div className="w-full max-w-4xl">
             {draftRestored ? (
-              <div className="mb-6 flex flex-col gap-3 rounded-md border border-[#dddddd] bg-white px-3 py-3 text-sm text-[#333840] sm:flex-row sm:items-center sm:justify-between">
+              <div className="mb-6 flex flex-col gap-3 rounded-md border border-[#dddddd] bg-white px-3 py-3 text-sm text-[#333840] sm:flex-row sm:items-center sm:justify-between" role="status">
                 <span>Saved draft restored.</span>
                 <button
                   className="inline-flex h-9 items-center justify-center rounded-md border border-[#dddddd] px-3 text-sm font-medium text-[#181d26]"
@@ -669,9 +738,13 @@ export function RepairWizard({
               </div>
             ) : null}
 
-            <AnimatePresence mode="wait" initial={!reduceMotion}>
+            <AnimatePresence
+              mode="wait"
+              initial={!reduceMotion}
+              custom={stepDirection}
+            >
               {step === 0 ? (
-                <WizardPanel key="device">
+                <WizardPanel key="device" direction={stepDirection}>
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                     {seededCatalog.categories.map((category) => {
                       const Icon =
@@ -702,7 +775,7 @@ export function RepairWizard({
               ) : null}
 
               {step === 1 ? (
-                <WizardPanel key="brand">
+                <WizardPanel key="brand" direction={stepDirection}>
                   <label className="relative mb-4 block">
                     <span className="sr-only">Search brands</span>
                     <Search
@@ -715,7 +788,7 @@ export function RepairWizard({
                       onChange={(event) => setBrandSearch(event.target.value)}
                       placeholder="Search brands"
                       autoComplete="off"
-                      className="h-11 w-full rounded-md border border-[#dddddd] bg-white pl-10 pr-3 text-sm text-[#181d26] outline-none placeholder:text-[#5f636b] focus:border-[#1b61c9] focus:ring-4 focus:ring-[#1b61c9]/10"
+                      className="h-11 w-full rounded-md border border-[#dddddd] bg-white pl-10 pr-3 text-sm text-[#181d26] outline-none placeholder:text-[#5f636b] focus:border-[#1b61c9] focus:ring-4 focus:ring-[#1b61c9]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b61c9]"
                     />
                   </label>
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -761,7 +834,7 @@ export function RepairWizard({
               ) : null}
 
               {step === 2 ? (
-                <WizardPanel key="model">
+                <WizardPanel key="model" direction={stepDirection}>
                 <BrandContextPanel
                   identity={brandIdentity}
                   summary={brandSummary}
@@ -845,7 +918,7 @@ export function RepairWizard({
               ) : null}
 
               {step === 3 ? (
-                <WizardPanel key="issue">
+                <WizardPanel key="issue" direction={stepDirection}>
                 <BrandContextPanel
                   identity={brandIdentity}
                   summary={brandSummary}
@@ -884,23 +957,23 @@ export function RepairWizard({
               ) : null}
 
               {step === 4 ? (
-                <WizardPanel key="photos">
+                <WizardPanel key="photos" direction={stepDirection}>
                 <BrandContextPanel
                   identity={brandIdentity}
                   summary={brandSummary}
                 />
-                <label className="flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-[#9297a0] bg-white px-4 text-center transition hover:border-[#aa2d00]">
+                <label className="flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-[#9297a0] bg-white px-4 text-center transition hover:border-[#aa2d00] focus-within:border-[#1b61c9] focus-within:ring-4 focus-within:ring-[#1b61c9]/10">
                   <ImagePlus className="size-8 text-[#aa2d00]" aria-hidden="true" />
                   <span className="mt-3 text-sm font-medium text-[#181d26]">
                     Take or add damage photos
                   </span>
                   <span className="mt-1 text-xs leading-5 text-[#41454d]">
-                    Optional · up to 3 images
+                    Optional · JPEG, PNG, or WebP · up to 3 · 5 MB each
                   </span>
                   <input
                     className="sr-only"
                     type="file"
-                    accept="image/*"
+                    accept={repairPhotoAccept}
                     capture="environment"
                     multiple
                     onChange={(event) => {
@@ -909,17 +982,27 @@ export function RepairWizard({
                     }}
                   />
                 </label>
+                {photoSelectionError ? (
+                  <p className="mt-3 text-sm font-medium text-[#a3412b]" role="alert">
+                    {photoSelectionError}
+                  </p>
+                ) : null}
+                {photoSelectionMessage ? (
+                  <p className="mt-3 text-sm text-[#41454d]" role="status" aria-live="polite">
+                    {photoSelectionMessage}
+                  </p>
+                ) : null}
                 {photoNames.length > 0 ? (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {photoNames.map((name, index) => (
                       <span
                         className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#dddddd] bg-white pl-3 text-xs font-medium text-[#333840]"
-                        key={name}
+                        key={`${name}-${index}`}
                       >
                         <span className="max-w-48 truncate">{name}</span>
                         <button
                           type="button"
-                          className="grid size-11 place-items-center rounded-md text-[#aa2d00] outline-none focus-visible:ring-4 focus-visible:ring-[#1b61c9]/20"
+                          className="grid size-11 place-items-center rounded-md text-[#aa2d00] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b61c9] focus-visible:ring-4 focus-visible:ring-[#1b61c9]/20"
                           aria-label={`Remove ${name}`}
                           onClick={() => removePhoto(index)}
                         >
@@ -933,7 +1016,7 @@ export function RepairWizard({
               ) : null}
 
               {step === 5 ? (
-                <WizardPanel key="contact">
+                <WizardPanel key="contact" direction={stepDirection}>
                 <BrandContextPanel
                   identity={brandIdentity}
                   summary={brandSummary}
@@ -941,12 +1024,14 @@ export function RepairWizard({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <TextField
                     label="Name"
+                    required
                     error={form.formState.errors.customerName?.message}
                     autoComplete="name"
                     {...form.register("customerName")}
                   />
                   <TextField
                     label="Phone"
+                    required
                     error={form.formState.errors.phone?.message}
                     type="tel"
                     inputMode="tel"
@@ -955,6 +1040,7 @@ export function RepairWizard({
                   />
                   <TextField
                     label="Doha area or address"
+                    required
                     error={form.formState.errors.address?.message}
                     autoComplete="street-address"
                     {...form.register("address")}
@@ -975,6 +1061,7 @@ export function RepairWizard({
                   <div className="mt-3">
                     <TextField
                       label="WhatsApp"
+                      required
                       error={form.formState.errors.whatsapp?.message}
                       type="tel"
                       inputMode="tel"
@@ -991,7 +1078,7 @@ export function RepairWizard({
                     Anything we should know?
                   </span>
                   <textarea
-                    className="mt-1 min-h-24 w-full rounded-md border border-[#dddddd] bg-white px-3 py-3 text-sm text-[#181d26] outline-none transition focus:border-[#1b61c9] focus:ring-4 focus:ring-[#1b61c9]/10"
+                    className="mt-1 min-h-24 w-full rounded-md border border-[#dddddd] bg-white px-3 py-3 text-sm text-[#181d26] outline-none transition focus:border-[#1b61c9] focus:ring-4 focus:ring-[#1b61c9]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b61c9]"
                     placeholder="Example: display is cracked but touch still works."
                     aria-labelledby="repair-notes-label"
                     {...form.register("notes")}
@@ -1001,11 +1088,11 @@ export function RepairWizard({
               ) : null}
 
               {step === 6 ? (
-                <WizardPanel key="review">
+                <WizardPanel key="review" direction={stepDirection}>
                   <div className="grid gap-4">
                     <ReviewSection
                       title="Repair"
-                      onEdit={() => setStep(0)}
+                      onEdit={() => goToStep(0)}
                       rows={[
                         ["Device", selectedCategory?.name ?? ""],
                         ["Brand", selectedBrand?.name ?? ""],
@@ -1015,7 +1102,7 @@ export function RepairWizard({
                     />
                     <ReviewSection
                       title="Contact"
-                      onEdit={() => setStep(5)}
+                      onEdit={() => goToStep(5)}
                       rows={[
                         ["Name", form.getValues("customerName")],
                         ["Phone", form.getValues("phone")],
@@ -1025,7 +1112,7 @@ export function RepairWizard({
                     />
                     <ReviewSection
                       title="Photos"
-                      onEdit={() => setStep(4)}
+                      onEdit={() => goToStep(4)}
                       rows={[
                         [
                           "Added",
@@ -1086,6 +1173,7 @@ export function RepairWizard({
                     data-testid="repair-wizard-primary-action"
                     type="submit"
                     disabled={submitting}
+                    aria-busy={submitting}
                   >
                     {submitting ? (
                       <Loader2
@@ -1095,7 +1183,7 @@ export function RepairWizard({
                     ) : (
                       <Phone className="size-4" aria-hidden="true" />
                     )}
-                    Send request
+                    {submitting ? "Sending request…" : "Send request"}
                   </button>
                   {submitError ? (
                     <p
@@ -1138,9 +1226,9 @@ function HeaderProgress({ step }: { step: number }) {
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-[#dddddd]">
         <div
-          className="h-full rounded-full bg-[#aa2d00] transition-[width] duration-200 motion-reduce:transition-none"
+          className="h-full origin-left rounded-full bg-[#aa2d00] transition-transform duration-200 ease-out motion-reduce:transition-none"
           data-testid="repair-wizard-header-progress"
-          style={{ width: `${percent}%` }}
+          style={{ transform: `scaleX(${percent / 100})` }}
         />
       </div>
     </div>
@@ -1149,16 +1237,26 @@ function HeaderProgress({ step }: { step: number }) {
 
 function WizardPanel({
   children,
+  direction,
 }: {
   children: React.ReactNode;
+  direction: 1 | -1;
 }) {
   const reduceMotion = useReducedMotion();
+  const presenceDirection = usePresenceData() as 1 | -1 | undefined;
+  const animationDirection = presenceDirection ?? direction;
 
   return (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0, x: 16 }}
+      initial={
+        reduceMotion ? false : { opacity: 0, x: 16 * animationDirection }
+      }
       animate={{ opacity: 1, x: 0 }}
-      exit={reduceMotion ? { opacity: 1 } : { opacity: 0, x: -16 }}
+      exit={
+        reduceMotion
+          ? { opacity: 1 }
+          : { opacity: 0, x: -16 * animationDirection }
+      }
       transition={{
         duration: reduceMotion ? 0 : 0.18,
         ease: [0.22, 1, 0.36, 1],
@@ -1239,7 +1337,7 @@ function ChoiceButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "relative flex min-h-24 flex-col items-start justify-between overflow-hidden rounded-md border p-3 text-left text-sm font-semibold transition",
+        "relative flex min-h-24 flex-col items-start justify-between overflow-hidden rounded-md border p-3 text-left text-sm font-semibold transition-[border-color,background-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.985]",
         active ? activeClass : idleClass,
       )}
     >
@@ -1290,7 +1388,7 @@ function ModelSeriesButton({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-semibold transition",
+        "flex min-h-11 shrink-0 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-semibold transition-[border-color,background-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.985]",
         active ? activeClass : idleClass,
       )}
     >
@@ -1333,7 +1431,7 @@ function ModelChoiceButton({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "relative flex min-h-24 items-center gap-3 overflow-hidden rounded-md border p-3 text-left text-sm font-semibold transition",
+        "relative flex min-h-24 items-center gap-3 overflow-hidden rounded-md border p-3 text-left text-sm font-semibold transition-[border-color,background-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.985]",
         active ? activeClass : idleClass,
       )}
     >
@@ -1382,7 +1480,7 @@ function DeviceChoiceButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "relative flex aspect-square min-h-0 flex-col items-stretch justify-between overflow-hidden rounded-md border p-0 text-center text-sm font-semibold transition",
+        "relative flex aspect-square min-h-0 flex-col items-stretch justify-between overflow-hidden rounded-md border p-0 text-center text-sm font-semibold transition-[border-color,background-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.985]",
         active ? activeClass : idleClass,
       )}
     >
@@ -1393,6 +1491,7 @@ function DeviceChoiceButton({
             src={imageSrc}
             alt={imageAlt}
             fill
+            loading="eager"
             sizes="(min-width: 640px) 180px, 42vw"
             className="object-cover"
           />
@@ -1437,7 +1536,7 @@ function BrandChoiceButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "relative flex min-h-24 items-center gap-3 rounded-md border p-3 text-left text-sm font-semibold transition sm:flex-col sm:justify-center sm:text-center",
+        "relative flex min-h-24 items-center gap-3 rounded-md border p-3 text-left text-sm font-semibold transition-[border-color,background-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.985] sm:flex-col sm:justify-center sm:text-center",
         active ? activeClass : idleClass,
       )}
     >
@@ -1465,7 +1564,7 @@ function SelectedMark({ active }: { active: boolean }) {
   if (!active) return null;
 
   return (
-    <span className="absolute right-2 top-2 z-10 grid size-7 place-items-center rounded-full bg-[#181d26] text-white">
+    <span className="repair-selected-mark absolute right-2 top-2 z-10 grid size-7 place-items-center rounded-full bg-[#181d26] text-white">
       <Check className="size-4" aria-hidden="true" />
       <span className="sr-only">Selected</span>
     </span>
@@ -1488,7 +1587,7 @@ function ReviewSection({
         <button
           type="button"
           aria-label={`Change ${title.toLowerCase()}`}
-          className="min-h-11 rounded-md px-3 text-sm font-medium text-[#1b61c9] outline-none focus-visible:ring-4 focus-visible:ring-[#1b61c9]/20"
+          className="min-h-11 rounded-md px-3 text-sm font-medium text-[#1b61c9] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b61c9] focus-visible:ring-4 focus-visible:ring-[#1b61c9]/20"
           onClick={onEdit}
         >
           Change
@@ -1521,6 +1620,7 @@ function TextField({
   error,
   id,
   "aria-describedby": ariaDescribedBy,
+  required,
   ...props
 }: TextFieldProps) {
   const generatedId = useId();
@@ -1537,12 +1637,15 @@ function TextField({
         htmlFor={fieldId}
       >
         {label}
+        {required ? <span aria-hidden="true"> *</span> : null}
       </label>
       <input
         id={fieldId}
         aria-invalid={Boolean(error)}
+        aria-required={required}
         aria-describedby={describedBy || undefined}
-        className="mt-1 h-11 w-full rounded-md border border-[#dddddd] bg-white px-3 text-sm text-[#181d26] outline-none transition focus:border-[#1b61c9] focus:ring-4 focus:ring-[#1b61c9]/10"
+        className="mt-1 h-11 w-full rounded-md border border-[#dddddd] bg-white px-3 text-sm text-[#181d26] outline-none transition focus:border-[#1b61c9] focus:ring-4 focus:ring-[#1b61c9]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b61c9]"
+        required={required}
         {...props}
       />
       {error ? (

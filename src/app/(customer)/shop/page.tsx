@@ -12,6 +12,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import { ShopSectionNav } from "@/components/public/ShopSectionNav";
+
 export const metadata: Metadata = {
   title: "Shop devices and accessories",
   description:
@@ -84,21 +86,22 @@ export default function ShopPage() {
             <p className="site-subpage-hero-copy">
               New, pre-owned, and accessories.
             </p>
-            <div className="mobitron-mobile-chip-rail flex flex-wrap gap-2">
-              {catalogueSections.map((section) => (
-                <Link
-                  key={section.id}
-                  href={`#${section.id}`}
-                  className="mobitron-dark-outline-button"
-                >
-                  {section.eyebrow}
-                  <ArrowDown className="size-4" aria-hidden="true" />
-                </Link>
-              ))}
-            </div>
+            <Link href="#shop-sections" className="mobitron-dark-outline-button">
+              Browse categories
+              <ArrowDown className="size-4" aria-hidden="true" />
+            </Link>
           </div>
         </div>
       </section>
+
+      <div id="shop-sections" className="scroll-mt-20">
+        <ShopSectionNav
+          sections={catalogueSections.map((section) => ({
+            id: section.id,
+            label: section.eyebrow,
+          }))}
+        />
+      </div>
 
       <div>
         {catalogueSections.map((section) => (

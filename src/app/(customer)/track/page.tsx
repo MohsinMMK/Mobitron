@@ -43,7 +43,7 @@ export default function TrackPage() {
                 No request yet?{" "}
                 <Link
                   href="/book"
-                  className="site-focus-ring font-medium text-white underline decoration-[var(--site-gold)] decoration-2 underline-offset-4"
+                  className="site-focus-ring inline-flex min-h-11 items-center font-medium text-white underline decoration-[var(--site-gold)] decoration-2 underline-offset-4"
                 >
                   Book repair
                 </Link>

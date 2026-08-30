@@ -51,9 +51,16 @@ Geist is the operating typeface. Display headings use weight 400, very tight tra
 - **Home path selector:** one asymmetric image composition presents Shop, Services, and Business as equal first-class destinations with direct action labels.
 - **Footer:** a dark editorial close with one neutral path action, compact Explore and Repair directories, a back-to-top utility, and an oversized Mobitron wordmark.
 
+## Interaction and Feedback
+
+- The Shop section rail is sticky, tracks the most visible catalogue segment, and keeps its active tab in view on narrow screens.
+- Route navigation exposes restrained progress feedback; tracking accepts either a code or pasted status link, and status refresh/quote actions announce completion without racing each other.
+- Repair choices use concise selection feedback, directional step transitions, draft restoration, exact photo validation, and explicit required-field semantics.
+- Keyboard focus uses maroon on light surfaces and gold on permanently dark surfaces. Completion states receive focus, touch targets are at least 44px, and motion never carries essential meaning.
+
 ## Motion
 
-Hero type enters in a short CSS stagger while its image settles from a subtle scale; page transitions use the same lightweight CSS motion language. Dark carbon surfaces share one continuous amber signal field: a restrained halftone lattice with slow wave interference, rare pale-gold nodes, and a small pointer-weighted pulse. The field is clipped to dark surfaces, capped for mobile density, paused with the document, and rendered as a still frame for `prefers-reduced-motion`. Hero photography dissolves into the next surface through a short blurred gradient seam instead of a hard section edge. Hover movement remains limited to small image or arrow translation, and scrolling is never hijacked.
+Hero type enters in a short CSS stagger while its image settles from a subtle scale; route transitions use a brief opacity change and the repair wizard follows the user’s forward or backward direction. Dark carbon surfaces share one continuous amber signal field: a restrained halftone lattice with slow wave interference, rare pale-gold nodes, and a small pointer-weighted pulse. The field is clipped to dark surfaces, capped for mobile density, paused when hidden or unnecessary, and rendered as a still frame for `prefers-reduced-motion`. Hero photography dissolves into the next surface through a short blurred gradient seam instead of a hard section edge. Hover movement remains limited to fine pointers, and scrolling is never hijacked.
 
 ## Responsive Behavior
 

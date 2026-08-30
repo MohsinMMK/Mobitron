@@ -21,6 +21,7 @@ vi.mock("next/image", () => ({
 
 vi.mock("motion/react", () => ({
   AnimatePresence: ({ children }: { children: ReactNode }) => <>{children}</>,
+  usePresenceData: () => undefined,
   useReducedMotion: () => true,
   motion: {
     div: (
@@ -207,30 +208,59 @@ describe("RepairWizard", () => {
       /take or add damage photos/i,
     ) as HTMLInputElement;
     expect(photoInput).toHaveAttribute("capture", "environment");
+    expect(photoInput).toHaveAttribute(
+      "accept",
+      "image/jpeg,image/png,image/webp",
+    );
 
     const photo = new File(["damage"], "damage.jpg", { type: "image/jpeg" });
     fireEvent.change(photoInput, { target: { files: [photo] } });
     expect(screen.getByText("damage.jpg")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/1 photo ready/i);
+
+    const detailPhoto = new File(["detail"], "detail.webp", {
+      type: "image/webp",
+    });
+    fireEvent.change(photoInput, { target: { files: [detailPhoto] } });
+    expect(screen.getByText("damage.jpg")).toBeInTheDocument();
+    expect(screen.getByText("detail.webp")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/2 photos ready/i);
+
     fireEvent.click(screen.getByRole("button", { name: /remove damage.jpg/i }));
     expect(screen.queryByText("damage.jpg")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/1 photo ready/i);
+    fireEvent.click(screen.getByRole("button", { name: /remove detail.webp/i }));
+    expect(screen.queryByText(/photo ready to attach/i)).not.toBeInTheDocument();
+
+    const overflowPhotos = ["one.jpg", "two.jpg", "three.jpg", "four.jpg"].map(
+      (name) => new File([name], name, { type: "image/jpeg" }),
+    );
+    fireEvent.change(photoInput, { target: { files: overflowPhotos } });
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /only 3 photos can be attached; the first 3 are ready/i,
+    );
+    expect(screen.queryByText("four.jpg")).not.toBeInTheDocument();
 
     continueFlow();
-    const phone = screen.getByLabelText("Phone");
+    const phone = screen.getByLabelText(/^Phone/);
     expect(phone).toHaveAttribute("type", "tel");
     expect(phone).toHaveAttribute("inputmode", "tel");
     expect(phone).toHaveAttribute("autocomplete", "tel");
+    expect(phone).toBeRequired();
+    expect(screen.getByLabelText(/name/i)).toBeRequired();
+    expect(screen.getByLabelText(/doha area or address/i)).toBeRequired();
     expect(
       screen.getByRole("checkbox", { name: /whatsapp is the same/i }),
     ).toBeChecked();
 
     continueFlow();
     expect(await screen.findByText(/enter the customer name/i)).toBeInTheDocument();
-    expect(screen.getByLabelText("Name")).toHaveAttribute(
+    expect(screen.getByLabelText(/^Name/)).toHaveAttribute(
       "aria-invalid",
       "true",
     );
 
-    fireEvent.change(screen.getByLabelText("Name"), {
+    fireEvent.change(screen.getByLabelText(/^Name/), {
       target: { value: "Asha Khan" },
     });
     fireEvent.change(phone, { target: { value: "9000000000" } });
@@ -239,7 +269,7 @@ describe("RepairWizard", () => {
     });
 
     await waitFor(() =>
-      expect(screen.getByLabelText("Name")).toHaveAttribute(
+      expect(screen.getByLabelText(/^Name/)).toHaveAttribute(
         "aria-invalid",
         "false",
       ),

@@ -10,15 +10,14 @@ import {
   createServiceClient,
   isSupabaseConfigurationError,
 } from "@/lib/server/supabase-service";
+import {
+  getRepairPhotoValidationError,
+  maximumRepairPhotoBytes,
+  maximumRepairPhotos,
+} from "@/lib/repair-photo-policy";
 
 const bucket = "repair-photos";
-const maximumFileBytes = 5 * 1024 * 1024;
 const maximumRequestBytes = 16 * 1024 * 1024;
-const allowedImageTypes = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
 
 type RepairStorageClient = NonNullable<
   ReturnType<typeof createServiceClient>
@@ -71,11 +70,7 @@ function hasAllowedImageSignature(bytes: Uint8Array) {
 }
 
 async function validateImage(file: File) {
-  if (
-    !allowedImageTypes.has(file.type) ||
-    file.size <= 0 ||
-    file.size > maximumFileBytes
-  ) {
+  if (getRepairPhotoValidationError(file)) {
     return false;
   }
 
@@ -112,9 +107,9 @@ export async function POST(request: Request) {
     .getAll("photos")
     .filter((value): value is File => typeof value !== "string");
 
-  if (files.length === 0 || files.length > 3) {
+  if (files.length === 0 || files.length > maximumRepairPhotos) {
     return Response.json(
-      { error: "Upload between one and three images" },
+      { error: `Upload between one and ${maximumRepairPhotos} images` },
       { status: 400 },
     );
   }
@@ -152,7 +147,11 @@ export async function POST(request: Request) {
   const validationResults = await Promise.all(files.map(validateImage));
   if (validationResults.some((isValid) => !isValid)) {
     return Response.json(
-      { error: "Only JPEG, PNG, or WebP images up to 5 MB are supported" },
+      {
+        error: `Only JPEG, PNG, or WebP images up to ${
+          maximumRepairPhotoBytes / 1024 / 1024
+        } MB are supported`,
+      },
       { status: 400 },
     );
   }

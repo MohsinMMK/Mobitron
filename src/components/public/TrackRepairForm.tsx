@@ -1,8 +1,14 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 
 type TrackRepairFormProps = {
   tone?: "default" | "hero";
@@ -10,8 +16,11 @@ type TrackRepairFormProps = {
 
 export function TrackRepairForm({ tone = "default" }: TrackRepairFormProps) {
   const router = useRouter();
+  const inputId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [opening, startOpening] = useTransition();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,11 +29,16 @@ export function TrackRepairForm({ tone = "default" }: TrackRepairFormProps) {
 
     if (!trimmedToken) {
       setError("Enter your tracking code.");
+      inputRef.current?.focus();
       return;
     }
 
     setError(null);
-    router.push(`/status/${encodeURIComponent(trimmedToken)}`);
+    startOpening(() => {
+      router.push(
+        `/status/${encodeURIComponent(extractTrackingToken(trimmedToken))}`,
+      );
+    });
   }
 
   return (
@@ -35,36 +49,47 @@ export function TrackRepairForm({ tone = "default" }: TrackRepairFormProps) {
     >
       <label
         className="block text-sm font-medium text-[var(--site-ink)]"
-        htmlFor="repair-tracking-code"
+        htmlFor={inputId}
       >
         Tracking code
       </label>
       <div className="mt-2 flex flex-col gap-3 sm:flex-row">
         <input
-          id="repair-tracking-code"
+          ref={inputRef}
+          id={inputId}
           name="trackingCode"
           type="text"
           value={token}
-          onChange={(event) => setToken(event.target.value)}
-          aria-describedby={error ? "repair-tracking-error" : undefined}
+          onChange={(event) => {
+            setToken(event.target.value);
+            if (error) setError(null);
+          }}
+          aria-describedby={error ? `${inputId}-error` : undefined}
           aria-invalid={Boolean(error)}
           autoCapitalize="none"
           autoComplete="off"
+          enterKeyHint="go"
           spellCheck={false}
           placeholder="mobi_..."
-          className="h-12 min-w-0 flex-1 rounded-md border border-[var(--site-line)] bg-[var(--site-surface)] px-4 text-base text-[var(--site-ink)] outline-none placeholder:text-[var(--site-muted)] focus:border-[var(--site-gold)] focus:ring-2 focus:ring-[var(--site-gold)]/20"
+          className="h-12 min-h-12 min-w-0 flex-1 rounded-md border border-[var(--site-line)] bg-[var(--site-surface)] px-4 text-base text-[var(--site-ink)] outline-none placeholder:text-[var(--site-muted)] focus:border-[var(--site-gold)] focus:ring-2 focus:ring-[var(--site-gold)]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-focus-on-dark)]"
         />
         <button
           type="submit"
+          disabled={opening}
+          aria-busy={opening}
           className="site-primary-button h-12"
         >
-          View status
-          <ArrowRight className="size-4" aria-hidden="true" />
+          {opening ? "Opening…" : "View status"}
+          {opening ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          ) : (
+            <ArrowRight className="size-4" aria-hidden="true" />
+          )}
         </button>
       </div>
       {error ? (
         <p
-          id="repair-tracking-error"
+          id={`${inputId}-error`}
           role="alert"
           className="mt-2 text-sm font-medium text-[var(--site-maroon)]"
         >
@@ -73,4 +98,18 @@ export function TrackRepairForm({ tone = "default" }: TrackRepairFormProps) {
       ) : null}
     </form>
   );
+}
+
+function extractTrackingToken(value: string) {
+  const statusPathMatch = value.match(
+    /(?:^|https?:\/\/[^/]+)\/status\/([^/?#]+)(?:[/?#]|$)/i,
+  );
+  if (!statusPathMatch?.[1]) return value;
+  const tokenFromPath = statusPathMatch[1].replace(/[),.;!]+$/g, "");
+
+  try {
+    return decodeURIComponent(tokenFromPath);
+  } catch {
+    return tokenFromPath;
+  }
 }
