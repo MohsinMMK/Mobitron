@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -13,12 +13,40 @@ vi.mock("next/navigation", () => ({
 describe("CustomerShell", () => {
   beforeEach(() => {
     navigationState.pathname = "/";
+    Object.defineProperty(window, "scrollY", {
+      configurable: true,
+      value: 0,
+    });
+  });
+
+  it("keeps the home header over the hero and frosts navigation after scrolling", () => {
+    const { container } = render(
+      <CustomerShell>
+        <main>Home page</main>
+      </CustomerShell>,
+    );
+
+    const header = container.querySelector("header");
+    expect(screen.getByTestId("signal-particle-field")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(header).toHaveClass("is-hero-overlay");
+    expect(header).not.toHaveClass("is-scrolled");
+
+    Object.defineProperty(window, "scrollY", {
+      configurable: true,
+      value: 80,
+    });
+    fireEvent.scroll(window);
+
+    expect(header).toHaveClass("is-scrolled");
   });
 
   it("exposes real customer destinations and marks the current page", () => {
     navigationState.pathname = "/services";
 
-    render(
+    const { container } = render(
       <CustomerShell>
         <main>Repairs page</main>
       </CustomerShell>,
@@ -31,20 +59,37 @@ describe("CustomerShell", () => {
       "id",
       "main-content",
     );
-
-    const repairLinks = screen.getAllByRole("link", { name: "Repairs" });
-    expect(repairLinks).toHaveLength(2);
-    repairLinks.forEach((link) => {
-      expect(link).toHaveAttribute("href", "/services");
-      expect(link).toHaveAttribute("aria-current", "page");
-    });
-    expect(screen.getByRole("link", { name: "How it works" })).toHaveAttribute(
-      "href",
-      "/how-it-works",
+    expect(container.querySelector("header")).toHaveClass(
+      "is-hero-overlay",
+      "is-dark-hero",
     );
+
+    const serviceLinks = screen.getAllByRole("link", { name: "Services" });
+    expect(serviceLinks).toHaveLength(2);
+    serviceLinks.forEach((link) => {
+      expect(link).toHaveAttribute("href", "/services");
+    });
+    expect(
+      serviceLinks.filter(
+        (link) => link.getAttribute("aria-current") === "page",
+      ),
+    ).toHaveLength(1);
+    screen.getAllByRole("link", { name: "Shop" }).forEach((link) => {
+      expect(link).toHaveAttribute("href", "/shop");
+    });
+    screen.getAllByRole("link", { name: "Business" }).forEach((link) => {
+      expect(link).toHaveAttribute("href", "/business");
+    });
     screen.getAllByRole("link", { name: "Track" }).forEach((link) => {
       expect(link).toHaveAttribute("href", "/track");
     });
+    expect(
+      screen.getByRole("navigation", { name: /mobile customer/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Repair" })).toHaveAttribute(
+      "href",
+      "/services",
+    );
   });
 
   it("uses a focused booking header without the mobile tab bar", () => {
@@ -57,8 +102,8 @@ describe("CustomerShell", () => {
     );
 
     expect(
-      screen.getByRole("link", { name: /close booking/i }),
-    ).toHaveAttribute("href", "/");
+      screen.getByRole("link", { name: "Close" }),
+    ).toHaveAttribute("href", "/services");
     expect(
       screen.queryByRole("navigation", { name: /mobile customer/i }),
     ).not.toBeInTheDocument();

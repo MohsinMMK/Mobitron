@@ -4,7 +4,7 @@ export const repairRequestSchema = z.object({
   customerName: z.string().min(2, "Enter the customer name").max(80),
   phone: z.string().min(8, "Enter a reachable phone number").max(20),
   whatsapp: z.string().min(8, "Enter a WhatsApp number").max(20),
-  address: z.string().min(8, "Enter a Hyderabad address or area").max(240),
+  address: z.string().min(8, "Enter a Doha address or area").max(240),
   categorySlug: z.string().min(1).max(80),
   brandSlug: z.string().min(1).max(80),
   modelSlug: z.string().min(1).max(80),

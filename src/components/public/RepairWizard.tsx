@@ -569,7 +569,7 @@ export function RepairWizard({
         role="status"
         aria-live="polite"
         className={cn(
-          "flex flex-col overflow-y-auto bg-white p-5",
+          "repair-wizard flex flex-col overflow-y-auto bg-white p-5",
           presentation === "page"
             ? "h-full min-h-0"
             : "min-h-[420px] rounded-xl border border-[#dddddd] shadow-sm",
@@ -619,7 +619,7 @@ export function RepairWizard({
     <div
       data-testid="repair-wizard-shell"
       className={cn(
-        "flex flex-col overflow-hidden bg-white shadow-none",
+        "repair-wizard flex flex-col overflow-hidden bg-white shadow-none",
         presentation === "page"
           ? "h-full min-h-0"
           : "min-h-[560px] rounded-xl border border-[#dddddd]",
@@ -954,7 +954,7 @@ export function RepairWizard({
                     {...form.register("phone")}
                   />
                   <TextField
-                    label="Hyderabad area or address"
+                    label="Doha area or address"
                     error={form.formState.errors.address?.message}
                     autoComplete="street-address"
                     {...form.register("address")}

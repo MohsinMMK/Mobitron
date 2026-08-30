@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 
 import { getGeneratedSeoPages } from "@/lib/catalog";
-
-const baseUrl = "https://mobitron.in";
+import { getSiteUrl } from "@/lib/site-config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  const baseUrl = getSiteUrl();
 
   return [
     {
@@ -15,7 +15,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: `${baseUrl}/shop`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.95,
+    },
+    {
       url: `${baseUrl}/services`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/business`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.9,

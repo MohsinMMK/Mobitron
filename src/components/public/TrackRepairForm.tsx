@@ -4,7 +4,11 @@ import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-export function TrackRepairForm() {
+type TrackRepairFormProps = {
+  tone?: "default" | "hero";
+};
+
+export function TrackRepairForm({ tone = "default" }: TrackRepairFormProps) {
   const router = useRouter();
   const [token, setToken] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -24,9 +28,13 @@ export function TrackRepairForm() {
   }
 
   return (
-    <form noValidate onSubmit={submit}>
+    <form
+      noValidate
+      onSubmit={submit}
+      className={tone === "hero" ? "track-form is-hero" : "track-form"}
+    >
       <label
-        className="block text-sm font-medium text-[#181d26]"
+        className="block text-sm font-medium text-[var(--site-ink)]"
         htmlFor="repair-tracking-code"
       >
         Tracking code
@@ -44,11 +52,11 @@ export function TrackRepairForm() {
           autoComplete="off"
           spellCheck={false}
           placeholder="mobi_..."
-          className="h-12 min-w-0 flex-1 rounded-md border border-[#dddddd] bg-white px-4 text-base text-[#181d26] outline-none placeholder:text-[#666b73] focus:border-[#aa2d00] focus:ring-2 focus:ring-[#aa2d00]/20"
+          className="h-12 min-w-0 flex-1 rounded-md border border-[var(--site-line)] bg-[var(--site-surface)] px-4 text-base text-[var(--site-ink)] outline-none placeholder:text-[var(--site-muted)] focus:border-[var(--site-gold)] focus:ring-2 focus:ring-[var(--site-gold)]/20"
         />
         <button
           type="submit"
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#181d26] px-5 text-sm font-medium text-white active:bg-[#0d1218] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#aa2d00] focus-visible:ring-offset-2"
+          className="site-primary-button h-12"
         >
           View status
           <ArrowRight className="size-4" aria-hidden="true" />
@@ -58,7 +66,7 @@ export function TrackRepairForm() {
         <p
           id="repair-tracking-error"
           role="alert"
-          className="mt-2 text-sm font-medium text-[#aa2d00]"
+          className="mt-2 text-sm font-medium text-[var(--site-maroon)]"
         >
           {error}
         </p>

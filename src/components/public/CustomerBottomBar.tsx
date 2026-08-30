@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export function CustomerBottomBar({
   onStartRequest,
-  label = "Hyderabad repair",
+  label = "Doha repair",
   context = "Quote before work",
   className,
 }: {

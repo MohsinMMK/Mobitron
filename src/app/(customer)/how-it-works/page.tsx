@@ -1,10 +1,6 @@
-import {
-  ArrowRight,
-  BadgeIndianRupee,
-  Camera,
-  Smartphone,
-} from "lucide-react";
+import { ArrowUpRight, Camera, CircleDollarSign, Smartphone } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -25,7 +21,7 @@ const steps = [
     detail: "Your area, contact, and optional photos.",
   },
   {
-    icon: BadgeIndianRupee,
+    icon: CircleDollarSign,
     title: "Review the quote",
     detail: "Work starts after you approve.",
   },
@@ -33,52 +29,70 @@ const steps = [
 
 export default function HowItWorksPage() {
   return (
-    <main data-page-intro className="bg-white text-[#181d26]">
-      <section className="mx-auto max-w-5xl px-4 pb-16 pt-14 sm:px-8 sm:pb-24 sm:pt-20">
-        <div className="max-w-2xl">
-          <h1 className="text-balance text-4xl font-normal leading-tight sm:text-5xl">
+    <main data-page-intro className="site-page">
+      <section className="site-integrated-hero site-subpage-hero" data-signal-surface>
+        <Image
+          src="/mobitron/service-workbench.png"
+          alt="A Mobitron technician preparing a device repair"
+          fill
+          priority
+          sizes="100vw"
+          className="site-subpage-hero-media object-center"
+        />
+        <div className="site-subpage-hero-scrim" aria-hidden="true" />
+        <div className="site-subpage-hero-content">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d7bd70]">
+              The service path
+            </p>
+            <h1 className="site-subpage-hero-title mt-6">
             Book in 3 steps.
-          </h1>
-        </div>
+            </h1>
+          </div>
 
-        <ol className="mt-10 border-y border-[#dddddd]">
+          <div className="site-subpage-hero-support">
+            <p className="site-subpage-hero-copy">
+              Device. Problem. Quote. Repair.
+            </p>
+            <Link href="/book" className="mobitron-hero-action is-primary">
+              <span>Start repair</span>
+              <span className="mobitron-hero-action-icon" aria-hidden="true">
+                <ArrowUpRight className="size-[18px]" />
+              </span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="site-frame max-w-5xl py-16 sm:py-24">
+        <ol className="border-y border-[var(--site-line)]">
           {steps.map((step, index) => {
             const Icon = step.icon;
 
             return (
               <li
                 key={step.title}
-                className="grid grid-cols-[3rem_1fr] gap-4 border-b border-[#dddddd] py-6 last:border-b-0 sm:grid-cols-[4rem_1fr_auto] sm:items-center sm:gap-6 sm:py-8"
+                className="grid grid-cols-[3rem_1fr] gap-4 border-b border-[var(--site-line)] py-6 last:border-b-0 sm:grid-cols-[4rem_1fr_auto] sm:items-center sm:gap-6 sm:py-8"
               >
-                <span className="grid size-12 place-items-center rounded-xl bg-[#181d26] text-base font-medium text-white sm:size-14">
+                <span className="grid size-12 place-items-center rounded-xl bg-[var(--site-ink)] text-base font-medium text-[var(--site-bg)] sm:size-14">
                   {index + 1}
                 </span>
                 <span>
                   <span className="block text-xl font-normal sm:text-2xl">
                     {step.title}
                   </span>
-                  <span className="mt-1 block text-sm leading-6 text-[#41454d]">
+                  <span className="mt-1 block text-sm leading-6 text-[var(--site-muted)]">
                     {step.detail}
                   </span>
                 </span>
                 <Icon
-                  className="hidden size-6 text-[#aa2d00] sm:block"
+                  className="hidden size-6 text-[var(--site-maroon)] sm:block"
                   aria-hidden="true"
                 />
               </li>
             );
           })}
         </ol>
-      </section>
-
-      <section className="mx-auto max-w-5xl px-4 pb-16 sm:px-8 sm:pb-24">
-        <Link
-          href="/book"
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#181d26] px-5 text-base font-medium text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#aa2d00] focus-visible:ring-offset-2 sm:w-auto"
-        >
-          Start repair
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
       </section>
     </main>
   );

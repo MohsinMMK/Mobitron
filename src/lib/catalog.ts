@@ -24,7 +24,7 @@ const catalogSeed: {
       slug: "tablet",
       name: "Tablets",
       pluralLabel: "tablets",
-      description: "iPad, Galaxy Tab, and tablet repair leads across Hyderabad.",
+      description: "iPad, Galaxy Tab, and tablet repair requests across Doha.",
     },
     {
       slug: "laptop",
@@ -1347,10 +1347,10 @@ export function getGeneratedSeoPages() {
     }
 
     return issues.map((issue) => ({
-      slug: `hyderabad/${category.slug}/${brand.slug}/${model.slug}/${issue.slug}`,
-      title: `${brand.name} ${model.name} ${issue.name.toLowerCase()} in Hyderabad | Mobitron`,
-      description: `Request vetted technician support for ${brand.name} ${model.name} ${issue.name.toLowerCase()} in Hyderabad. Mobitron coordinates doorstep or pickup repair, quote confirmation, and eligible 90-day warranty.`,
-      city: "Hyderabad",
+      slug: `doha/${category.slug}/${brand.slug}/${model.slug}/${issue.slug}`,
+      title: `${brand.name} ${model.name} ${issue.name.toLowerCase()} in Doha | Mobitron`,
+      description: `Request technician support for ${brand.name} ${model.name} ${issue.name.toLowerCase()} in Doha. Mobitron coordinates doorstep or pickup repair, quote confirmation, and eligible 90-day warranty.`,
+      city: "Doha",
       category: category.name,
       brand: brand.name,
       model: model.name,

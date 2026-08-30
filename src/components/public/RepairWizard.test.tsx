@@ -234,7 +234,7 @@ describe("RepairWizard", () => {
       target: { value: "Asha Khan" },
     });
     fireEvent.change(phone, { target: { value: "9000000000" } });
-    fireEvent.change(screen.getByLabelText(/hyderabad area or address/i), {
+    fireEvent.change(screen.getByLabelText(/doha area or address/i), {
       target: { value: "Banjara Hills" },
     });
 

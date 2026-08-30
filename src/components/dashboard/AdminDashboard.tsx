@@ -313,7 +313,7 @@ function CatalogPanel() {
         <div>
           <h2 className="text-xl font-semibold">Admin-managed catalog base</h2>
           <p className="mt-1 text-sm leading-6 text-[#60736f]">
-            This seed catalog drives the wizard and generated Hyderabad SEO
+            This seed catalog drives the wizard and generated Doha SEO
             pages. Supabase schema support is included for editable production
             records.
           </p>
