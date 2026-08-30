@@ -90,6 +90,13 @@ describe("CustomerShell", () => {
       "href",
       "/services",
     );
+    expect(
+      screen.getByRole("link", { name: /choose your path/i }),
+    ).toHaveAttribute("href", "/#paths");
+    expect(screen.getByRole("link", { name: /back to top/i })).toHaveAttribute(
+      "href",
+      "#main-content",
+    );
   });
 
   it("uses a focused booking header without the mobile tab bar", () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowUp,
   ArrowUpRight,
   Building2,
   Home,
@@ -188,27 +189,46 @@ function CustomerFooter() {
     <footer className="site-footer" data-signal-surface>
       <div className="site-footer-inner">
         <div className="site-footer-lead">
-          <p className="site-footer-label">Devices · Repairs · Business</p>
-          <Link href="/services" className="site-footer-cta">
-            <span>What do you need?</span>
+          <Link href="/#paths" className="site-footer-cta">
+            <span>Choose your path.</span>
             <ArrowUpRight aria-hidden="true" />
           </Link>
         </div>
-        <nav aria-label="Footer navigation" className="site-footer-nav">
-          {navigation.map((item) => (
-            <Link key={item.href} href={item.href} className="site-footer-link">
-              {item.label}
-            </Link>
-          ))}
-          <Link href="/book" className="site-footer-link">
-            Book repair
-          </Link>
-        </nav>
+        <div className="site-footer-directory">
+          <nav aria-label="Explore" className="site-footer-group">
+            <p className="site-footer-group-label">Explore</p>
+            <div className="site-footer-group-links">
+              <Link href="/shop" className="site-footer-link">
+                Shop
+              </Link>
+              <Link href="/business" className="site-footer-link">
+                Business
+              </Link>
+            </div>
+          </nav>
+          <nav aria-label="Repair shortcuts" className="site-footer-group">
+            <p className="site-footer-group-label">Repair</p>
+            <div className="site-footer-group-links">
+              <Link href="/services" className="site-footer-link">
+                Services
+              </Link>
+              <Link href="/book" className="site-footer-link">
+                Book repair
+              </Link>
+              <Link href="/track" className="site-footer-link">
+                Track repair
+              </Link>
+            </div>
+          </nav>
+          <a href="#main-content" className="site-footer-back">
+            Back to top
+            <ArrowUp aria-hidden="true" />
+          </a>
+        </div>
         <div className="site-footer-wordmark" aria-hidden="true">
           MOBITR<span>O</span>N
         </div>
         <div className="site-footer-meta">
-          <span>Mobitron</span>
           <span>Doha, Qatar</span>
         </div>
       </div>

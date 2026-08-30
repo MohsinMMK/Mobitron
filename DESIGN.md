@@ -1,6 +1,6 @@
 # Mobitron Design Language
 
-Updated: 2026-08-24
+Updated: 2026-08-31
 
 ## Direction
 
@@ -49,7 +49,7 @@ Geist is the operating typeface. Display headings use weight 400, very tight tra
 - **Editorial row:** icon or sequence, title, and concise explanation separated by hairlines.
 - **Integrated hero:** full-bleed product or service photography begins behind the header with no hard border or radius; a controlled scrim protects concise overlay copy and actions.
 - **Home path selector:** one asymmetric image composition presents Shop, Services, and Business as equal first-class destinations with direct action labels.
-- **Footer:** a dark editorial close with one direct question, compact route links, and an oversized Mobitron wordmark instead of a generic multi-column information block.
+- **Footer:** a dark editorial close with one neutral path action, compact Explore and Repair directories, a back-to-top utility, and an oversized Mobitron wordmark.
 
 ## Motion
 

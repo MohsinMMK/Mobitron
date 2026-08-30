@@ -21,10 +21,10 @@ export const metadata: Metadata = {
 const catalogueSections = [
   {
     id: "new",
-    eyebrow: "01 / New",
-    title: "New technology, clearly sourced.",
+    eyebrow: "New",
+    title: "New devices, clearly sourced.",
     description:
-      "Phones, laptops, tablets, and wearables. We confirm availability and price before every order.",
+      "Phones, laptops, tablets, and wearables. Availability and price confirmed before every order.",
     categories: [
       { name: "Mobile phones", detail: "Apple and Android", icon: Smartphone },
       { name: "Laptops", detail: "Portable and work systems", icon: Laptop },
@@ -33,8 +33,8 @@ const catalogueSections = [
   },
   {
     id: "pre-owned",
-    eyebrow: "02 / Certified pre-owned",
-    title: "Premium devices, checked again.",
+    eyebrow: "Certified pre-owned",
+    title: "Pre-owned, clearly checked.",
     description:
       "Each device is inspected and its condition is stated before you decide.",
     categories: [
@@ -45,10 +45,10 @@ const catalogueSections = [
   },
   {
     id: "accessories",
-    eyebrow: "03 / Accessories",
-    title: "The essentials around your device.",
+    eyebrow: "Accessories",
+    title: "Accessories that fit.",
     description:
-      "Compatible power, protection, audio, and workspace accessories.",
+      "Power, protection, audio, and workspace essentials.",
     categories: [
       { name: "Power", detail: "Chargers, cables, power banks", icon: PackageCheck },
       { name: "Protection", detail: "Cases, screen guards, sleeves", icon: ShieldCheck },
@@ -73,7 +73,7 @@ export default function ShopPage() {
         <div className="site-subpage-hero-content">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d7bd70]">
-              The Mobitron catalogue / Doha
+              Shop / Doha
             </p>
             <h1 className="site-subpage-hero-title mt-6">
               Find your next device.
@@ -91,7 +91,7 @@ export default function ShopPage() {
                   href={`#${section.id}`}
                   className="mobitron-dark-outline-button"
                 >
-                  {section.eyebrow.split(" / ")[1]}
+                  {section.eyebrow}
                   <ArrowDown className="size-4" aria-hidden="true" />
                 </Link>
               ))}
@@ -120,7 +120,7 @@ export default function ShopPage() {
                   return (
                     <li
                       key={category.name}
-                      className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-4 border-b border-[var(--site-line)] py-6 sm:py-8"
+                      className="grid grid-cols-[2.75rem_1fr] items-center gap-4 border-b border-[var(--site-line)] py-6 sm:py-8"
                     >
                       <span className="grid size-11 place-items-center rounded-full bg-[var(--site-surface-strong)] text-[var(--site-maroon)]">
                         <Icon className="size-5" aria-hidden="true" />
@@ -131,7 +131,6 @@ export default function ShopPage() {
                           {category.detail}
                         </span>
                       </span>
-                      <ArrowRight className="hidden size-5 text-[var(--site-gold-ink)] sm:block" aria-hidden="true" />
                     </li>
                   );
                 })}
@@ -144,15 +143,12 @@ export default function ShopPage() {
       <section className="bg-[var(--site-maroon)] py-16 text-[var(--site-on-maroon)] sm:py-24">
         <div className="site-frame flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/65">
-              Buying for a company?
-            </p>
-            <h2 className="mt-5 max-w-3xl text-4xl font-normal leading-[0.98] tracking-[-0.04em] sm:text-6xl">
-              Buying for work? Use Business.
+            <h2 className="max-w-3xl text-4xl font-normal leading-[0.98] tracking-[-0.04em] sm:text-6xl">
+              Buying for work?
             </h2>
           </div>
           <Link href="/business" className="site-gold-button shrink-0">
-            Plan a business project
+            Explore Business
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>

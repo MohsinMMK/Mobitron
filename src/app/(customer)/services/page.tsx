@@ -39,7 +39,7 @@ export default function ServicesPage() {
         <div className="site-subpage-hero-content">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d7bd70]">
-              Device services / Doha
+              Repairs / Doha
             </p>
             <h1 className="site-subpage-hero-title mt-6">
               Repair with clarity.
@@ -48,10 +48,10 @@ export default function ServicesPage() {
 
           <div className="site-subpage-hero-support">
             <p className="site-subpage-hero-copy">
-              Diagnosis, quote, repair, tracking.
+              Diagnose. Quote. Repair. Track.
             </p>
             <Link href="/book" className="mobitron-hero-action is-primary">
-              <span>Start a repair request</span>
+              <span>Book repair</span>
               <span className="mobitron-hero-action-icon" aria-hidden="true">
                 <ArrowUpRight className="size-[18px]" />
               </span>
@@ -62,18 +62,14 @@ export default function ServicesPage() {
 
       <section className="py-16 sm:py-24" aria-labelledby="service-categories-title">
         <div className="site-frame">
-          <div className="grid gap-5 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <p className="site-rule-label">Choose the device</p>
-              <h2 id="service-categories-title" className="site-section-heading mt-5">
-                Technical help, routed correctly.
-              </h2>
-            </div>
-            <p className="site-body-copy lg:col-span-5">Choose a device to start.</p>
+          <div className="max-w-4xl">
+            <h2 id="service-categories-title" className="site-section-heading">
+              What needs repair?
+            </h2>
           </div>
 
           <ul className="service-category-list mt-10 grid gap-px overflow-hidden rounded-[1.25rem] border border-[var(--site-line)] bg-[var(--site-line)] md:grid-cols-2">
-            {serviceCategories.map((service, index) => {
+            {serviceCategories.map((service) => {
               const Icon = service.icon;
               return (
                 <li key={service.slug} className="bg-[var(--site-surface)]">
@@ -81,17 +77,16 @@ export default function ServicesPage() {
                     href={`/book?category=${service.slug}`}
                     className="service-category-link site-focus-ring group flex min-h-64 flex-col justify-between p-6 sm:p-8"
                   >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-4">
                       <span className="grid size-12 place-items-center rounded-full bg-[var(--site-surface-strong)] text-[var(--site-maroon)]">
                         <Icon className="size-5" aria-hidden="true" />
                       </span>
-                      <span className="text-xs font-semibold tracking-[0.14em] text-[var(--site-muted)]">0{index + 1}</span>
                     </div>
                     <div>
                       <h3 className="text-2xl font-normal tracking-[-0.035em] sm:text-3xl">{service.title}</h3>
                       <p className="mt-3 max-w-sm text-sm leading-6 text-[var(--site-muted)]">{service.detail}</p>
                       <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[var(--site-ink)]">
-                        Select service
+                        Book repair
                         <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                       </span>
                     </div>
@@ -106,8 +101,7 @@ export default function ServicesPage() {
       <section className="bg-[var(--site-maroon)] py-16 text-white sm:py-24">
         <div className="site-frame grid gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">The service system</p>
-            <h2 className="mt-5 text-4xl font-normal leading-[0.98] tracking-[-0.04em] sm:text-6xl">Know what happens next.</h2>
+            <h2 className="text-4xl font-normal leading-[0.98] tracking-[-0.04em] sm:text-6xl">Know what happens next.</h2>
           </div>
           <div className="lg:col-span-6">
             <ol className="border-t border-white/25">

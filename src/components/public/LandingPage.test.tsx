@@ -18,10 +18,10 @@ describe("LandingPage", () => {
     );
     expect(
       within(screen.getByTestId("hero-band")).queryByRole("link", {
-        name: /book a repair/i,
+        name: /book repair/i,
       }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /book a repair/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /book repair/i })).toHaveAttribute(
       "href",
       "/services",
     );

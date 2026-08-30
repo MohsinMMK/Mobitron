@@ -11,32 +11,32 @@ import Link from "next/link";
 const paths = [
   {
     title: "Shop",
-    detail: "New, pre-owned, and accessories.",
+    detail: "New, pre-owned, accessories.",
     href: "/shop",
     image: "/mobitron/shop-devices.png",
     alt: "Premium mobile devices arranged for the Mobitron catalogue",
     icon: PackageSearch,
-    action: "Browse devices",
+    action: "Shop devices",
     className: "lg:col-span-7 lg:row-span-2",
   },
   {
     title: "Services",
-    detail: "Repairs with visible progress.",
+    detail: "Repair. Quote. Track.",
     href: "/services",
     image: "/mobitron/service-workbench.png",
     alt: "Precision device repair at a Mobitron workbench",
     icon: Wrench,
-    action: "Book a repair",
+    action: "Book repair",
     className: "lg:col-span-5",
   },
   {
     title: "Business",
-    detail: "Procurement and deployment.",
+    detail: "Procurement and rollout.",
     href: "/business",
     image: "/mobitron/business-deployment.png",
     alt: "Business devices prepared for a company deployment",
     icon: Building2,
-    action: "Plan a project",
+    action: "Plan project",
     className: "lg:col-span-5",
   },
 ] as const;
@@ -93,16 +93,10 @@ export function LandingPage() {
 
       <section id="paths" className="py-16 sm:py-24" aria-labelledby="paths-title">
         <div className="site-frame">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="site-rule-label">Start here</p>
-              <h2 id="paths-title" className="site-section-heading mt-5">
-                Choose what you need.
-              </h2>
-            </div>
-            <p className="site-body-copy max-w-md">
-              Shop a device, book a repair, or plan a business rollout.
-            </p>
+          <div className="max-w-4xl">
+            <h2 id="paths-title" className="site-section-heading">
+              What do you need?
+            </h2>
           </div>
 
           <div className="mobitron-path-grid mt-10 grid gap-3 lg:grid-cols-12 lg:grid-rows-2">
