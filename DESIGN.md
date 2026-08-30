@@ -8,7 +8,7 @@ The selected direction is cinematic and product-led: macro device photography, o
 
 ## Architecture
 
-- **Home:** cinematic introduction to Shop, Services, and Business.
+- **Home:** cinematic introduction with one neutral action leading to the Shop, Services, and Business path selector. The three paths carry the route-specific actions; redundant Shop or repair promotion blocks are omitted.
 - **Shop:** one destination with anchored New, Certified pre-owned, and Accessories segments.
 - **Services:** device-repair selection, quote-first request flow, and tracking.
 - **Business:** procurement, contracting, deployment, and maintenance.
@@ -48,15 +48,16 @@ Geist is the operating typeface. Display headings use weight 400, very tight tra
 - **Outline action:** secondary action using the current theme border and ink.
 - **Editorial row:** icon or sequence, title, and concise explanation separated by hairlines.
 - **Integrated hero:** full-bleed product or service photography begins behind the header with no hard border or radius; a controlled scrim protects concise overlay copy and actions.
+- **Home path selector:** one asymmetric image composition presents Shop, Services, and Business as equal first-class destinations with direct action labels.
 - **Footer:** a dark editorial close with one direct question, compact route links, and an oversized Mobitron wordmark instead of a generic multi-column information block.
 
 ## Motion
 
-Hero type enters in a short stagger while its image settles from a subtle scale. Dark carbon surfaces share one continuous amber signal field: a restrained halftone lattice with slow wave interference, rare pale-gold nodes, and a small pointer-weighted pulse. The field is clipped to dark surfaces, capped for mobile density, paused with the document, and rendered as a still frame for `prefers-reduced-motion`. Hero photography dissolves into the next surface through a short blurred gradient seam instead of a hard section edge. Hover movement remains limited to small image or arrow translation, and scrolling is never hijacked.
+Hero type enters in a short CSS stagger while its image settles from a subtle scale; page transitions use the same lightweight CSS motion language. Dark carbon surfaces share one continuous amber signal field: a restrained halftone lattice with slow wave interference, rare pale-gold nodes, and a small pointer-weighted pulse. The field is clipped to dark surfaces, capped for mobile density, paused with the document, and rendered as a still frame for `prefers-reduced-motion`. Hero photography dissolves into the next surface through a short blurred gradient seam instead of a hard section edge. Hover movement remains limited to small image or arrow translation, and scrolling is never hijacked.
 
 ## Responsive Behavior
 
-Below 768px, navigation becomes a persistent five-destination bottom tab bar for thumb reach; focused booking and repair-detail flows replace it with their own contextual action. Mobile heroes shorten to reveal the next section, primary actions fill the available width, and dense desktop groupings become compact lists or horizontal snap rails with a visible next-item cue. Cinematic images retain their focal subject through explicit object positioning, safe-area padding protects fixed controls, and every visual review checks both themes at desktop, portrait mobile, and landscape sizes for overflow, hierarchy, focus, and CTA clearance.
+Below 768px, navigation becomes a persistent five-destination bottom tab bar for thumb reach; focused booking and repair-detail flows replace it with their own contextual action. Mobile heroes shorten enough to reveal the path selector, primary actions fill the available width, and dense desktop groupings become compact lists or horizontal snap rails with a visible next-item cue. Cinematic images retain their focal subject through explicit object positioning, safe-area padding protects fixed controls, and every visual review checks both themes at desktop, portrait mobile, and landscape sizes for overflow, hierarchy, focus, and CTA clearance.
 
 ## Avoid
 

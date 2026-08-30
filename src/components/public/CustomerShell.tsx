@@ -128,15 +128,6 @@ export function CustomerShell({ children }: { children: ReactNode }) {
 
           <div className="site-header-controls">
             <ThemeToggle />
-            {!isBookingRoute ? (
-              <Link
-                href="/shop"
-                className="site-icon-button site-shop-button hidden sm:inline-flex"
-                aria-label="Open shop"
-              >
-                <ShoppingBag className="size-[18px]" aria-hidden="true" />
-              </Link>
-            ) : null}
             {isBookingRoute ? (
               <Link href="/services" className="site-header-action">
                 Close

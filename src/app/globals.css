@@ -239,7 +239,57 @@ textarea {
   }
 }
 
+@keyframes mobitron-page-enter {
+  from {
+    opacity: 0.82;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mobitron-hero-line-enter {
+  from {
+    opacity: 0.78;
+    transform: translateY(18%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mobitron-hero-support-enter {
+  from {
+    opacity: 0.82;
+    transform: translateY(0.75rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mobitron-hero-visual-enter {
+  from {
+    transform: scale(1.025);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
 @layer components {
+  .site-page-transition {
+    animation: mobitron-page-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
   .site-shell,
   .site-page {
     background: var(--site-bg);
@@ -768,13 +818,15 @@ textarea {
     position: absolute;
     inset: 0;
     z-index: -2;
-    background-image: url("/mobitron/hero-device-light.png");
+    background-image: url("/mobitron/hero-device-light.webp");
     background-position: 58% center;
     background-size: cover;
+    animation: mobitron-hero-visual-enter 800ms cubic-bezier(0.16, 1, 0.3, 1)
+      both;
   }
 
   :root[data-theme="dark"] .mobitron-hero-visual {
-    background-image: url("/mobitron/hero-device-dark.png");
+    background-image: url("/mobitron/hero-device-dark.webp");
   }
 
   .mobitron-hero-scrim {
@@ -821,10 +873,25 @@ textarea {
     color: var(--hero-ink);
   }
 
+  [data-hero-line] {
+    animation: mobitron-hero-line-enter 620ms cubic-bezier(0.16, 1, 0.3, 1)
+      both;
+  }
+
+  .mobitron-hero-title > span:nth-child(2) [data-hero-line] {
+    animation-delay: 70ms;
+  }
+
+  .mobitron-hero-title > span:nth-child(3) [data-hero-line] {
+    animation-delay: 140ms;
+  }
+
   .mobitron-hero-support {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    animation: mobitron-hero-support-enter 420ms 220ms
+      cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   .mobitron-hero-action {
@@ -872,22 +939,6 @@ textarea {
   .mobitron-hero-action:is(:hover, :focus-visible) .mobitron-hero-action-icon {
     background: rgb(255 255 255 / 68%);
     transform: translate(1px, -1px);
-  }
-
-  .mobitron-hero-secondary {
-    border-color: color-mix(in oklab, var(--hero-ink) 58%, transparent);
-  }
-
-  .mobitron-hero-secondary:is(:hover, :focus-visible) {
-    border-color: var(--site-gold);
-    background: color-mix(in oklab, var(--site-bg) 40%, transparent);
-  }
-
-  .mobitron-hero-secondary .mobitron-hero-action-icon {
-    border-color: color-mix(in oklab, var(--hero-ink) 16%, transparent);
-    background: color-mix(in oklab, var(--site-bg) 38%, transparent);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
   }
 
   .mobitron-dark-outline-button {
@@ -1029,7 +1080,7 @@ textarea {
 
   .site-footer-wordmark {
     color: #f7f7f3;
-    font-size: clamp(4rem, 15vw, 13.5rem);
+    font-size: clamp(4rem, 14.5vw, 13.5rem);
     font-weight: 650;
     letter-spacing: -0.04em;
     line-height: 0.7;
@@ -1163,7 +1214,7 @@ textarea {
   }
 
   .mobitron-hero {
-    min-height: clamp(42rem, 100svh, 48rem);
+    min-height: clamp(38rem, 92svh, 44rem);
   }
 
   .mobitron-hero-visual {
@@ -1179,13 +1230,13 @@ textarea {
   }
 
   .mobitron-hero-content {
-    min-height: clamp(42rem, 100svh, 48rem);
+    min-height: clamp(38rem, 92svh, 44rem);
     gap: 2.5rem;
     padding-block: 6.75rem calc(5.5rem + env(safe-area-inset-bottom));
   }
 
   .site-header.is-hero-overlay + .flex-1 .mobitron-hero-content {
-    min-height: clamp(42rem, 100svh, 48rem);
+    min-height: clamp(38rem, 92svh, 44rem);
     padding-top: 6.75rem;
   }
 
@@ -1317,6 +1368,10 @@ textarea {
 
   .mobitron-hero-title {
     font-size: 2.7rem;
+  }
+
+  .mobitron-hero-content {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
   }
 }
 

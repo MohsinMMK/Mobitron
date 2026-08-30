@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { describe, expect, it } from "vitest";
 
@@ -12,10 +12,16 @@ describe("LandingPage", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Devices.Service.Business.",
     );
-    expect(screen.getByTestId("primary-hero-cta")).toHaveAttribute("href", "/shop");
-    screen.getAllByRole("link", { name: /book a repair/i }).forEach((link) => {
-      expect(link).toHaveAttribute("href", "/book");
-    });
+    expect(screen.getByTestId("primary-hero-cta")).toHaveAttribute("href", "#paths");
+    expect(
+      within(screen.getByTestId("hero-band")).queryByRole("link", {
+        name: /book a repair/i,
+      }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /book a repair/i })).toHaveAttribute(
+      "href",
+      "/services",
+    );
     expect(
       screen.getAllByRole("link").some((link) => link.getAttribute("href") === "/business"),
     ).toBe(true);
