@@ -28,7 +28,7 @@ export default function ServicesPage() {
     <main data-page-intro className="site-page">
       <section className="site-integrated-hero site-subpage-hero" data-signal-surface>
         <Image
-          src="/mobitron/service-workbench.png"
+          src="/mobitron/service-workbench-neutral.png"
           alt="A technician carrying out precision device repair at a clean workbench"
           fill
           priority
@@ -38,7 +38,7 @@ export default function ServicesPage() {
         <div className="site-subpage-hero-scrim" aria-hidden="true" />
         <div className="site-subpage-hero-content">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d7bd70]">
+            <p className="site-hero-label">
               Repairs / Doha
             </p>
             <h1 className="site-subpage-hero-title mt-6">
@@ -98,7 +98,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      <section className="bg-[var(--site-maroon)] py-16 text-white sm:py-24">
+      <section className="site-maroon-band py-16 text-white sm:py-24">
         <div className="site-frame grid gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
             <h2 className="text-4xl font-normal leading-[0.98] tracking-[-0.04em] sm:text-6xl">Know what happens next.</h2>
@@ -107,15 +107,15 @@ export default function ServicesPage() {
             <ol className="border-t border-white/25">
               {processPoints.map((point, index) => (
                 <li key={point} className="flex gap-4 border-b border-white/25 py-5 text-sm leading-6 sm:text-base">
-                  <span className="text-[#d7bd70]">0{index + 1}</span>
+                  <span className="text-white/65">0{index + 1}</span>
                   <span>{point}</span>
-                  <Check className="ml-auto size-4 shrink-0 text-[#d7bd70]" aria-hidden="true" />
+                  <Check className="ml-auto size-4 shrink-0 text-white/65" aria-hidden="true" />
                 </li>
               ))}
             </ol>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/how-it-works" className="mobitron-dark-outline-button">See how it works</Link>
-              <Link href="/track" className="site-gold-button">Track a repair</Link>
+              <Link href="/track" className="site-light-button">Track a repair</Link>
             </div>
           </div>
         </div>

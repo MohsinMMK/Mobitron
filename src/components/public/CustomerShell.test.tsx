@@ -39,6 +39,9 @@ describe("CustomerShell", () => {
     );
     expect(header).toHaveClass("is-hero-overlay");
     expect(header).not.toHaveClass("is-scrolled");
+    expect(
+      screen.queryByRole("button", { name: /switch to .* theme/i }),
+    ).not.toBeInTheDocument();
 
     Object.defineProperty(window, "scrollY", {
       configurable: true,
@@ -102,6 +105,56 @@ describe("CustomerShell", () => {
     expect(screen.getByRole("link", { name: /back to top/i })).toHaveAttribute(
       "href",
       "#main-content",
+    );
+  });
+
+  it("moves one shared highlight between desktop navigation items", () => {
+    render(
+      <CustomerShell>
+        <main>Home page</main>
+      </CustomerShell>,
+    );
+
+    const desktopNavigation = screen.getByRole("navigation", {
+      name: "Primary navigation",
+    });
+    const shopLink = within(desktopNavigation).getByRole("link", {
+      name: "Shop",
+    });
+    const servicesLink = within(desktopNavigation).getByRole("link", {
+      name: "Services",
+    });
+
+    Object.defineProperties(shopLink, {
+      offsetLeft: { configurable: true, value: 6 },
+      offsetWidth: { configurable: true, value: 52 },
+    });
+    Object.defineProperties(servicesLink, {
+      offsetLeft: { configurable: true, value: 60 },
+      offsetWidth: { configurable: true, value: 76 },
+    });
+
+    fireEvent.pointerEnter(shopLink);
+    expect(desktopNavigation).toHaveAttribute("data-highlight-visible", "true");
+    expect(
+      desktopNavigation.style.getPropertyValue("--site-nav-highlight-offset"),
+    ).toBe("6px");
+    expect(
+      desktopNavigation.style.getPropertyValue("--site-nav-highlight-width"),
+    ).toBe("52px");
+
+    fireEvent.pointerEnter(servicesLink);
+    expect(
+      desktopNavigation.style.getPropertyValue("--site-nav-highlight-offset"),
+    ).toBe("60px");
+    expect(
+      desktopNavigation.style.getPropertyValue("--site-nav-highlight-width"),
+    ).toBe("76px");
+
+    fireEvent.pointerLeave(desktopNavigation);
+    expect(desktopNavigation).toHaveAttribute(
+      "data-highlight-visible",
+      "false",
     );
   });
 

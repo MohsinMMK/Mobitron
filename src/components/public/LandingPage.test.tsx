@@ -10,7 +10,7 @@ describe("LandingPage", () => {
 
     expect(screen.getByTestId("landing-page")).toHaveClass("site-page");
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Devices.Service.Business.",
+      "Devices. Repairs.Business.",
     );
     expect(screen.getByTestId("primary-hero-cta")).toHaveAttribute(
       "href",
@@ -21,10 +21,11 @@ describe("LandingPage", () => {
         name: /book repair/i,
       }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /book repair/i })).toHaveAttribute(
-      "href",
-      "/services",
-    );
+    expect(
+      screen.getByRole("link", {
+        name: /services: repair without the guesswork/i,
+      }),
+    ).toHaveAttribute("href", "/services");
     expect(
       screen
         .getAllByRole("link")
@@ -39,5 +40,25 @@ describe("LandingPage", () => {
     expect(pageText).not.toMatch(/prototype|seo pages|supabase|operations packet/i);
     expect(pageText).not.toMatch(/staff login|technician portal|request packet/i);
     expect(pageText.length).toBeLessThan(1100);
+  });
+
+  it("keeps one route selector and follows it with clear commitments", () => {
+    render(<LandingPage />);
+
+    expect(
+      screen.getByText(/buy, repair, or equip your team/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: /clear before you commit/i,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/availability confirmed/i)).toBeInTheDocument();
+    expect(screen.getByText(/quote before repair/i)).toBeInTheDocument();
+    expect(screen.getByText(/scope before rollout/i)).toBeInTheDocument();
+    expect(
+      screen.queryByText(/not sure where to start/i),
+    ).not.toBeInTheDocument();
   });
 });

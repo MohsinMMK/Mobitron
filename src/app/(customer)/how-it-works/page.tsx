@@ -32,7 +32,7 @@ export default function HowItWorksPage() {
     <main data-page-intro className="site-page">
       <section className="site-integrated-hero site-subpage-hero" data-signal-surface>
         <Image
-          src="/mobitron/service-workbench.png"
+          src="/mobitron/service-workbench-neutral.png"
           alt="A Mobitron technician preparing a device repair"
           fill
           priority
@@ -42,7 +42,7 @@ export default function HowItWorksPage() {
         <div className="site-subpage-hero-scrim" aria-hidden="true" />
         <div className="site-subpage-hero-content">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d7bd70]">
+            <p className="site-hero-label">
               The service path
             </p>
             <h1 className="site-subpage-hero-title mt-6">

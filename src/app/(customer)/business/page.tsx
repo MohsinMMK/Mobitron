@@ -24,7 +24,7 @@ export default function BusinessPage() {
     <main data-page-intro className="site-page">
       <section className="site-integrated-hero site-subpage-hero" data-signal-surface>
         <Image
-          src="/mobitron/business-deployment.png"
+          src="/mobitron/business-deployment-neutral.png"
           alt="Business devices prepared for a company deployment in Doha"
           fill
           priority
@@ -34,7 +34,7 @@ export default function BusinessPage() {
         <div className="site-subpage-hero-scrim" aria-hidden="true" />
         <div className="site-subpage-hero-content">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d7bd70]">
+            <p className="site-hero-label">
               Business / Doha
             </p>
             <h1 className="site-subpage-hero-title mt-6">
@@ -86,7 +86,7 @@ export default function BusinessPage() {
           <ol className="business-project-steps mt-8 grid gap-px overflow-hidden rounded-[1.25rem] border border-[var(--site-line)] bg-[var(--site-line)] sm:grid-cols-2 lg:grid-cols-4">
             {projectSteps.map((step, index) => (
               <li key={step} className="min-h-48 bg-[var(--site-bg)] p-6 sm:p-8">
-                <span className="text-xs font-semibold tracking-[0.14em] text-[var(--site-gold-ink)]">0{index + 1}</span>
+                <span className="text-xs font-semibold tracking-[0.14em] text-[var(--site-accent-ink)]">0{index + 1}</span>
                 <h3 className="mt-16 text-2xl font-normal tracking-[-0.035em]">{step}</h3>
               </li>
             ))}
@@ -94,7 +94,7 @@ export default function BusinessPage() {
         </div>
       </section>
 
-      <section className="bg-[var(--site-maroon)] py-16 text-white sm:py-24">
+      <section className="site-maroon-band py-16 text-white sm:py-24">
         <div className="site-frame max-w-4xl">
           <h2 className="text-4xl font-normal leading-[0.98] tracking-[-0.04em] sm:text-6xl">Prepare your brief.</h2>
           <p className="mt-5 max-w-2xl text-base leading-7 text-white/75">

@@ -35,7 +35,7 @@ Precise, composed, premium, and practical. The visual character is cinematic wit
 2. Show one primary action per major viewport.
 3. Use real device imagery and concise language instead of generic feature-card decoration.
 4. Keep stock, pricing, warranty, and contact claims honest until business data is connected.
-5. Support device-preference light or dark mode and a persistent manual choice.
+5. Use one deliberate dark presentation so the cinematic product imagery and navigation remain visually consistent.
 6. Use motion for hierarchy and continuity, never as a barrier to interaction.
 
 ## Accessibility & Inclusion

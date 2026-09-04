@@ -1,9 +1,16 @@
 # Mobitron
 
-Mobitron is a functional MVP for a Hyderabad smart-device repair lead platform.
-It combines a focused, multi-page customer journey with admin lead assignment,
+Mobitron is a Doha technology platform with distinct customer journeys for
+devices and accessories, repair services, and business technology projects. It
+combines the public storefront with repair tracking, admin lead assignment,
 technician assigned-job views, SEO repair pages, and Supabase-ready data
 interfaces.
+
+Production is served from [mobitron.in](https://mobitron.in) as a Hostinger
+Next.js Web App. Hostinger is connected to the private GitHub repository and
+automatically deploys every push to `main`; ZIP uploads are no longer part of
+the release flow. See [OPERATIONS.md](./OPERATIONS.md) for the current hosting
+topology, release procedure, environment requirements, and production checks.
 
 ## Run Locally
 
@@ -17,7 +24,9 @@ Open `http://localhost:3000`.
 Useful routes:
 
 - `/` - public mobile-first service entry
+- `/shop` - new devices, certified pre-owned devices, and accessories
 - `/services` - supported devices and common repairs
+- `/business` - procurement and business technology project entry
 - `/how-it-works` - quote-first repair process
 - `/book` - guided repair request
 - `/track` - customer status-link entry
@@ -25,7 +34,7 @@ Useful routes:
 - `/technician` - protected technician assigned-jobs portal
 - `/login` - Supabase Auth staff login
 - `/status/:token` - private customer status link
-- `/hyderabad/mobile/samsung/galaxy-s24/screen-repair` - sample SEO page
+- `/doha/mobile/apple/iphone-17/screen-repair` - sample SEO page
 
 ## Current MVP Behavior
 
@@ -72,5 +81,7 @@ policies for catalog, lead, photo, technician, timeline, and warranty data.
 ```bash
 npm test
 npm run lint
-npm run build
+npx tsc --noEmit
+npm run build -- --webpack
+git diff --check
 ```

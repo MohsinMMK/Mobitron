@@ -15,7 +15,7 @@ export default function TrackPage() {
     <main data-page-intro className="site-page">
       <section className="site-integrated-hero site-subpage-hero" data-signal-surface>
         <Image
-          src="/mobitron/service-workbench.png"
+          src="/mobitron/service-workbench-neutral.png"
           alt="Precision device repair at the Mobitron workbench"
           fill
           priority
@@ -25,7 +25,7 @@ export default function TrackPage() {
         <div className="site-subpage-hero-scrim" aria-hidden="true" />
         <div className="site-subpage-hero-content">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d7bd70]">
+            <p className="site-hero-label">
               Repair status
             </p>
             <h1 className="site-subpage-hero-title mt-6">
@@ -43,7 +43,7 @@ export default function TrackPage() {
                 No request yet?{" "}
                 <Link
                   href="/book"
-                  className="site-focus-ring inline-flex min-h-11 items-center font-medium text-white underline decoration-[var(--site-gold)] decoration-2 underline-offset-4"
+                  className="site-focus-ring inline-flex min-h-11 items-center font-medium text-white underline decoration-[var(--site-accent)] decoration-2 underline-offset-4"
                 >
                   Book repair
                 </Link>

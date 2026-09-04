@@ -15,13 +15,14 @@ import {
   useEffect,
   useRef,
   useSyncExternalStore,
+  type FocusEvent,
   type MouseEvent,
+  type PointerEvent,
   type ReactNode,
 } from "react";
 
 import { Logo } from "@/components/brand/Logo";
 import { SignalParticleField } from "@/components/public/SignalParticleField";
-import { ThemeToggle } from "@/components/public/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 type NavigationItem = {
@@ -203,6 +204,31 @@ function handleActiveMobileNavigation(
   mainContent?.focus({ preventScroll: true });
 }
 
+function showDesktopNavigationHighlight(
+  event:
+    | FocusEvent<HTMLAnchorElement>
+    | PointerEvent<HTMLAnchorElement>,
+) {
+  const link = event.currentTarget;
+  const navigationElement = link.closest<HTMLElement>(".site-desktop-nav");
+
+  if (!navigationElement) return;
+
+  navigationElement.style.setProperty(
+    "--site-nav-highlight-offset",
+    `${link.offsetLeft}px`,
+  );
+  navigationElement.style.setProperty(
+    "--site-nav-highlight-width",
+    `${link.offsetWidth}px`,
+  );
+  navigationElement.dataset.highlightVisible = "true";
+}
+
+function hideDesktopNavigationHighlight(navigationElement: HTMLElement) {
+  navigationElement.dataset.highlightVisible = "false";
+}
+
 export function CustomerShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const scrollState = useSyncExternalStore(
@@ -218,7 +244,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
     ["/shop", "/services", "/business", "/track", "/how-it-works"].some(
       (href) => matchesPath(pathname, href),
     );
-  const usesDarkHero = usesIntegratedHero && pathname !== "/";
+  const usesDarkHero = usesIntegratedHero;
   const usesContextualMobileAction = matchesPath(pathname, "/doha");
   const showMobileTabbar = !isBookingRoute && !usesContextualMobileAction;
 
@@ -259,7 +285,30 @@ export function CustomerShell({ children }: { children: ReactNode }) {
           </Link>
 
           {!isBookingRoute ? (
-            <nav className="site-desktop-nav" aria-label="Primary navigation">
+            <nav
+              className="site-desktop-nav"
+              aria-label="Primary navigation"
+              data-highlight-visible="false"
+              onPointerLeave={(event) =>
+                hideDesktopNavigationHighlight(event.currentTarget)
+              }
+              onBlur={(event) => {
+                const nextTarget = event.relatedTarget;
+
+                if (
+                  nextTarget instanceof Node &&
+                  event.currentTarget.contains(nextTarget)
+                ) {
+                  return;
+                }
+
+                hideDesktopNavigationHighlight(event.currentTarget);
+              }}
+            >
+              <span
+                className="site-nav-hover-indicator"
+                aria-hidden="true"
+              />
               {navigation.map((item) => {
                 const current = getNavigationCurrent(pathname, item);
                 const active = Boolean(current);
@@ -270,6 +319,8 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                     href={item.href}
                     aria-current={current}
                     className={cn("site-nav-link", active && "is-active")}
+                    onPointerEnter={showDesktopNavigationHighlight}
+                    onFocus={showDesktopNavigationHighlight}
                   >
                     {item.label}
                     <NavigationPendingIndicator />
@@ -278,13 +329,12 @@ export function CustomerShell({ children }: { children: ReactNode }) {
               })}
             </nav>
           ) : (
-            <span className="hidden text-sm text-[var(--site-muted)] md:block">
+            <span className="site-header-context hidden text-sm text-[var(--site-muted)] md:block">
               Repair request
             </span>
           )}
 
           <div className="site-header-controls">
-            <ThemeToggle />
             {isBookingRoute ? (
               <Link href="/services" className="site-header-action">
                 Close
@@ -348,6 +398,10 @@ function CustomerFooter() {
             <span>Choose your path.</span>
             <ArrowUpRight aria-hidden="true" />
           </Link>
+          <p className="site-footer-lead-copy">
+            A practical technology partner for devices, repairs, and team
+            rollouts in Doha.
+          </p>
         </div>
         <div className="site-footer-directory">
           <nav aria-label="Explore" className="site-footer-group">

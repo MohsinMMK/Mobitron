@@ -71,7 +71,7 @@ export function TrackRepairForm({ tone = "default" }: TrackRepairFormProps) {
           enterKeyHint="go"
           spellCheck={false}
           placeholder="mobi_..."
-          className="h-12 min-h-12 min-w-0 flex-1 rounded-md border border-[var(--site-line)] bg-[var(--site-surface)] px-4 text-base text-[var(--site-ink)] outline-none placeholder:text-[var(--site-muted)] focus:border-[var(--site-gold)] focus:ring-2 focus:ring-[var(--site-gold)]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-focus-on-dark)]"
+          className="h-12 min-h-12 min-w-0 flex-1 rounded-md border border-[var(--site-line)] bg-[var(--site-surface)] px-4 text-base text-[var(--site-ink)] outline-none placeholder:text-[var(--site-muted)] focus:border-[var(--site-accent)] focus:ring-2 focus:ring-[var(--site-accent)]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--site-focus-on-dark)]"
         />
         <button
           type="submit"

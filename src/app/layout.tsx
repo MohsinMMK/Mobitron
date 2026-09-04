@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Figtree, Geist_Mono } from "next/font/google";
 
 import { getSiteUrl, siteConfig } from "@/lib/site-config";
 
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -36,18 +37,6 @@ export const metadata: Metadata = {
   },
 };
 
-const themeScript = `(() => {
-  try {
-    const storedTheme = window.localStorage.getItem("mobitron-theme");
-    const preferredTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-    const theme = storedTheme === "dark" || storedTheme === "light" ? storedTheme : preferredTheme;
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-  } catch {
-    document.documentElement.dataset.theme = "light";
-  }
-})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -56,13 +45,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="dark"
       data-scroll-behavior="smooth"
-      suppressHydrationWarning
-      className={`h-full antialiased ${geistSans.variable} ${geistMono.variable}`}
+      className={`dark h-full antialiased ${figtree.variable} ${geistMono.variable}`}
+      style={{ colorScheme: "dark" }}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

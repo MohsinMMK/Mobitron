@@ -64,7 +64,7 @@ export default function ShopPage() {
     <main data-page-intro className="site-page">
       <section className="site-integrated-hero site-subpage-hero" data-signal-surface>
         <Image
-          src="/mobitron/shop-devices.png"
+          src="/mobitron/shop-devices-neutral.png"
           alt="Premium phones and devices arranged for the Mobitron catalogue"
           fill
           priority
@@ -74,7 +74,7 @@ export default function ShopPage() {
         <div className="site-subpage-hero-scrim" aria-hidden="true" />
         <div className="site-subpage-hero-content">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#d7bd70]">
+            <p className="site-hero-label">
               Shop / Doha
             </p>
             <h1 className="site-subpage-hero-title mt-6">
@@ -84,7 +84,7 @@ export default function ShopPage() {
 
           <div className="site-subpage-hero-support">
             <p className="site-subpage-hero-copy">
-              New, pre-owned, and accessories.
+              New, checked pre-owned, and accessories.
             </p>
             <Link href="#shop-sections" className="mobitron-dark-outline-button">
               Browse categories
@@ -143,14 +143,14 @@ export default function ShopPage() {
         ))}
       </div>
 
-      <section className="bg-[var(--site-maroon)] py-16 text-[var(--site-on-maroon)] sm:py-24">
+      <section className="site-maroon-band py-16 text-[var(--site-on-maroon)] sm:py-24">
         <div className="site-frame flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <h2 className="max-w-3xl text-4xl font-normal leading-[0.98] tracking-[-0.04em] sm:text-6xl">
               Buying for work?
             </h2>
           </div>
-          <Link href="/business" className="site-gold-button shrink-0">
+          <Link href="/business" className="site-light-button shrink-0">
             Explore Business
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>

@@ -43,7 +43,7 @@ export function BusinessBriefAction() {
     <div className="mt-8 flex flex-col items-start gap-3">
       <button
         type="button"
-        className="site-gold-button"
+        className="site-light-button"
         onClick={() => void copyBrief()}
         aria-label="Copy project brief"
       >

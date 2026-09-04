@@ -12,6 +12,10 @@
 
 # testing
 /coverage
+/.playwright-cli/
+
+# generated code graph
+/graphify-out/
 
 # next.js
 /.next/

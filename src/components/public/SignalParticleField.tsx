@@ -191,7 +191,7 @@ export function SignalParticleField() {
           -0.72,
           1.08,
         );
-        drawingContext.strokeStyle = `rgba(213, 185, 93, ${0.07 * (1 - phase)})`;
+        drawingContext.strokeStyle = `rgba(138, 41, 58, ${0.045 * (1 - phase)})`;
         drawingContext.lineWidth = 0.8;
         drawingContext.stroke();
       }
@@ -245,11 +245,11 @@ export function SignalParticleField() {
           drawingContext.arc(x, y, radius, 0, Math.PI * 2);
 
           if (signal > 0.985) {
-            drawingContext.fillStyle = `rgba(213, 185, 93, ${Math.min(0.72, alpha + 0.24)})`;
+            drawingContext.fillStyle = `rgba(169, 72, 89, ${Math.min(0.5, alpha + 0.16)})`;
           } else if (signal < -0.985) {
-            drawingContext.fillStyle = `rgba(255, 246, 213, ${Math.min(0.58, alpha + 0.16)})`;
+            drawingContext.fillStyle = `rgba(241, 199, 207, ${Math.min(0.42, alpha + 0.12)})`;
           } else {
-            drawingContext.fillStyle = `rgba(199, 166, 73, ${alpha})`;
+            drawingContext.fillStyle = `rgba(104, 29, 42, ${alpha * 0.72})`;
           }
 
           drawingContext.fill();
@@ -305,12 +305,6 @@ export function SignalParticleField() {
       }
     }
 
-    const themeObserver = new MutationObserver(discoverSurfaces);
-    themeObserver.observe(document.documentElement, {
-      attributeFilter: ["data-theme"],
-      attributes: true,
-    });
-
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerleave", handlePointerLeave);
     window.addEventListener("resize", resize, { passive: true });
@@ -324,7 +318,6 @@ export function SignalParticleField() {
     discoverSurfaces();
 
     return () => {
-      themeObserver.disconnect();
       stopAnimation();
       window.cancelAnimationFrame(surfaceFrame);
       window.removeEventListener("pointermove", handlePointerMove);
