@@ -83,7 +83,7 @@ policies for catalog, lead, photo, technician, timeline, and warranty data.
 npm test
 npm run lint
 npx tsc --noEmit
-npm run build -- --webpack
+npm run build
 git diff --check
 ```
 

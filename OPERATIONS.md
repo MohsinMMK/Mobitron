@@ -5,7 +5,7 @@ Updated: 2026-10-04
 ## Production Topology
 
 - **Canonical site:** [https://mobitron.in](https://mobitron.in)
-- **Runtime:** Hostinger Business Web Hosting, Web App, Next.js 16.3.8 on Node.js 22
+- **Runtime:** Hostinger Business Web Hosting, Web App, Next.js 16.3.8 on Node.js 24
 - **DNS and delivery:** Hostinger nameservers and CDN, with SSL enabled
 - **Deployment source:** private GitHub repository `MohsinMMK/Mobitron`, branch
   `main`, with Hostinger auto-deployment enabled
@@ -50,7 +50,7 @@ and migrations before enabling persistent production workflows.
    npm test
    npm run lint
    npx tsc --noEmit
-   npm run build -- --webpack
+   npm run build
    git diff --check
    ```
 
@@ -64,7 +64,7 @@ and migrations before enabling persistent production workflows.
    deployment uses these settings:
 
    - Framework: Next.js
-   - Node version: 22.x
+   - Node version: 24.x
    - Root directory: `./`
    - Build and output settings: Next.js defaults
 
@@ -117,7 +117,7 @@ Runtime dependencies are updated to Next.js 16.3.8, React/React DOM 19.3.0,
 Motion 14, and the current compatible UI, form, Supabase, and styling packages.
 The test toolchain uses Vitest 5, jsdom 30, and ESLint 10. TypeScript stays at
 6.0.3 because the TypeScript ESLint parser's supported range is below 6.1;
-Node types match the production Node 22 major instead of an unrelated Node 26.
+Node types target the minimum supported Node 22 major; CI verifies Node 22 and 24.
 
 ESLint uses the official `@eslint/compat` adapter to preserve Next, React,
 import, and accessibility rule coverage on ESLint 10. The three legacy plugins'
@@ -132,7 +132,10 @@ The minimum supported toolchain Node version is 22.22.2; `.nvmrc` selects
 22.23.3. GitHub Verify runs clean installs, dependency-tree validation, lint,
 types, tests, the full production build, and production HTTP smoke checks on
 Node 22.23.3 and 24.21.0. The default Turbopack build and explicit Webpack build
-were both checked locally.
+were both checked locally. Production uses the explicit Webpack build because
+Hostinger's Turbopack CSS worker exited before connecting during the first
+release attempt. Hostinger was moved from its outdated Node 22.18.0 image to
+Node 24.x; confirm the actual patch version in every deployment log.
 
 No database schema change is required by this release. Existing atomic request
 and photo-attachment migration contracts and mocked persistence tests pass.
