@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const steps = [
   {
     icon: Smartphone,
-    title: "Choose your phone",
+    title: "Choose your device",
     detail: "Brand, model, and problem.",
   },
   {

@@ -1,3 +1,4 @@
+import { HomeResources } from "@/components/public/ContentPages";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -191,6 +192,7 @@ export function LandingPage() {
           </dl>
         </div>
       </section>
+      <HomeResources />
     </main>
   );
 }

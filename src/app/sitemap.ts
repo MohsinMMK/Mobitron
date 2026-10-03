@@ -1,3 +1,4 @@
+import { publicPages, resourceHubs } from "@/lib/public-content";
 import type { MetadataRoute } from "next";
 
 import { getGeneratedSeoPages } from "@/lib/catalog";
@@ -38,6 +39,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.82,
     },
+    ...[...publicPages, ...resourceHubs, { path: "sitemap" }].map((page) => ({
+      url: `${baseUrl}/${page.path}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.65,
+    })),
     ...getGeneratedSeoPages().map((page) => ({
       url: `${baseUrl}/${page.slug}`,
       lastModified: now,

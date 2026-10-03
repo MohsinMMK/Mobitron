@@ -25,6 +25,32 @@ describe("CustomerShell", () => {
     });
   });
 
+  it.each(["/about", "/blog", "/faq", "/support", "/resources"])(
+    "keeps %s free of the decorative animation loop",
+    (pathname) => {
+      navigationState.pathname = pathname;
+      render(
+        <CustomerShell>
+          <main>Reading page</main>
+        </CustomerShell>,
+      );
+      expect(
+        screen.queryByTestId("signal-particle-field"),
+      ).not.toBeInTheDocument();
+      const sectionLinks = within(
+        screen.getByRole("navigation", { name: "Website sections" }),
+      ).getAllByRole("link", { hidden: true });
+      expect(sectionLinks.map((link) => link.getAttribute("href"))).toEqual([
+        "/about",
+        "/blog",
+        "/faq",
+        "/resources",
+        "/support",
+        "/contact",
+      ]);
+    },
+  );
+
   it("keeps the home header over the hero and frosts navigation after scrolling", async () => {
     const { container } = render(
       <CustomerShell>
@@ -167,9 +193,10 @@ describe("CustomerShell", () => {
       </CustomerShell>,
     );
 
-    expect(
-      screen.getByRole("link", { name: "Close" }),
-    ).toHaveAttribute("href", "/services");
+    expect(screen.getByRole("link", { name: "Close" })).toHaveAttribute(
+      "href",
+      "/services",
+    );
     expect(
       screen.queryByRole("navigation", { name: /mobile customer/i }),
     ).not.toBeInTheDocument();
@@ -185,8 +212,9 @@ describe("CustomerShell", () => {
     );
 
     expect(
-      within(screen.getByRole("navigation", { name: "Primary navigation" }))
-        .getByRole("link", { name: "Services" }),
+      within(
+        screen.getByRole("navigation", { name: "Primary navigation" }),
+      ).getByRole("link", { name: "Services" }),
     ).toHaveAttribute("aria-current", "location");
     expect(screen.getByRole("link", { name: "Repair" })).toHaveAttribute(
       "aria-current",

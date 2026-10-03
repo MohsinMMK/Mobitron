@@ -15,6 +15,7 @@ topology, release procedure, environment requirements, and production checks.
 ## Run Locally
 
 ```bash
+nvm use
 npm ci
 npm run dev
 ```
@@ -24,7 +25,7 @@ Open `http://localhost:3000`.
 Useful routes:
 
 - `/` - public mobile-first service entry
-- `/shop` - new devices, certified pre-owned devices, and accessories
+- `/shop` - new devices, checked pre-owned devices, and accessories
 - `/services` - supported devices and common repairs
 - `/business` - procurement and business technology project entry
 - `/how-it-works` - quote-first repair process
@@ -85,3 +86,52 @@ npx tsc --noEmit
 npm run build -- --webpack
 git diff --check
 ```
+
+## Public content and publishing
+
+The expanded public website adds 62 detail pages and six directory pages:
+`/resources`, `/blog`, `/guides/buying`, `/guides/repairs`,
+`/guides/business`, and `/sitemap`. The existing XML sitemap includes these
+routes automatically. Staff pages, booking, and private status links are not
+added to the public XML sitemap.
+
+Author content in `src/content/public-pages.json`. Each record needs a unique
+`path`, a `title`, a `summary`, a supported `group`, and readable `sections`.
+Sections contain a heading, paragraphs, and optional checklist items. Runtime
+schema validation rejects malformed records. Search, article navigation,
+related pages, static routes, and sitemap entries derive from the same content.
+
+To publish a content update, review the factual statements, run the verification
+commands above, inspect the affected pages locally, then follow the existing
+release process in `OPERATIONS.md`. Content is maintained through reviewed
+repository changes; no external CMS, automated translation, or live inventory
+integration was added.
+
+The company profile supplies the company name, both contact numbers, email,
+Al Mansoura address, map link, and CR number in `src/lib/site-config.ts`. Public
+contact links open calls, email drafts, or Maps; they do not send enquiries
+automatically. Service and trading descriptions reflect the supplied profile.
+
+Business information still required for later publishing includes opening
+hours, actual product specifications and availability,
+approved privacy/terms/transaction policies, permission-backed case studies,
+and reviewed Arabic translations. Customer help pages explain questions to ask;
+they do not establish unconfirmed commercial policies.
+
+### Public section ownership
+
+- `/about`: company story, approach, capabilities, and location.
+- `/support`: customer help for existing requests, quotes, and aftercare.
+- `/faq`: dedicated expandable questions and answers.
+- `/resources` and `/guides/*`: practical preparation and service guides only.
+- `/blog` and `/blog/*`: editorial technology articles only.
+
+Navigation exposes these destinations directly. `public-pages.json` assigns articles to `Blog` and practical instructions to `Guides`; `pagesForHub` keeps them separate. `contentParent` owns breadcrumbs, so top-level company/help pages never appear beneath the guide library. Existing URLs remain available. Add company information to About, customer-service information to Help, instructions to Guides, and articles to Blog.
+
+### Upgrade checks
+
+Use Node 22.23.3 (`.nvmrc`) or a supported newer LTS runtime. `npm run check`
+runs lint, type checking, tests, and the full dependency audit. GitHub Verify
+checks clean installs and production routes on Node 22 and 24. For a built local
+server, run `node scripts/smoke-check.mjs http://127.0.0.1:3005`. The security
+overrides and migration boundaries are documented in `OPERATIONS.md`.

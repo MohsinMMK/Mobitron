@@ -1,3 +1,4 @@
+import { ExploreTopics } from "@/components/public/ContentPages";
 import { ArrowUpRight, Boxes, ClipboardList, Network, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -11,10 +12,10 @@ export const metadata: Metadata = {
 };
 
 const capabilities = [
-  { title: "Procurement", detail: "Devices and systems sourced to your brief.", icon: Boxes },
+  { title: "Procurement", detail: "Laptops, desktops, IT equipment, and accessories sourced to your brief.", icon: Boxes },
   { title: "Project contracting", detail: "Scope, quantities, terms, and milestones.", icon: ClipboardList },
-  { title: "Deployment", detail: "Preparation, delivery, setup, and handover.", icon: Network },
-  { title: "Maintenance", detail: "Support after rollout.", icon: ShieldCheck },
+  { title: "Deployment", detail: "Workstation preparation, user configuration, approved software, and handover.", icon: Network },
+  { title: "Maintenance", detail: "Repair coordination, office upgrades, peripheral replacement, and ongoing assistance by agreed scope.", icon: ShieldCheck },
 ] as const;
 
 const projectSteps = ["Discover", "Scope", "Proposal", "Deploy"] as const;
@@ -103,6 +104,7 @@ export default function BusinessPage() {
           <BusinessBriefAction />
         </div>
       </section>
+      <ExploreTopics group="Business" />
     </main>
   );
 }

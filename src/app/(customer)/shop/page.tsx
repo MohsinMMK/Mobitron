@@ -1,3 +1,4 @@
+import { ExploreTopics } from "@/components/public/ContentPages";
 import {
   ArrowDown,
   ArrowRight,
@@ -17,7 +18,7 @@ import { ShopSectionNav } from "@/components/public/ShopSectionNav";
 export const metadata: Metadata = {
   title: "Shop devices and accessories",
   description:
-    "Explore new devices, certified pre-owned technology, and accessories from Mobitron in Doha, Qatar.",
+    "Explore new devices, checked pre-owned technology, and accessories from Mobitron in Doha, Qatar.",
 };
 
 const catalogueSections = [
@@ -26,16 +27,16 @@ const catalogueSections = [
     eyebrow: "New",
     title: "New devices, clearly sourced.",
     description:
-      "Phones, laptops, tablets, and wearables. Availability and price confirmed before every order.",
+      "Phones, laptops, desktops, tablets, and wearables. Availability and price confirmed before every order.",
     categories: [
       { name: "Mobile phones", detail: "Apple and Android", icon: Smartphone },
-      { name: "Laptops", detail: "Portable and work systems", icon: Laptop },
+      { name: "Laptops", detail: "Personal, professional, and business systems", icon: Laptop },
       { name: "Audio & wearables", detail: "Everyday connected devices", icon: Headphones },
     ],
   },
   {
     id: "pre-owned",
-    eyebrow: "Certified pre-owned",
+    eyebrow: "Checked pre-owned",
     title: "Pre-owned, clearly checked.",
     description:
       "Each device is inspected and its condition is stated before you decide.",
@@ -156,6 +157,8 @@ export default function ShopPage() {
           </Link>
         </div>
       </section>
+      <section className="content-topic-section"><div className="site-frame"><h2 className="site-section-heading">More from Mobitron.</h2><p className="site-body-copy mt-5">Our wider trading categories include perfumes and cosmetics. Ask the team about products and availability.</p><div className="content-topic-links"><Link href="/shop/perfumes">Perfumes<ArrowRight size={18} aria-hidden="true" /></Link><Link href="/shop/cosmetics">Cosmetics<ArrowRight size={18} aria-hidden="true" /></Link></div></div></section>
+      <ExploreTopics group="Shop" />
     </main>
   );
 }

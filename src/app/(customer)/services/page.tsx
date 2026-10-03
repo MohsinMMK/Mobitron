@@ -1,3 +1,4 @@
+import { ExploreTopics } from "@/components/public/ContentPages";
 import { ArrowRight, ArrowUpRight, Check, Laptop, Smartphone, Tablet, Watch } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 const serviceCategories = [
   { slug: "mobile", title: "Mobile phones", detail: "Screens, batteries, cameras, charging.", icon: Smartphone },
-  { slug: "laptop", title: "Laptops", detail: "Displays, keyboards, batteries, ports.", icon: Laptop },
+  { slug: "laptop", title: "Laptops", detail: "Diagnostics, displays, keyboards, batteries, upgrades, and software.", icon: Laptop },
   { slug: "tablet", title: "Tablets", detail: "Glass, battery, charging, software.", icon: Tablet },
   { slug: "watch", title: "Smart watches", detail: "Display, battery, controls, connectivity.", icon: Watch },
 ] as const;
@@ -120,6 +121,7 @@ export default function ServicesPage() {
           </div>
         </div>
       </section>
+      <ExploreTopics group="Repairs" />
     </main>
   );
 }

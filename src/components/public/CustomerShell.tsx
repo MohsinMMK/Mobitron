@@ -1,6 +1,9 @@
 "use client";
 
+import { siteConfig } from "@/lib/site-config";
+
 import {
+  ChevronDown,
   ArrowUp,
   ArrowUpRight,
   Building2,
@@ -39,6 +42,12 @@ const navigation: NavigationItem[] = [
     relatedPaths: ["/book", "/how-it-works"],
   },
   { href: "/business", label: "Business" },
+  {
+    href: "/about",
+    label: "About",
+    relatedPaths: ["/why-mobitron", "/company"],
+  },
+  { href: "/blog", label: "Blog" },
   { href: "/track", label: "Track" },
 ];
 
@@ -117,6 +126,12 @@ function getRouteAnnouncement(pathname: string) {
   if (matchesPath(pathname, "/business")) return "Business technology";
   if (matchesPath(pathname, "/track")) return "Track a repair";
   if (matchesPath(pathname, "/status")) return "Repair status";
+  if (matchesPath(pathname, "/about")) return "About Mobitron";
+  if (matchesPath(pathname, "/blog")) return "Mobitron Blog";
+  if (matchesPath(pathname, "/faq")) return "Frequently asked questions";
+  if (matchesPath(pathname, "/support")) return "Customer help";
+  if (matchesPath(pathname, "/resources") || matchesPath(pathname, "/guides"))
+    return "Help and guides";
   return "Mobitron";
 }
 
@@ -159,8 +174,12 @@ function ScrollProgress() {
       animationFrame = window.requestAnimationFrame(updateProgress);
     }
 
-    window.addEventListener("scroll", scheduleProgressUpdate, { passive: true });
-    window.addEventListener("resize", scheduleProgressUpdate, { passive: true });
+    window.addEventListener("scroll", scheduleProgressUpdate, {
+      passive: true,
+    });
+    window.addEventListener("resize", scheduleProgressUpdate, {
+      passive: true,
+    });
     window.addEventListener("orientationchange", scheduleProgressUpdate, {
       passive: true,
     });
@@ -174,7 +193,13 @@ function ScrollProgress() {
     };
   }, []);
 
-  return <span ref={progressRef} className="site-scroll-progress" aria-hidden="true" />;
+  return (
+    <span
+      ref={progressRef}
+      className="site-scroll-progress"
+      aria-hidden="true"
+    />
+  );
 }
 
 function handleActiveMobileNavigation(
@@ -205,9 +230,7 @@ function handleActiveMobileNavigation(
 }
 
 function showDesktopNavigationHighlight(
-  event:
-    | FocusEvent<HTMLAnchorElement>
-    | PointerEvent<HTMLAnchorElement>,
+  event: FocusEvent<HTMLAnchorElement> | PointerEvent<HTMLAnchorElement>,
 ) {
   const link = event.currentTarget;
   const navigationElement = link.closest<HTMLElement>(".site-desktop-nav");
@@ -262,8 +285,13 @@ export function CustomerShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      <SignalParticleField />
-      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+      {usesIntegratedHero && <SignalParticleField />}
+      <p
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {getRouteAnnouncement(pathname)}
       </p>
       <header
@@ -305,10 +333,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                 hideDesktopNavigationHighlight(event.currentTarget);
               }}
             >
-              <span
-                className="site-nav-hover-indicator"
-                aria-hidden="true"
-              />
+              <span className="site-nav-hover-indicator" aria-hidden="true" />
               {navigation.map((item) => {
                 const current = getNavigationCurrent(pathname, item);
                 const active = Boolean(current);
@@ -339,7 +364,37 @@ export function CustomerShell({ children }: { children: ReactNode }) {
               <Link href="/services" className="site-header-action">
                 Close
               </Link>
-            ) : null}
+            ) : (
+              <details className="site-explore-menu">
+                <summary>
+                  Explore
+                  <ChevronDown size={16} aria-hidden="true" />
+                </summary>
+                <nav aria-label="Website sections">
+                  {[
+                    { href: "/about", label: "About Mobitron" },
+                    { href: "/blog", label: "Blog" },
+                    { href: "/faq", label: "FAQs" },
+                    { href: "/resources", label: "Help & guides" },
+                    { href: "/support", label: "Customer help" },
+                    { href: "/contact", label: "Contact" },
+                  ].map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      aria-current={getNavigationCurrent(pathname, item)}
+                      onClick={(event) =>
+                        event.currentTarget
+                          .closest("details")
+                          ?.removeAttribute("open")
+                      }
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </nav>
+              </details>
+            )}
           </div>
         </div>
         <ScrollProgress />
@@ -370,10 +425,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                 href={item.href}
                 aria-current={current}
                 onClick={(event) => handleActiveMobileNavigation(event, active)}
-                className={cn(
-                  "site-mobile-tabbar-link",
-                  active && "is-active",
-                )}
+                className={cn("site-mobile-tabbar-link", active && "is-active")}
               >
                 <Icon aria-hidden="true" />
                 <span>{item.label}</span>
@@ -429,6 +481,50 @@ function CustomerFooter() {
               </Link>
             </div>
           </nav>
+          <nav aria-label="Company" className="site-footer-group">
+            <p className="site-footer-group-label">Company</p>
+            <div className="site-footer-group-links">
+              <Link href="/about" className="site-footer-link">
+                About Mobitron
+              </Link>
+              <Link href="/contact" className="site-footer-link">
+                Contact & enquiries
+              </Link>
+            </div>
+          </nav>
+          <nav aria-label="Customer help" className="site-footer-group">
+            <p className="site-footer-group-label">Customer help</p>
+            <div className="site-footer-group-links">
+              <Link href="/support" className="site-footer-link">
+                Customer help
+              </Link>
+              <Link href="/faq" className="site-footer-link">
+                FAQs
+              </Link>
+            </div>
+          </nav>
+          <nav aria-label="Help and guides" className="site-footer-group">
+            <p className="site-footer-group-label">Help & guides</p>
+            <div className="site-footer-group-links">
+              <Link href="/resources" className="site-footer-link">
+                Help & guides
+              </Link>
+              <Link href="/guides/buying" className="site-footer-link">
+                Buying guides
+              </Link>
+              <Link href="/sitemap" className="site-footer-link">
+                Sitemap
+              </Link>
+            </div>
+          </nav>
+          <nav aria-label="Blog" className="site-footer-group">
+            <p className="site-footer-group-label">Blog</p>
+            <div className="site-footer-group-links">
+              <Link href="/blog" className="site-footer-link">
+                Technology articles
+              </Link>
+            </div>
+          </nav>
           <a href="#main-content" className="site-footer-back">
             Back to top
             <ArrowUp aria-hidden="true" />
@@ -438,7 +534,16 @@ function CustomerFooter() {
           MOBITR<span>O</span>N
         </div>
         <div className="site-footer-meta">
-          <span>Doha, Qatar</span>
+          <span>Al Mansoura, Doha</span>
+          <a href={siteConfig.phoneHref}>{siteConfig.phone}</a>
+          <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+          <span>CR: {siteConfig.commercialRegistration}</span>
+          <Link href="/help/warranty-aftercare">
+            Warranty & aftercare questions
+          </Link>
+          <Link href="/help/returns-cancellations">
+            Returns & cancellation questions
+          </Link>
         </div>
       </div>
     </footer>

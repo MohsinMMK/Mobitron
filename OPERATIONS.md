@@ -1,11 +1,11 @@
 # Mobitron Operations
 
-Updated: 2026-09-04
+Updated: 2026-10-04
 
 ## Production Topology
 
 - **Canonical site:** [https://mobitron.in](https://mobitron.in)
-- **Runtime:** Hostinger Business Web Hosting, Web App, Next.js 16.3 on Node.js 22
+- **Runtime:** Hostinger Business Web Hosting, Web App, Next.js 16.3.8 on Node.js 22
 - **DNS and delivery:** Hostinger nameservers and CDN, with SSL enabled
 - **Deployment source:** private GitHub repository `MohsinMMK/Mobitron`, branch
   `main`, with Hostinger auto-deployment enabled
@@ -104,3 +104,44 @@ Do not treat a successful build alone as production acceptance. A release
 report must identify the exact Git SHA and Hostinger deployment, confirm that
 the public domain serves the intended Mobitron application, list the checks
 performed, and call out any missing environment or operational dependency.
+
+## October 2026 upgrade and verification
+
+The public-site expansion keeps About, Customer Help, FAQs, practical guides,
+and Blog as separate destinations. Company details are sourced from the supplied
+company profile. Reading pages no longer mount the decorative particle canvas;
+marketing pages retain it. Default starter SVG assets were unused and removed.
+Local screenshots stay under ignored `verification/`, outside the release source.
+
+Runtime dependencies are updated to Next.js 16.3.8, React/React DOM 19.3.0,
+Motion 14, and the current compatible UI, form, Supabase, and styling packages.
+The test toolchain uses Vitest 5, jsdom 30, and ESLint 10. TypeScript stays at
+6.0.3 because the TypeScript ESLint parser's supported range is below 6.1;
+Node types match the production Node 22 major instead of an unrelated Node 26.
+
+ESLint uses the official `@eslint/compat` adapter to preserve Next, React,
+import, and accessibility rule coverage on ESLint 10. The three legacy plugins'
+ESLint peers are overridden to the tested core version. Next's lint-only
+`fast-glob` dependency is replaced with `tinyglobby` 0.2.17 to remove the unpatched
+`braces` advisory chain. The pinned Next plugin imports `globSync`; this project
+uses its default single-project root discovery, without custom rootDir glob
+settings. Recheck that interface before changing the pinned Next lint version
+or adding monorepo root patterns. No advisories are hidden or excluded.
+
+The minimum supported toolchain Node version is 22.22.2; `.nvmrc` selects
+22.23.3. GitHub Verify runs clean installs, dependency-tree validation, lint,
+types, tests, the full production build, and production HTTP smoke checks on
+Node 22.23.3 and 24.21.0. The default Turbopack build and explicit Webpack build
+were both checked locally.
+
+No database schema change is required by this release. Existing atomic request
+and photo-attachment migration contracts and mocked persistence tests pass.
+No live database migration was applied: this checkout has no configured
+Supabase connection. Persistent customer submissions and staff workflows remain
+dependent on the production Supabase configuration described above; public-site
+release checks do not claim those unconfigured workflows are operational.
+
+Run `node scripts/smoke-check.mjs https://mobitron.in` after deployment. It
+checks all authored public routes plus core pages, a representative repair SEO
+page, anonymous API rejection, staff login redirects, sitemap exclusions, and
+404 handling. The check is read-only and creates no production customer records.

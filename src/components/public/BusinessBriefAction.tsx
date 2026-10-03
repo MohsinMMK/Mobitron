@@ -1,5 +1,7 @@
 "use client";
 
+import { siteConfig } from "@/lib/site-config";
+
 import { Check, Clipboard } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -58,14 +60,27 @@ export function BusinessBriefAction() {
         {copyState === "copied"
           ? "Paste it into your preferred message and fill in the details."
           : copyState === "error"
-            ? "Copy is unavailable in this browser."
-            : "A short checklist, ready to fill in."}
+            ? "Copy is unavailable in this browser. Open the checklist below and copy it manually."
+            : "Copy the checklist, then fill in your project details."}
       </p>
+      <a
+        className="business-brief-email"
+        href={`mailto:${siteConfig.email}?subject=${encodeURIComponent("Business technology enquiry")}&body=${encodeURIComponent(businessBriefTemplate)}`}
+      >
+        Email project requirements
+      </a>
+      <p className="business-brief-note">
+        Opens an email draft for you to complete and send to {siteConfig.email}.
+      </p>
+      <details className="business-brief-preview">
+        <summary>View the project checklist</summary>
+        <pre>{businessBriefTemplate}</pre>
+      </details>
       <span className="sr-only" role="status" aria-live="polite">
         {copyState === "copied"
           ? "Project brief copied. Paste it into your preferred message and fill in the details."
           : copyState === "error"
-            ? "Copy is unavailable in this browser."
+            ? "Copy is unavailable in this browser. Open the checklist below and copy it manually."
             : ""}
       </span>
     </div>
