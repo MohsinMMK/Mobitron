@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Hairline's upstream kernel is vendored unchanged and hash-validated.
+    "design/hairline/kernel.js",
   ]),
 ]);
 

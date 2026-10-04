@@ -148,3 +148,16 @@ Run `node scripts/smoke-check.mjs https://mobitron.in` after deployment. It
 checks all authored public routes plus core pages, a representative repair SEO
 page, anonymous API rejection, staff login redirects, sitemap exclusions, and
 404 handling. The check is read-only and creates no production customer records.
+
+## Public design release
+
+`npm run build` regenerates the sandboxed Hairline illustrations from the
+versioned sources and MIT-licensed kernel in `design/hairline/` before the
+verified Webpack build. CI rejects any difference between those sources and
+the committed public illustrations. The unused React Hairline dependency was
+removed; GSAP drives the shared public-page motion.
+
+Local visual review captures and standalone Hairline validation outputs remain
+available in the checkout but are ignored by Git. Figure sources, production
+HTML, licenses, and design documentation are retained in the release. No new
+environment variables or database migrations are required.

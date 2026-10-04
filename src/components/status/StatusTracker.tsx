@@ -4,7 +4,6 @@ import { Clock3, RefreshCw, ShieldCheck, Wrench } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 
-import { Logo } from "@/components/brand/Logo";
 import { CustomerRepairController } from "@/components/public/CustomerRepairController";
 import type { CustomerStatusView, LeadStatus } from "@/lib/types";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
@@ -142,18 +141,17 @@ export function StatusTracker({
         aria-label="Repair status refresh"
         aria-live="polite"
       />
-      <header className="border-b border-[#dddddd] bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-          <Logo />
+      <div className="border-b border-[#dddddd] bg-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-end px-4 py-4 sm:px-6">
           <button
-            className="inline-flex min-h-11 items-center rounded-xl border border-[#dddddd] px-4 py-2 text-sm font-medium transition-colors hover:bg-[#f8fafc] focus-visible:ring-4 focus-visible:ring-[#1b61c9]/20"
+            className="site-secondary-button"
             type="button"
             onClick={openRepair}
           >
             New request
           </button>
         </div>
-      </header>
+      </div>
       <section className="mx-auto max-w-5xl px-4 py-20 sm:px-6">
         {!statusView ? (
           <div className="rounded-xl border border-[#dddddd] bg-white p-10 text-center">
@@ -170,7 +168,7 @@ export function StatusTracker({
                 <ShieldCheck className="size-7 text-[#1b61c9]" aria-hidden="true" />
                 <button
                   type="button"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#dddddd] px-3 text-sm font-medium transition-colors hover:bg-[#f8fafc] focus-visible:ring-4 focus-visible:ring-[#1b61c9]/20 disabled:cursor-wait disabled:opacity-60"
+                  className="site-secondary-button"
                   onClick={refreshStatus}
                   disabled={refreshing || acceptingQuote || confirmingQuote}
                   aria-busy={refreshing}
@@ -198,7 +196,7 @@ export function StatusTracker({
                   {!confirmingQuote ? (
                     <button
                       ref={approveQuoteButtonRef}
-                      className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#181d26] px-4 text-sm font-medium text-white transition-transform active:scale-[0.985]"
+                      className="site-primary-button mt-4 w-full"
                       type="button"
                       onClick={() => setConfirmingQuote(true)}
                       disabled={refreshing}
@@ -220,7 +218,7 @@ export function StatusTracker({
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <button
                           type="button"
-                          className="min-h-11 rounded-xl border border-[#dddddd] px-3 text-sm font-medium"
+                          className="site-secondary-button"
                           onClick={cancelQuoteConfirmation}
                           disabled={acceptingQuote || refreshing}
                         >
@@ -229,7 +227,7 @@ export function StatusTracker({
                         <button
                           ref={confirmQuoteButtonRef}
                           type="button"
-                          className="min-h-11 rounded-xl bg-[#181d26] px-3 text-sm font-medium text-white disabled:bg-[#9297a0]"
+                          className="site-primary-button"
                           onClick={() => void acceptQuote()}
                           disabled={acceptingQuote || refreshing}
                           aria-busy={acceptingQuote}

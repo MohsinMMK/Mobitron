@@ -43,8 +43,7 @@ describe("CustomerRepairController", () => {
       "bg-[#181d26]",
     );
     expect(screen.getByTestId("customer-bottom-action")).toHaveClass(
-      "bg-[#181d26]",
-      "rounded-xl",
+      "site-primary-button",
     );
     expect(screen.getByText("iPhone 15 screen repair")).toBeInTheDocument();
     expect(screen.getByText("Quote before work")).toBeInTheDocument();

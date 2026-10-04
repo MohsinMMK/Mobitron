@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -19,6 +20,19 @@ vi.mock("next/navigation", () => ({
 describe("CustomerShell", () => {
   beforeEach(() => {
     navigationState.pathname = "/";
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: vi.fn((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
     Object.defineProperty(window, "scrollY", {
       configurable: true,
       value: 0,
@@ -37,19 +51,108 @@ describe("CustomerShell", () => {
       expect(
         screen.queryByTestId("signal-particle-field"),
       ).not.toBeInTheDocument();
-      const sectionLinks = within(
-        screen.getByRole("navigation", { name: "Website sections" }),
-      ).getAllByRole("link", { hidden: true });
-      expect(sectionLinks.map((link) => link.getAttribute("href"))).toEqual([
-        "/about",
-        "/blog",
-        "/faq",
-        "/resources",
-        "/support",
-        "/contact",
-      ]);
     },
   );
+
+  it("limits the header to four sections and a shared contact label/arrow destination", () => {
+    navigationState.pathname = "/contact";
+    render(
+      <CustomerShell>
+        <main>Contact page</main>
+      </CustomerShell>,
+    );
+    const header = screen.getByRole("banner");
+    const primaryNavigation = within(header).getByRole("navigation", {
+      name: "Primary navigation",
+    });
+    expect(
+      within(primaryNavigation)
+        .getAllByRole("link")
+        .map((link) => link.textContent),
+    ).toEqual(["Shop", "Services", "Business", "About"]);
+    const contact = within(header).getByRole("link", {
+      name: "Contact",
+    });
+    expect(contact).toHaveAttribute("href", "/contact");
+    expect(contact).toHaveAttribute("aria-current", "page");
+    expect(contact.querySelector(".site-header-contact-arrow")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+    expect(within(header).queryByText("Explore")).not.toBeInTheDocument();
+    expect(
+      within(header).queryByRole("link", { name: "Blog" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(header).queryByRole("link", { name: "Track" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["/shop", "Shop", "page"],
+    ["/services/phone", "Services", "page"],
+    ["/track", "Services", "location"],
+    ["/status/example", "Services", "location"],
+    ["/doha/iphone-repair", "Services", "location"],
+    ["/business", "Business", "page"],
+    ["/company", "About", "location"],
+    ["/contact", "Contact", "page"],
+  ])("marks the owning header section on %s", (pathname, label, current) => {
+    navigationState.pathname = pathname;
+    render(<CustomerShell><main>Public page</main></CustomerShell>);
+    const header = screen.getByRole("banner");
+    const selectedLink = within(header).getByRole("link", { name: label });
+    expect(selectedLink).toHaveAttribute("aria-current", current);
+    expect(selectedLink.querySelector(".site-nav-current-dot")).toHaveAttribute("aria-hidden", "true");
+    expect(header.querySelectorAll(".site-nav-current-dot")).toHaveLength(5);
+    expect(header.querySelectorAll("a[aria-current] .site-nav-current-dot")).toHaveLength(1);
+  });
+
+  it("opens the complete menu, supports Escape, and restores trigger focus", async () => {
+    render(
+      <CustomerShell>
+        <main>Home page</main>
+      </CustomerShell>,
+    );
+    const trigger = screen.getByRole("button", {
+      name: "Open navigation menu",
+    });
+    act(() => trigger.focus());
+    fireEvent.click(trigger);
+    const menu = await screen.findByRole("dialog", { name: "Navigation menu" });
+    const menuNavigation = within(menu).getByRole("navigation", {
+      name: "Menu navigation",
+    });
+    expect(
+      within(menuNavigation)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/shop", "/services", "/business", "/about", "/contact"]);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    fireEvent.keyDown(menu, { key: "Escape" });
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it("closes the menu when its Contact destination is selected", async () => {
+    render(
+      <CustomerShell>
+        <main>Home page</main>
+      </CustomerShell>,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Open navigation menu" }),
+    );
+    const menu = await screen.findByRole("dialog", { name: "Navigation menu" });
+    const contact = within(menu).getByRole("link", { name: "Contact" });
+    expect(contact).toHaveAttribute("href", "/contact");
+    fireEvent.click(contact);
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+  });
 
   it("keeps the home header over the hero and frosts navigation after scrolling", async () => {
     const { container } = render(
@@ -115,9 +218,11 @@ describe("CustomerShell", () => {
     screen.getAllByRole("link", { name: "Business" }).forEach((link) => {
       expect(link).toHaveAttribute("href", "/business");
     });
-    screen.getAllByRole("link", { name: "Track" }).forEach((link) => {
-      expect(link).toHaveAttribute("href", "/track");
-    });
+    const dock = screen.getByRole("navigation", { name: /mobile customer/i });
+    expect(within(dock).getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "Home", "Shop", "Repair", "Business",
+    ]);
+    expect(within(dock).queryByRole("link", { name: "Track" })).not.toBeInTheDocument();
     expect(
       screen.getByRole("navigation", { name: /mobile customer/i }),
     ).toBeInTheDocument();
@@ -184,7 +289,7 @@ describe("CustomerShell", () => {
     );
   });
 
-  it("uses a focused booking header without the mobile tab bar", () => {
+  it("uses the shared navigation on booking without the mobile tab bar", () => {
     navigationState.pathname = "/book";
 
     render(
@@ -193,10 +298,11 @@ describe("CustomerShell", () => {
       </CustomerShell>,
     );
 
-    expect(screen.getByRole("link", { name: "Close" })).toHaveAttribute(
-      "href",
-      "/services",
-    );
+    const header = screen.getByRole("banner");
+    const navigation = within(header).getByRole("navigation", { name: "Primary navigation" });
+    expect(within(navigation).getByRole("link", { name: "Services" })).toHaveAttribute("aria-current", "location");
+    expect(within(header).getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
+    expect(within(header).getByRole("button", { name: "Open navigation menu" })).toBeInTheDocument();
     expect(
       screen.queryByRole("navigation", { name: /mobile customer/i }),
     ).not.toBeInTheDocument();
@@ -222,12 +328,64 @@ describe("CustomerShell", () => {
     );
   });
 
+  it("hides on downward scroll, ignores jitter, and reveals on upward scroll or at the top", async () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: 5000 });
+    render(<CustomerShell><main>Public page</main></CustomerShell>);
+    const dock = screen.getByRole("navigation", { name: /mobile customer/i });
+    async function scrollToPosition(position: number) {
+      Object.defineProperty(window, "scrollY", { configurable: true, value: position });
+      await act(async () => {
+        fireEvent.scroll(window);
+        await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+      });
+    }
+    await scrollToPosition(180);
+    expect(dock).toHaveAttribute("data-hidden", "true");
+    expect(dock).toHaveAttribute("inert");
+    expect(dock).toHaveAttribute("aria-hidden", "true");
+    await scrollToPosition(176);
+    expect(dock).toHaveAttribute("data-hidden", "true");
+    await scrollToPosition(160);
+    expect(dock).toHaveAttribute("data-hidden", "false");
+    expect(dock).not.toHaveAttribute("inert");
+    expect(dock).not.toHaveAttribute("aria-hidden");
+    await scrollToPosition(240);
+    expect(dock).toHaveAttribute("data-hidden", "true");
+    await scrollToPosition(0);
+    expect(dock).toHaveAttribute("data-hidden", "false");
+  });
+
+  it("reveals the dock for keyboard access and resets visibility on route changes", async () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, value: 5000 });
+    const { rerender } = render(<CustomerShell><main>Public page</main></CustomerShell>);
+    const dock = screen.getByRole("navigation", { name: /mobile customer/i });
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 180 });
+    fireEvent.scroll(window);
+    await waitFor(() => expect(dock).toHaveAttribute("data-hidden", "true"));
+    fireEvent.keyDown(window, { key: "Tab" });
+    expect(dock).toHaveAttribute("data-hidden", "false");
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 320 });
+    fireEvent.scroll(window);
+    await waitFor(() => expect(dock).toHaveAttribute("data-hidden", "true"));
+    navigationState.pathname = "/shop";
+    rerender(<CustomerShell><main>Shop page</main></CustomerShell>);
+    expect(dock).toHaveAttribute("data-hidden", "false");
+  });
+
   it("respects reduced motion when the active mobile tab returns to content", () => {
     navigationState.pathname = "/services";
     const scrollIntoView = vi.fn();
     Object.defineProperty(window, "matchMedia", {
       configurable: true,
-      value: vi.fn().mockReturnValue({ matches: true }),
+      value: vi
+        .fn()
+        .mockReturnValue({
+          matches: true,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }),
     });
     Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
       configurable: true,

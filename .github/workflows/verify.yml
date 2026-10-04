@@ -29,6 +29,8 @@ jobs:
       - run: npm ls --all
       - run: npm run check
       - run: npm run build
+      - name: Ensure published illustrations match their source
+        run: git diff --exit-code -- public/mobitron/figures
       - name: Check production routes and access guards
         run: |
           npm start -- --port 3005 > /tmp/mobitron-start.log 2>&1 &

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree, Geist_Mono } from "next/font/google";
+import { Figtree, Geist_Mono, Orbitron } from "next/font/google";
 
 import { getSiteUrl, siteConfig } from "@/lib/site-config";
 
@@ -8,6 +8,13 @@ import "./globals.css";
 const figtree = Figtree({
   variable: "--font-figtree",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const orbitron = Orbitron({
+  variable: "--font-orbitron",
+  subsets: ["latin"],
+  weight: "500",
   display: "swap",
 });
 
@@ -47,7 +54,7 @@ export default function RootLayout({
       lang="en"
       data-theme="dark"
       data-scroll-behavior="smooth"
-      className={`dark h-full antialiased ${figtree.variable} ${geistMono.variable}`}
+      className={`dark h-full antialiased ${figtree.variable} ${geistMono.variable} ${orbitron.variable}`}
       style={{ colorScheme: "dark" }}
     >
       <body className="flex min-h-full flex-col">{children}</body>

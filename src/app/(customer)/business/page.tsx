@@ -1,7 +1,7 @@
 import { ExploreTopics } from "@/components/public/ContentPages";
+import { PublicIllustratedHero } from "@/components/public/PublicIllustratedHero";
 import { ArrowUpRight, Boxes, ClipboardList, Network, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 
 import { BusinessBriefAction } from "@/components/public/BusinessBriefAction";
 
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 
 const capabilities = [
   { title: "Procurement", detail: "Laptops, desktops, IT equipment, and accessories sourced to your brief.", icon: Boxes },
+  { title: "Bulk orders & packing", detail: "Mobiles, chargers, and accessories in quantity. Discuss packing and delivery requirements with our team.", icon: Boxes },
   { title: "Project contracting", detail: "Scope, quantities, terms, and milestones.", icon: ClipboardList },
   { title: "Deployment", detail: "Workstation preparation, user configuration, approved software, and handover.", icon: Network },
   { title: "Maintenance", detail: "Repair coordination, office upgrades, peripheral replacement, and ongoing assistance by agreed scope.", icon: ShieldCheck },
@@ -23,39 +24,18 @@ const projectSteps = ["Discover", "Scope", "Proposal", "Deploy"] as const;
 export default function BusinessPage() {
   return (
     <main data-page-intro className="site-page">
-      <section className="site-integrated-hero site-subpage-hero" data-signal-surface>
-        <Image
-          src="/mobitron/business-deployment-neutral.png"
-          alt="Business devices prepared for a company deployment in Doha"
-          fill
-          priority
-          sizes="100vw"
-          className="site-subpage-hero-media object-center"
-        />
-        <div className="site-subpage-hero-scrim" aria-hidden="true" />
-        <div className="site-subpage-hero-content">
-          <div>
-            <p className="site-hero-label">
-              Business / Doha
-            </p>
-            <h1 className="site-subpage-hero-title mt-6">
-              Business technology,<br />{" "}clearly delivered.
-            </h1>
-          </div>
-
-          <div className="site-subpage-hero-support">
-            <p className="site-subpage-hero-copy">
-              Procurement, deployment, and support.
-            </p>
-            <a href="#business-capabilities" className="mobitron-hero-action is-primary">
-              <span>Explore services</span>
-              <span className="mobitron-hero-action-icon" aria-hidden="true">
-                <ArrowUpRight className="size-[18px]" />
-              </span>
-            </a>
-          </div>
-        </div>
-      </section>
+      <PublicIllustratedHero
+        path="Business"
+        title="Business technology, clearly delivered."
+      >
+        <a href="#business-capabilities" className="mobitron-hero-action is-primary">
+          <span>View services</span>
+          <span className="mobitron-hero-action-icon" aria-hidden="true">
+            <ArrowUpRight className="size-[18px]" />
+          </span>
+        </a>
+      </PublicIllustratedHero>
+      <div className="site-page-canvas">
 
       <section id="business-capabilities" className="scroll-mt-28 py-16 sm:py-24" aria-labelledby="business-capabilities-title">
         <div className="site-frame">
@@ -105,6 +85,7 @@ export default function BusinessPage() {
         </div>
       </section>
       <ExploreTopics group="Business" />
+      </div>
     </main>
   );
 }

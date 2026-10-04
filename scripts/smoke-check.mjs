@@ -29,6 +29,14 @@ const routes = [
   "/doha/mobile/apple/iphone-17/screen-repair",
   ...pages.map((page) => `/${page.path}`),
 ];
+const heroFigures = new Map([
+  ["/", "device-workbench"],
+  ["/shop", "device-workbench"],
+  ["/services", "repair-workstation"],
+  ["/business", "business-dispatch"],
+  ["/about", "device-workbench"],
+  ["/contact", "message-tray"],
+]);
 /** @param {string} path */
 async function responseFor(path) {
   return fetch(new URL(path, baseUrl), {
@@ -48,6 +56,28 @@ for (const route of routes) {
   if (!["/robots.txt", "/sitemap.xml"].includes(route)) {
     assert.match(body, /<main[ >]/, `${route}: missing main content`);
   }
+  const heroFigure = heroFigures.get(route);
+  if (heroFigure) {
+    assert.ok(
+      body.includes(`/mobitron/figures/${heroFigure}.html?surface=hero`),
+      `${route}: missing current hero illustration`,
+    );
+  }
+  if (route === "/contact") {
+    for (const number of ["97471517671", "97471517672"]) {
+      assert.ok(body.includes(`https://wa.me/${number}`), `Missing WhatsApp link: ${number}`);
+    }
+  }
+}
+for (const figure of [
+  ...new Set(heroFigures.values()),
+  "connected-workbench", "device-showroom", "repair-bench", "business-kit",
+]) {
+  const assetPath = `/mobitron/figures/${figure}.html`;
+  const response = await responseFor(assetPath);
+  assert.equal(response.status, 200, `${assetPath}: missing illustration`);
+  const expected = await readFile(new URL(`../public${assetPath}`, import.meta.url), "utf8");
+  assert.equal(await response.text(), expected, `${assetPath}: deployed asset differs from this release`);
 }
 for (const route of ["/api/admin/requests", "/api/technician/requests"]) {
   const response = await responseFor(route);
@@ -77,5 +107,5 @@ assert.ok(
 const missing = await responseFor("/mobitron-page-that-does-not-exist");
 assert.equal(missing.status, 404, "Unknown pages must return 404");
 console.log(
-  `PASS: ${routes.length} public routes, protected API/page guards, sitemap privacy, and unknown-page handling on ${baseUrl.origin}`,
+  `PASS: ${routes.length} public routes, current hero assets, WhatsApp links, protected API/page guards, sitemap privacy, and unknown-page handling on ${baseUrl.origin}`,
 );

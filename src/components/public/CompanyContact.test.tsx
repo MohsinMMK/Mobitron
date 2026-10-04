@@ -13,6 +13,8 @@ describe("company profile contact information", () => {
     expect(
       screen.getByRole("link", { name: /Additional contact/ }),
     ).toHaveAttribute("href", "tel:+97471517672");
+    expect(screen.getByRole("link", { name: /WhatsApp \+974 71517671/ })).toHaveAttribute("href", "https://wa.me/97471517671");
+    expect(screen.getByRole("link", { name: /WhatsApp \+974 71517672/ })).toHaveAttribute("href", "https://wa.me/97471517672");
     expect(
       screen.getByRole("link", { name: /Email your enquiry/ }),
     ).toHaveAttribute("href", "mailto:Hello@mobitron.in");

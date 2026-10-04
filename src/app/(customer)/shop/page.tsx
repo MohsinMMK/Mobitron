@@ -1,4 +1,5 @@
 import { ExploreTopics } from "@/components/public/ContentPages";
+import { PublicIllustratedHero } from "@/components/public/PublicIllustratedHero";
 import {
   ArrowDown,
   ArrowRight,
@@ -10,7 +11,6 @@ import {
   Smartphone,
 } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 import { ShopSectionNav } from "@/components/public/ShopSectionNav";
@@ -63,37 +63,19 @@ const catalogueSections = [
 export default function ShopPage() {
   return (
     <main data-page-intro className="site-page">
-      <section className="site-integrated-hero site-subpage-hero" data-signal-surface>
-        <Image
-          src="/mobitron/shop-devices-neutral.png"
-          alt="Premium phones and devices arranged for the Mobitron catalogue"
-          fill
-          priority
-          sizes="100vw"
-          className="site-subpage-hero-media object-center"
-        />
-        <div className="site-subpage-hero-scrim" aria-hidden="true" />
-        <div className="site-subpage-hero-content">
-          <div>
-            <p className="site-hero-label">
-              Shop / Doha
-            </p>
-            <h1 className="site-subpage-hero-title mt-6">
-              Find your next device.
-            </h1>
-          </div>
-
-          <div className="site-subpage-hero-support">
-            <p className="site-subpage-hero-copy">
-              New, checked pre-owned, and accessories.
-            </p>
-            <Link href="#shop-sections" className="mobitron-dark-outline-button">
-              Browse categories
-              <ArrowDown className="size-4" aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <PublicIllustratedHero
+        path="Shop"
+        title="Find your next device."
+        description="New, checked pre-owned, and accessories."
+      >
+        <Link href="#shop-sections" className="mobitron-hero-action is-primary">
+          <span>Browse shop</span>
+          <span className="mobitron-hero-action-icon" aria-hidden="true">
+            <ArrowDown className="size-4" />
+          </span>
+        </Link>
+      </PublicIllustratedHero>
+      <div className="site-page-canvas">
 
       <div id="shop-sections" className="scroll-mt-20">
         <ShopSectionNav
@@ -159,6 +141,7 @@ export default function ShopPage() {
       </section>
       <section className="content-topic-section"><div className="site-frame"><h2 className="site-section-heading">More from Mobitron.</h2><p className="site-body-copy mt-5">Our wider trading categories include perfumes and cosmetics. Ask the team about products and availability.</p><div className="content-topic-links"><Link href="/shop/perfumes">Perfumes<ArrowRight size={18} aria-hidden="true" /></Link><Link href="/shop/cosmetics">Cosmetics<ArrowRight size={18} aria-hidden="true" /></Link></div></div></section>
       <ExploreTopics group="Shop" />
+      </div>
     </main>
   );
 }

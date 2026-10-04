@@ -1,7 +1,9 @@
 import { CompanyContact } from "@/components/public/CompanyContact";
+import { PublicIllustratedHero } from "./PublicIllustratedHero";
+import { siteConfig } from "@/lib/site-config";
 import { getNextStep, resourceStartingPoints } from "@/lib/public-journeys";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { BusinessBriefAction } from "@/components/public/BusinessBriefAction";
 import { ResourceDirectory } from "@/components/public/ResourceDirectory";
 import {
@@ -49,19 +51,21 @@ export function ContentHub({
   return (
     <main className="site-page content-page">
       <div className="site-frame">
-        <ContentBreadcrumb
-          title={
-            path === "resources"
-              ? "Help & guides"
-              : path === "blog"
-                ? "Blog"
-                : title.replace(/\.$/, "")
-          }
-        />
-        <header className="content-intro">
-          <h1>{title}</h1>
-          <p>{summary}</p>
-        </header>
+        <div className="content-opening">
+          <ContentBreadcrumb
+            title={
+              path === "resources"
+                ? "Help & guides"
+                : path === "blog"
+                  ? "Blog"
+                  : title.replace(/\.$/, "")
+            }
+          />
+          <header className="content-intro">
+            <h1>{title}</h1>
+            <p>{summary}</p>
+          </header>
+        </div>
         {path === "resources" && (
           <>
             <nav
@@ -93,32 +97,41 @@ export function ContentHub({
   );
 }
 export function ContentArticle({ page }: { page: PublicPage }) {
+  const isContact = page.path === "contact";
   const parent = contentParent(page);
   const nextStep = getNextStep(page);
   return (
-    <main className="site-page content-page">
-      <div className="site-frame">
-        <ContentBreadcrumb title={page.title} parent={parent} />
-        <header className="content-intro">
-          <h1>{page.title}</h1>
-          <p>{page.summary}</p>
-          {page.group === "Blog" && (
-            <p className="content-reading-time">
-              {Math.max(
-                1,
-                Math.ceil(
-                  (
-                    page.summary +
-                    page.sections
-                      .flatMap((section) => section.paragraphs)
-                      .join(" ")
-                  ).split(/\s+/).length / 200,
-                ),
-              )}{" "}
-              minute read · Mobitron Blog
-            </p>
-          )}
-        </header>
+    <main className={`site-page content-page${isContact ? " site-illustrated-page" : ""}`}>
+      {isContact && <PublicIllustratedHero path="Contact" title={page.title}>
+        <a href={siteConfig.phoneHref} className="mobitron-hero-action is-primary">
+          <span>Call Mobitron</span>
+          <span className="mobitron-hero-action-icon" aria-hidden="true"><ArrowUpRight size={18} /></span>
+        </a>
+      </PublicIllustratedHero>}
+      <div className={`site-frame${isContact ? " site-page-canvas" : ""}`}>
+        {!isContact && <div className="content-opening">
+          <ContentBreadcrumb title={page.title} parent={parent} />
+          <header className="content-intro">
+            <h1>{page.title}</h1>
+            <p>{page.summary}</p>
+            {page.group === "Blog" && (
+              <p className="content-reading-time">
+                {Math.max(
+                  1,
+                  Math.ceil(
+                    (
+                      page.summary +
+                      page.sections
+                        .flatMap((section) => section.paragraphs)
+                        .join(" ")
+                    ).split(/\s+/).length / 200,
+                  ),
+                )}{" "}
+                minute read · Mobitron Blog
+              </p>
+            )}
+          </header>
+        </div>}
         <div
           className={`content-reading-grid${page.path === "contact" ? " is-contact" : ""}`}
         >
@@ -139,6 +152,7 @@ export function ContentArticle({ page }: { page: PublicPage }) {
             )}
           </aside>
           <article className="content-article">
+            {isContact && <p>{page.summary}</p>}
             {page.path === "contact" && <CompanyContact />}
             {["contact", "support"].includes(page.path) && (
               <nav
@@ -223,15 +237,17 @@ export function VisitorSitemap() {
   return (
     <main className="site-page content-page">
       <div className="site-frame">
-        <ContentBreadcrumb title="Sitemap" />
-        <header className="content-intro">
-          <h1>Every path, in one place.</h1>
-          <p>
-            Browse every public section of the website. Company information,
-            customer help, FAQs, guides, and blog articles each have their own
-            home.
-          </p>
-        </header>
+        <div className="content-opening">
+          <ContentBreadcrumb title="Sitemap" />
+          <header className="content-intro">
+            <h1>Every path, in one place.</h1>
+            <p>
+              Browse every public section of the website. Company information,
+              customer help, FAQs, guides, and blog articles each have their own
+              home.
+            </p>
+          </header>
+        </div>
         <div className="visitor-sitemap">
           {contentGroups.map((group) => (
             <section key={group}>
@@ -281,10 +297,6 @@ export function HomeResources() {
             <br />
             Useful answers.
           </h2>
-          <p className="site-body-copy">
-            Understand the details before you buy, approve a repair, or plan a
-            rollout.
-          </p>
         </div>
         <div className="content-home-links">
           {[

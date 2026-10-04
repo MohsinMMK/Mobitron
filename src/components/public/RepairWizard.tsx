@@ -373,7 +373,7 @@ export function RepairWizard({
         .join(" · ")
     : "";
   const primaryButtonClass =
-    "bg-[#181d26] hover:bg-[#0d1218] disabled:bg-[#9297a0]";
+    "site-primary-button";
 
   useEffect(() => {
     const storedDraft = readDraft(sourcePath, initialValuesRef.current);
@@ -662,14 +662,14 @@ export function RepairWizard({
           ) : null}
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
             <Link
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#181d26] px-4 text-sm font-medium text-white transition hover:bg-[#0d1218]"
+              className="site-primary-button"
               href={`/status/${createdRequest.statusToken}`}
             >
               Track repair
               <ChevronRight className="size-4" aria-hidden="true" />
             </Link>
             <button
-              className="h-11 rounded-xl border border-[#dddddd] px-4 text-sm font-medium text-[#181d26] transition hover:bg-[#f8fafc]"
+              className="site-secondary-button"
               type="button"
               onClick={() => {
                 setCreatedRequest(null);
@@ -729,7 +729,7 @@ export function RepairWizard({
               <div className="mb-6 flex flex-col gap-3 rounded-md border border-[#dddddd] bg-white px-3 py-3 text-sm text-[#333840] sm:flex-row sm:items-center sm:justify-between" role="status">
                 <span>Saved draft restored.</span>
                 <button
-                  className="inline-flex h-9 items-center justify-center rounded-md border border-[#dddddd] px-3 text-sm font-medium text-[#181d26]"
+                  className="site-secondary-button"
                   type="button"
                   onClick={resetWizard}
                 >
@@ -1141,7 +1141,7 @@ export function RepairWizard({
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center justify-between gap-3 sm:ml-auto sm:justify-end">
               <button
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-[#dddddd] bg-white px-4 text-sm font-medium text-[#181d26] transition hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:opacity-40"
+                className="site-secondary-button disabled:cursor-not-allowed disabled:opacity-40"
                 type="button"
                 disabled={step === 0}
                 onClick={back}

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { PublicIllustratedHero } from "./PublicIllustratedHero";
 import { ContentBreadcrumb } from "./ContentPages";
 import { CompanyContact } from "./CompanyContact";
 import { publicPages, type PublicPage } from "@/lib/public-content";
@@ -29,26 +30,35 @@ function PageSections({ page }: { page: PublicPage }) {
 export function IdentityPage({ page }: { page: PublicPage }) {
   const isFaq = page.path === "faq";
   const isSupport = page.path === "support";
+  const isAbout = page.path === "about";
   const title = isSupport ? "Customer help" : page.title;
   const supportPages = publicPages.filter(
     (item) => item.group === "Help" && item.path.startsWith("help/"),
   );
   return (
     <main
-      className={`site-page content-page identity-page ${isFaq ? "faq-page" : isSupport ? "support-page" : "about-page"}`}
+      className={`site-page content-page identity-page ${isFaq ? "faq-page" : isSupport ? "support-page" : "about-page"}${isAbout ? " site-illustrated-page" : ""}`}
     >
-      <div className="site-frame">
-        <ContentBreadcrumb title={title} />
-        <header className="content-intro">
-          <h1>{title}</h1>
-          <p>
-            {isFaq
-              ? "Quick answers about booking, quotes, tracking, purchases, and business enquiries."
-              : isSupport
-                ? "Follow an existing repair, understand your quote, or get in touch with Mobitron."
-                : page.summary}
-          </p>
-        </header>
+      {isAbout && <PublicIllustratedHero path="About" title={title}>
+        <Link href="/contact" className="mobitron-hero-action is-primary">
+          <span>Contact Mobitron</span>
+          <span className="mobitron-hero-action-icon" aria-hidden="true"><ArrowUpRight size={18} /></span>
+        </Link>
+      </PublicIllustratedHero>}
+      <div className={`site-frame${isAbout ? " site-page-canvas" : ""}`}>
+        {!isAbout && <div className="content-opening">
+          <ContentBreadcrumb title={title} />
+          <header className="content-intro">
+            <h1>{title}</h1>
+            <p>
+              {isFaq
+                ? "Quick answers about booking, quotes, tracking, purchases, and business enquiries."
+                : isSupport
+                  ? "Follow an existing repair, understand your quote, or get in touch with Mobitron."
+                  : page.summary}
+            </p>
+          </header>
+        </div>}
         {isFaq ? (
           <>
             <div className="faq-answers">
@@ -127,6 +137,7 @@ export function IdentityPage({ page }: { page: PublicPage }) {
         ) : (
           <>
             <div className="about-story content-article">
+              {isAbout && <p>{page.summary}</p>}
               <PageSections page={page} />
             </div>
             <nav className="about-paths" aria-label="Discover Mobitron">
@@ -194,14 +205,16 @@ export function BlogIndex({ pages }: { pages: PublicPage[] }) {
   return (
     <main className="site-page content-page blog-page">
       <div className="site-frame">
-        <ContentBreadcrumb title="Blog" />
-        <header className="content-intro">
-          <h1>The Mobitron Blog</h1>
-          <p>
-            Perspectives on devices, software, and everyday technology
-            decisions.
-          </p>
-        </header>
+        <div className="content-opening">
+          <ContentBreadcrumb title="Blog" />
+          <header className="content-intro">
+            <h1>The Mobitron Blog</h1>
+            <p>
+              Perspectives on devices, software, and everyday technology
+              decisions.
+            </p>
+          </header>
+        </div>
         {featured && (
           <article className="blog-feature">
             <h2>

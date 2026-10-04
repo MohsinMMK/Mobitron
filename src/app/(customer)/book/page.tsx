@@ -99,7 +99,7 @@ export default async function BookPage({
     .join("|");
 
   return (
-    <main className="h-[calc(100dvh-4.5rem)] overflow-hidden bg-[var(--site-bg)]">
+    <main className="customer-booking-surface h-[calc(100dvh-4.5rem)] lg:h-[calc(100dvh-5.5rem)] overflow-hidden bg-[var(--site-bg)]">
       <div
         className="mx-auto h-full max-w-5xl px-0 py-0 sm:px-6 sm:py-8"
         data-page-intro

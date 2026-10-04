@@ -1,0 +1,927 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-04T09:54:00.482866+00:00",
+  "title": "Design System: Mobitron",
+  "extensions": {
+    "colorMeta": {
+      "site-bg": {
+        "role": "neutral",
+        "displayName": "Site Bg",
+        "tonalRamp": [
+          "oklch(0.150 0.0027 248.0)",
+          "oklch(0.264 0.0027 248.0)",
+          "oklch(0.379 0.0027 248.0)",
+          "oklch(0.493 0.0027 248.0)",
+          "oklch(0.607 0.0027 248.0)",
+          "oklch(0.721 0.0027 248.0)",
+          "oklch(0.836 0.0027 248.0)",
+          "oklch(0.950 0.0027 248.0)"
+        ]
+      },
+      "site-surface": {
+        "role": "neutral",
+        "displayName": "Site Surface",
+        "tonalRamp": [
+          "oklch(0.150 0.0043 264.5)",
+          "oklch(0.264 0.0043 264.5)",
+          "oklch(0.379 0.0043 264.5)",
+          "oklch(0.493 0.0043 264.5)",
+          "oklch(0.607 0.0043 264.5)",
+          "oklch(0.721 0.0043 264.5)",
+          "oklch(0.836 0.0043 264.5)",
+          "oklch(0.950 0.0043 264.5)"
+        ]
+      },
+      "site-surface-strong": {
+        "role": "neutral",
+        "displayName": "Site Surface Strong",
+        "tonalRamp": [
+          "oklch(0.150 0.0041 264.5)",
+          "oklch(0.264 0.0041 264.5)",
+          "oklch(0.379 0.0041 264.5)",
+          "oklch(0.493 0.0041 264.5)",
+          "oklch(0.607 0.0041 264.5)",
+          "oklch(0.721 0.0041 264.5)",
+          "oklch(0.836 0.0041 264.5)",
+          "oklch(0.950 0.0041 264.5)"
+        ]
+      },
+      "site-ink": {
+        "role": "neutral",
+        "displayName": "Site Ink",
+        "tonalRamp": [
+          "oklch(0.150 0.0053 106.5)",
+          "oklch(0.264 0.0053 106.5)",
+          "oklch(0.379 0.0053 106.5)",
+          "oklch(0.493 0.0053 106.5)",
+          "oklch(0.607 0.0053 106.5)",
+          "oklch(0.721 0.0053 106.5)",
+          "oklch(0.836 0.0053 106.5)",
+          "oklch(0.950 0.0053 106.5)"
+        ]
+      },
+      "site-muted": {
+        "role": "neutral",
+        "displayName": "Site Muted",
+        "tonalRamp": [
+          "oklch(0.150 0.0057 95.1)",
+          "oklch(0.264 0.0057 95.1)",
+          "oklch(0.379 0.0057 95.1)",
+          "oklch(0.493 0.0057 95.1)",
+          "oklch(0.607 0.0057 95.1)",
+          "oklch(0.721 0.0057 95.1)",
+          "oklch(0.836 0.0057 95.1)",
+          "oklch(0.950 0.0057 95.1)"
+        ]
+      },
+      "site-line": {
+        "role": "neutral",
+        "displayName": "Site Line",
+        "tonalRamp": [
+          "oklch(0.150 0.0055 271.2)",
+          "oklch(0.264 0.0055 271.2)",
+          "oklch(0.379 0.0055 271.2)",
+          "oklch(0.493 0.0055 271.2)",
+          "oklch(0.607 0.0055 271.2)",
+          "oklch(0.721 0.0055 271.2)",
+          "oklch(0.836 0.0055 271.2)",
+          "oklch(0.950 0.0055 271.2)"
+        ]
+      },
+      "site-maroon": {
+        "role": "primary",
+        "displayName": "Site Maroon",
+        "tonalRamp": [
+          "oklch(0.150 0.1310 14.3)",
+          "oklch(0.264 0.1310 14.3)",
+          "oklch(0.379 0.1310 14.3)",
+          "oklch(0.493 0.1310 14.3)",
+          "oklch(0.607 0.1310 14.3)",
+          "oklch(0.721 0.1310 14.3)",
+          "oklch(0.836 0.1310 14.3)",
+          "oklch(0.950 0.1310 14.3)"
+        ]
+      },
+      "site-maroon-strong": {
+        "role": "primary",
+        "displayName": "Site Maroon Strong",
+        "tonalRamp": [
+          "oklch(0.150 0.1066 14.4)",
+          "oklch(0.264 0.1066 14.4)",
+          "oklch(0.379 0.1066 14.4)",
+          "oklch(0.493 0.1066 14.4)",
+          "oklch(0.607 0.1066 14.4)",
+          "oklch(0.721 0.1066 14.4)",
+          "oklch(0.836 0.1066 14.4)",
+          "oklch(0.950 0.1066 14.4)"
+        ]
+      },
+      "site-accent": {
+        "role": "primary",
+        "displayName": "Site Accent",
+        "tonalRamp": [
+          "oklch(0.150 0.1166 12.8)",
+          "oklch(0.264 0.1166 12.8)",
+          "oklch(0.379 0.1166 12.8)",
+          "oklch(0.493 0.1166 12.8)",
+          "oklch(0.607 0.1166 12.8)",
+          "oklch(0.721 0.1166 12.8)",
+          "oklch(0.836 0.1166 12.8)",
+          "oklch(0.950 0.1166 12.8)"
+        ]
+      },
+      "site-on-maroon": {
+        "role": "primary",
+        "displayName": "Site On Maroon",
+        "tonalRamp": [
+          "oklch(0.150 0.0000 89.9)",
+          "oklch(0.264 0.0000 89.9)",
+          "oklch(0.379 0.0000 89.9)",
+          "oklch(0.493 0.0000 89.9)",
+          "oklch(0.607 0.0000 89.9)",
+          "oklch(0.721 0.0000 89.9)",
+          "oklch(0.836 0.0000 89.9)",
+          "oklch(0.950 0.0000 89.9)"
+        ]
+      },
+      "site-focus": {
+        "role": "primary",
+        "displayName": "Site Focus",
+        "tonalRamp": [
+          "oklch(0.150 0.1158 9.6)",
+          "oklch(0.264 0.1158 9.6)",
+          "oklch(0.379 0.1158 9.6)",
+          "oklch(0.493 0.1158 9.6)",
+          "oklch(0.607 0.1158 9.6)",
+          "oklch(0.721 0.1158 9.6)",
+          "oklch(0.836 0.1158 9.6)",
+          "oklch(0.950 0.1158 9.6)"
+        ]
+      },
+      "site-focus-on-dark": {
+        "role": "primary",
+        "displayName": "Site Focus On Dark",
+        "tonalRamp": [
+          "oklch(0.150 0.0487 5.3)",
+          "oklch(0.264 0.0487 5.3)",
+          "oklch(0.379 0.0487 5.3)",
+          "oklch(0.493 0.0487 5.3)",
+          "oklch(0.607 0.0487 5.3)",
+          "oklch(0.721 0.0487 5.3)",
+          "oklch(0.836 0.0487 5.3)",
+          "oklch(0.950 0.0487 5.3)"
+        ]
+      },
+      "home-inset": {
+        "role": "neutral",
+        "displayName": "Home Inset",
+        "canonical": "rgb(253 251 249 / 46%)",
+        "tonalRamp": [
+          "oklch(0.150 0.0034 67.8 / 46%)",
+          "oklch(0.264 0.0034 67.8 / 46%)",
+          "oklch(0.379 0.0034 67.8 / 46%)",
+          "oklch(0.493 0.0034 67.8 / 46%)",
+          "oklch(0.607 0.0034 67.8 / 46%)",
+          "oklch(0.721 0.0034 67.8 / 46%)",
+          "oklch(0.836 0.0034 67.8 / 46%)",
+          "oklch(0.950 0.0034 67.8 / 46%)"
+        ]
+      },
+      "home-ink": {
+        "role": "neutral",
+        "displayName": "Home Ink",
+        "canonical": "#251c20",
+        "tonalRamp": [
+          "oklch(0.150 0.0158 349.9)",
+          "oklch(0.264 0.0158 349.9)",
+          "oklch(0.379 0.0158 349.9)",
+          "oklch(0.493 0.0158 349.9)",
+          "oklch(0.607 0.0158 349.9)",
+          "oklch(0.721 0.0158 349.9)",
+          "oklch(0.836 0.0158 349.9)",
+          "oklch(0.950 0.0158 349.9)"
+        ]
+      },
+      "home-muted": {
+        "role": "neutral",
+        "displayName": "Home Muted",
+        "canonical": "#5c414b",
+        "tonalRamp": [
+          "oklch(0.150 0.0403 355.0)",
+          "oklch(0.264 0.0403 355.0)",
+          "oklch(0.379 0.0403 355.0)",
+          "oklch(0.493 0.0403 355.0)",
+          "oklch(0.607 0.0403 355.0)",
+          "oklch(0.721 0.0403 355.0)",
+          "oklch(0.836 0.0403 355.0)",
+          "oklch(0.950 0.0403 355.0)"
+        ]
+      },
+      "home-line": {
+        "role": "neutral",
+        "displayName": "Home Line",
+        "canonical": "#c9aab5",
+        "tonalRamp": [
+          "oklch(0.150 0.0389 354.7)",
+          "oklch(0.264 0.0389 354.7)",
+          "oklch(0.379 0.0389 354.7)",
+          "oklch(0.493 0.0389 354.7)",
+          "oklch(0.607 0.0389 354.7)",
+          "oklch(0.721 0.0389 354.7)",
+          "oklch(0.836 0.0389 354.7)",
+          "oklch(0.950 0.0389 354.7)"
+        ]
+      },
+      "home-focus-active": {
+        "role": "primary",
+        "displayName": "Home Focus Active",
+        "tonalRamp": [
+          "oklch(0.150 0.0518 7.7)",
+          "oklch(0.264 0.0518 7.7)",
+          "oklch(0.379 0.0518 7.7)",
+          "oklch(0.493 0.0518 7.7)",
+          "oklch(0.607 0.0518 7.7)",
+          "oklch(0.721 0.0518 7.7)",
+          "oklch(0.836 0.0518 7.7)",
+          "oklch(0.950 0.0518 7.7)"
+        ]
+      },
+      "operational-primary": {
+        "role": "primary",
+        "displayName": "Operational Primary",
+        "tonalRamp": [
+          "oklch(0.150 0.013 107.4)",
+          "oklch(0.264 0.013 107.4)",
+          "oklch(0.379 0.013 107.4)",
+          "oklch(0.493 0.013 107.4)",
+          "oklch(0.607 0.013 107.4)",
+          "oklch(0.721 0.013 107.4)",
+          "oklch(0.836 0.013 107.4)",
+          "oklch(0.950 0.013 107.4)"
+        ]
+      },
+      "operational-primary-foreground": {
+        "role": "primary",
+        "displayName": "Operational Primary Foreground",
+        "tonalRamp": [
+          "oklch(0.150 0.003 106.5)",
+          "oklch(0.264 0.003 106.5)",
+          "oklch(0.379 0.003 106.5)",
+          "oklch(0.493 0.003 106.5)",
+          "oklch(0.607 0.003 106.5)",
+          "oklch(0.721 0.003 106.5)",
+          "oklch(0.836 0.003 106.5)",
+          "oklch(0.950 0.003 106.5)"
+        ]
+      },
+      "site-control": {
+        "role": "neutral",
+        "displayName": "Translucent public control",
+        "canonical": "rgb(238 238 240 / 10%)",
+        "tonalRamp": [
+          "oklch(0.150 0.0027 286.3 / 10%)",
+          "oklch(0.264 0.0027 286.3 / 10%)",
+          "oklch(0.379 0.0027 286.3 / 10%)",
+          "oklch(0.493 0.0027 286.3 / 10%)",
+          "oklch(0.607 0.0027 286.3 / 10%)",
+          "oklch(0.721 0.0027 286.3 / 10%)",
+          "oklch(0.836 0.0027 286.3 / 10%)",
+          "oklch(0.950 0.0027 286.3 / 10%)"
+        ]
+      },
+      "site-control-hover": {
+        "role": "neutral",
+        "displayName": "Translucent public control hover",
+        "canonical": "rgb(238 238 240 / 20%)",
+        "tonalRamp": [
+          "oklch(0.150 0.0027 286.3 / 20%)",
+          "oklch(0.264 0.0027 286.3 / 20%)",
+          "oklch(0.379 0.0027 286.3 / 20%)",
+          "oklch(0.493 0.0027 286.3 / 20%)",
+          "oklch(0.607 0.0027 286.3 / 20%)",
+          "oklch(0.721 0.0027 286.3 / 20%)",
+          "oklch(0.836 0.0027 286.3 / 20%)",
+          "oklch(0.950 0.0027 286.3 / 20%)"
+        ]
+      },
+      "status-control": {
+        "role": "neutral",
+        "displayName": "Translucent status control",
+        "canonical": "rgb(24 29 38 / 8%)",
+        "tonalRamp": [
+          "oklch(0.150 0.0191 262.1 / 8%)",
+          "oklch(0.264 0.0191 262.1 / 8%)",
+          "oklch(0.379 0.0191 262.1 / 8%)",
+          "oklch(0.493 0.0191 262.1 / 8%)",
+          "oklch(0.607 0.0191 262.1 / 8%)",
+          "oklch(0.721 0.0191 262.1 / 8%)",
+          "oklch(0.836 0.0191 262.1 / 8%)",
+          "oklch(0.950 0.0191 262.1 / 8%)"
+        ]
+      },
+      "status-control-hover": {
+        "role": "neutral",
+        "displayName": "Translucent status control hover",
+        "canonical": "rgb(24 29 38 / 14%)",
+        "tonalRamp": [
+          "oklch(0.150 0.0191 262.1 / 14%)",
+          "oklch(0.264 0.0191 262.1 / 14%)",
+          "oklch(0.379 0.0191 262.1 / 14%)",
+          "oklch(0.493 0.0191 262.1 / 14%)",
+          "oklch(0.607 0.0191 262.1 / 14%)",
+          "oklch(0.721 0.0191 262.1 / 14%)",
+          "oklch(0.836 0.0191 262.1 / 14%)",
+          "oklch(0.950 0.0191 262.1 / 14%)"
+        ]
+      },
+      "status-ink": {
+        "role": "neutral",
+        "displayName": "Status ink",
+        "canonical": "#181d26",
+        "tonalRamp": [
+          "oklch(0.150 0.0191 262.1)",
+          "oklch(0.264 0.0191 262.1)",
+          "oklch(0.379 0.0191 262.1)",
+          "oklch(0.493 0.0191 262.1)",
+          "oklch(0.607 0.0191 262.1)",
+          "oklch(0.721 0.0191 262.1)",
+          "oklch(0.836 0.0191 262.1)",
+          "oklch(0.950 0.0191 262.1)"
+        ]
+      },
+      "public-bg": {
+        "role": "neutral",
+        "displayName": "Public Bg",
+        "canonical": "#fdfbf9",
+        "tonalRamp": [
+          "oklch(0.150 0.0034 67.8)",
+          "oklch(0.264 0.0034 67.8)",
+          "oklch(0.379 0.0034 67.8)",
+          "oklch(0.493 0.0034 67.8)",
+          "oklch(0.607 0.0034 67.8)",
+          "oklch(0.721 0.0034 67.8)",
+          "oklch(0.836 0.0034 67.8)",
+          "oklch(0.950 0.0034 67.8)"
+        ]
+      },
+      "public-surface": {
+        "role": "neutral",
+        "displayName": "Public Surface",
+        "canonical": "#f0e3e5",
+        "tonalRamp": [
+          "oklch(0.150 0.0144 6.7)",
+          "oklch(0.264 0.0144 6.7)",
+          "oklch(0.379 0.0144 6.7)",
+          "oklch(0.493 0.0144 6.7)",
+          "oklch(0.607 0.0144 6.7)",
+          "oklch(0.721 0.0144 6.7)",
+          "oklch(0.836 0.0144 6.7)",
+          "oklch(0.950 0.0144 6.7)"
+        ]
+      },
+      "public-surface-strong": {
+        "role": "neutral",
+        "displayName": "Public Surface Strong",
+        "canonical": "#e8d5d9",
+        "tonalRamp": [
+          "oklch(0.150 0.0217 3.1)",
+          "oklch(0.264 0.0217 3.1)",
+          "oklch(0.379 0.0217 3.1)",
+          "oklch(0.493 0.0217 3.1)",
+          "oklch(0.607 0.0217 3.1)",
+          "oklch(0.721 0.0217 3.1)",
+          "oklch(0.836 0.0217 3.1)",
+          "oklch(0.950 0.0217 3.1)"
+        ]
+      },
+      "public-ink": {
+        "role": "neutral",
+        "displayName": "Public Ink",
+        "canonical": "#251c20",
+        "tonalRamp": [
+          "oklch(0.150 0.0158 349.9)",
+          "oklch(0.264 0.0158 349.9)",
+          "oklch(0.379 0.0158 349.9)",
+          "oklch(0.493 0.0158 349.9)",
+          "oklch(0.607 0.0158 349.9)",
+          "oklch(0.721 0.0158 349.9)",
+          "oklch(0.836 0.0158 349.9)",
+          "oklch(0.950 0.0158 349.9)"
+        ]
+      },
+      "public-muted": {
+        "role": "neutral",
+        "displayName": "Public Muted",
+        "canonical": "#5c414b",
+        "tonalRamp": [
+          "oklch(0.150 0.0403 355.0)",
+          "oklch(0.264 0.0403 355.0)",
+          "oklch(0.379 0.0403 355.0)",
+          "oklch(0.493 0.0403 355.0)",
+          "oklch(0.607 0.0403 355.0)",
+          "oklch(0.721 0.0403 355.0)",
+          "oklch(0.836 0.0403 355.0)",
+          "oklch(0.950 0.0403 355.0)"
+        ]
+      },
+      "public-line": {
+        "role": "neutral",
+        "displayName": "Public Line",
+        "canonical": "#d1bbc2",
+        "tonalRamp": [
+          "oklch(0.150 0.0267 356.5)",
+          "oklch(0.264 0.0267 356.5)",
+          "oklch(0.379 0.0267 356.5)",
+          "oklch(0.493 0.0267 356.5)",
+          "oklch(0.607 0.0267 356.5)",
+          "oklch(0.721 0.0267 356.5)",
+          "oklch(0.836 0.0267 356.5)",
+          "oklch(0.950 0.0267 356.5)"
+        ]
+      },
+      "public-control": {
+        "role": "neutral",
+        "displayName": "Public Control",
+        "canonical": "rgb(74 23 36 / 8%)",
+        "tonalRamp": [
+          "oklch(0.150 0.0783 7.7 / 8%)",
+          "oklch(0.264 0.0783 7.7 / 8%)",
+          "oklch(0.379 0.0783 7.7 / 8%)",
+          "oklch(0.493 0.0783 7.7 / 8%)",
+          "oklch(0.607 0.0783 7.7 / 8%)",
+          "oklch(0.721 0.0783 7.7 / 8%)",
+          "oklch(0.836 0.0783 7.7 / 8%)",
+          "oklch(0.950 0.0783 7.7 / 8%)"
+        ]
+      },
+      "public-control-hover": {
+        "role": "neutral",
+        "displayName": "Public Control Hover",
+        "canonical": "rgb(74 23 36 / 14%)",
+        "tonalRamp": [
+          "oklch(0.150 0.0783 7.7 / 14%)",
+          "oklch(0.264 0.0783 7.7 / 14%)",
+          "oklch(0.379 0.0783 7.7 / 14%)",
+          "oklch(0.493 0.0783 7.7 / 14%)",
+          "oklch(0.607 0.0783 7.7 / 14%)",
+          "oklch(0.721 0.0783 7.7 / 14%)",
+          "oklch(0.836 0.0783 7.7 / 14%)",
+          "oklch(0.950 0.0783 7.7 / 14%)"
+        ]
+      },
+      "public-deep-wine": {
+        "role": "primary",
+        "displayName": "Public Deep Wine",
+        "canonical": "#30111c",
+        "tonalRamp": [
+          "oklch(0.150 0.0525 359.7)",
+          "oklch(0.264 0.0525 359.7)",
+          "oklch(0.379 0.0525 359.7)",
+          "oklch(0.493 0.0525 359.7)",
+          "oklch(0.607 0.0525 359.7)",
+          "oklch(0.721 0.0525 359.7)",
+          "oklch(0.836 0.0525 359.7)",
+          "oklch(0.950 0.0525 359.7)"
+        ]
+      },
+      "public-rose": {
+        "role": "neutral",
+        "displayName": "Public Rose",
+        "canonical": "#d8afb9",
+        "tonalRamp": [
+          "oklch(0.150 0.0494 2.0)",
+          "oklch(0.264 0.0494 2.0)",
+          "oklch(0.379 0.0494 2.0)",
+          "oklch(0.493 0.0494 2.0)",
+          "oklch(0.607 0.0494 2.0)",
+          "oklch(0.721 0.0494 2.0)",
+          "oklch(0.836 0.0494 2.0)",
+          "oklch(0.950 0.0494 2.0)"
+        ]
+      },
+      "public-blush": {
+        "role": "neutral",
+        "displayName": "Public Blush",
+        "canonical": "#ead3d9",
+        "tonalRamp": [
+          "oklch(0.150 0.0267 360.0)",
+          "oklch(0.264 0.0267 360.0)",
+          "oklch(0.379 0.0267 360.0)",
+          "oklch(0.493 0.0267 360.0)",
+          "oklch(0.607 0.0267 360.0)",
+          "oklch(0.721 0.0267 360.0)",
+          "oklch(0.836 0.0267 360.0)",
+          "oklch(0.950 0.0267 360.0)"
+        ]
+      },
+      "public-pale-rose": {
+        "role": "neutral",
+        "displayName": "Public Pale Rose",
+        "canonical": "#f5e9eb",
+        "tonalRamp": [
+          "oklch(0.150 0.0133 5.8)",
+          "oklch(0.264 0.0133 5.8)",
+          "oklch(0.379 0.0133 5.8)",
+          "oklch(0.493 0.0133 5.8)",
+          "oklch(0.607 0.0133 5.8)",
+          "oklch(0.721 0.0133 5.8)",
+          "oklch(0.836 0.0133 5.8)",
+          "oklch(0.950 0.0133 5.8)"
+        ]
+      },
+      "opening-muted": {
+        "role": "neutral",
+        "displayName": "Opening Muted",
+        "canonical": "#e8d7dc",
+        "tonalRamp": [
+          "oklch(0.150 0.0199 357.7)",
+          "oklch(0.264 0.0199 357.7)",
+          "oklch(0.379 0.0199 357.7)",
+          "oklch(0.493 0.0199 357.7)",
+          "oklch(0.607 0.0199 357.7)",
+          "oklch(0.721 0.0199 357.7)",
+          "oklch(0.836 0.0199 357.7)",
+          "oklch(0.950 0.0199 357.7)"
+        ]
+      },
+      "footer-muted": {
+        "role": "neutral",
+        "displayName": "Footer Muted",
+        "canonical": "#dfc9d1",
+        "tonalRamp": [
+          "oklch(0.150 0.0268 353.6)",
+          "oklch(0.264 0.0268 353.6)",
+          "oklch(0.379 0.0268 353.6)",
+          "oklch(0.493 0.0268 353.6)",
+          "oklch(0.607 0.0268 353.6)",
+          "oklch(0.721 0.0268 353.6)",
+          "oklch(0.836 0.0268 353.6)",
+          "oklch(0.950 0.0268 353.6)"
+        ]
+      },
+      "footer-line": {
+        "role": "neutral",
+        "displayName": "Footer Line",
+        "canonical": "rgb(247 247 243 / 28%)",
+        "tonalRamp": [
+          "oklch(0.150 0.0053 106.5 / 28%)",
+          "oklch(0.264 0.0053 106.5 / 28%)",
+          "oklch(0.379 0.0053 106.5 / 28%)",
+          "oklch(0.493 0.0053 106.5 / 28%)",
+          "oklch(0.607 0.0053 106.5 / 28%)",
+          "oklch(0.721 0.0053 106.5 / 28%)",
+          "oklch(0.836 0.0053 106.5 / 28%)",
+          "oklch(0.950 0.0053 106.5 / 28%)"
+        ]
+      },
+      "opening-surface": {
+        "role": "neutral",
+        "displayName": "Opening Surface",
+        "canonical": "#24131b",
+        "tonalRamp": [
+          "oklch(0.150 0.0311 350.3)",
+          "oklch(0.264 0.0311 350.3)",
+          "oklch(0.379 0.0311 350.3)",
+          "oklch(0.493 0.0311 350.3)",
+          "oklch(0.607 0.0311 350.3)",
+          "oklch(0.721 0.0311 350.3)",
+          "oklch(0.836 0.0311 350.3)",
+          "oklch(0.950 0.0311 350.3)"
+        ]
+      },
+      "opening-surface-strong": {
+        "role": "neutral",
+        "displayName": "Opening Surface Strong",
+        "canonical": "#351b26",
+        "tonalRamp": [
+          "oklch(0.150 0.0442 353.7)",
+          "oklch(0.264 0.0442 353.7)",
+          "oklch(0.379 0.0442 353.7)",
+          "oklch(0.493 0.0442 353.7)",
+          "oklch(0.607 0.0442 353.7)",
+          "oklch(0.721 0.0442 353.7)",
+          "oklch(0.836 0.0442 353.7)",
+          "oklch(0.950 0.0442 353.7)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Home display",
+        "purpose": "Homepage hero; interior display scales remain incumbent."
+      },
+      "headline": {
+        "displayName": "Home section heading",
+        "purpose": "Homepage selector and proof."
+      },
+      "title": {
+        "displayName": "Home tab title",
+        "purpose": "Active path-panel headline."
+      },
+      "body": {
+        "displayName": "Public body",
+        "purpose": "Readable supporting copy."
+      },
+      "label": {
+        "displayName": "Public navigation label",
+        "purpose": "Uppercase shared public desktop navigation."
+      },
+      "brand": {
+        "displayName": "Brand identity",
+        "purpose": "Self-hosted Orbitron 500 in header, menu, and logo opening."
+      },
+      "footer-wordmark": {
+        "displayName": "Footer wordmark",
+        "purpose": "Oversized decorative Orbitron 500 close, masked vertically; 16.2vw on mobile."
+      }
+    },
+    "shadows": [
+      {
+        "name": "mobile-rail",
+        "value": "0 -0.35rem 0.8rem rgb(0 0 0 / 6%)",
+        "purpose": "Fixed mobile navigation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "settle-ease",
+        "value": "cubic-bezier(0.16,1,0.3,1)",
+        "purpose": "Tab marker, panel entrance, and existing settling transitions."
+      },
+      {
+        "name": "home-intro",
+        "value": "~2.6s; 4.5s visibility fallback",
+        "purpose": "Bypass on reduced motion, anchors, restored scroll; dismiss on user interaction."
+      },
+      {
+        "name": "home-logo-dock",
+        "value": "1.15s power4.inOut",
+        "purpose": "Move the opening lockup to live header bounds automatically, with no skip button."
+      },
+      {
+        "name": "home-tab-marker",
+        "value": "400ms transform",
+        "purpose": "Translate the selected segment."
+      },
+      {
+        "name": "home-tab-copy",
+        "value": "480ms; translateY(14px) to 0",
+        "purpose": "Short entrance of the active path copy."
+      },
+      {
+        "name": "home-tab-figure",
+        "value": "700ms discrete lift, 20\u201360ms neighbour stagger; 100/18/1 continuous drawer spring",
+        "purpose": "Optional exploration of custom device, repair and equipment figures; instant reduced-motion response."
+      },
+      {
+        "name": "home-scroll",
+        "value": "GSAP ScrollTrigger; scrub 0.6 hero, 0.4 path mask",
+        "purpose": "Enhance native scroll; no pinning or scroll hijack."
+      },
+      {
+        "name": "public-control-state",
+        "value": "250ms cubic-bezier(0.455,0.03,0.515,0.955)",
+        "purpose": "Shared translucent public action fill changes; removed for reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "767px maximum"
+      },
+      {
+        "name": "single-row-header",
+        "value": "1024px minimum; desktop navigation"
+      },
+      {
+        "name": "compact-menu-header",
+        "value": "1023px maximum; 4.5rem header and full-screen menu"
+      },
+      {
+        "name": "short-desktop",
+        "value": "600px maximum height with 768px minimum width"
+      },
+      {
+        "name": "stacked-footer",
+        "value": "639px maximum; footer regions stack"
+      }
+    ],
+    "publicCanvas": {
+      "scope": "Public .site-page and customer-booking-surface .repair-wizard; root/header/dock/staff variables remain.",
+      "bodyGradient": "linear-gradient(180deg, #eadbdf 0, #f2e7ea 10rem, #faf5f4 26rem, #fdfbf9 40rem)",
+      "integratedHeroBody": {
+        "wrapper": ".site-page-canvas",
+        "flow": "Normal document flow after the hero; background belongs to the shared document canvas.",
+        "mainBackground": "transparent"
+      },
+      "functionalGradient": "linear-gradient(180deg, #ead3d9 0%, #f5e9eb 55%, #fdfbf9 100%)",
+      "contentOpeningGradient": "linear-gradient(180deg, #0b0c0d 0%, #30111c 38%, #681d2a 72%, #9c4e64 82%, rgb(156 78 100 / 0%) 100%)",
+      "heroOnlyFooterBlend": "linear-gradient(180deg, rgb(64 18 31 / 0%), #7a3548 25%, #b8798c 50%, #ead3d9 78%, #fdfbf9 100%)",
+      "footerGradient": "linear-gradient(180deg, #fdfbf9 0%, #f6edef 2rem, #e4d1d8 5rem, #c8a5b3 8rem, #9c7485 11rem, #67394c 15rem, rgb(54 20 32 / 0%) 22rem), radial-gradient(ellipse 120% 65% at 65% 18%, #542535 0%, #26131c 60%, transparent 100%), #0b0c0d",
+      "footerWordmarkMask": "linear-gradient(180deg, #000 30%, rgb(0 0 0 / 18%) 100%)",
+      "darkOpeningSurfaces": {
+        "background": "#0b0c0d",
+        "surface": "#24131b",
+        "surfaceStrong": "#351b26",
+        "heroTrackingAction": "Neutral translucent public controls at 10% / 20%."
+      },
+      "runtimeBackdrop": {
+        "component": "src/components/public/PublicColorCanvas.tsx",
+        "ground": "#fdfbf9",
+        "fields": "Oversized radial carbon/wine fields with eased alpha and curved-corner masks, measured relative to the shared shell.",
+        "layout": "Transparent marketing sections; fields overlap their edges. ResizeObserver and content mutations follow responsive layout, fonts, streamed routes and GSAP pin spacing.",
+        "fallback": "Existing static per-section gradients are used before hydration or without JavaScript."
+      }
+    },
+    "publicHairline": {
+      "source": "design/hairline/README.md",
+      "component": "src/components/public/PublicHairlineFigure.tsx",
+      "heroComponent": "src/components/public/PublicIllustratedHero.tsx",
+      "figures": [
+        "device-workbench",
+        "repair-workstation",
+        "business-dispatch",
+        "connected-workbench",
+        "device-showroom",
+        "repair-bench",
+        "business-kit",
+        "message-tray"
+      ],
+      "placements": "Home and About use device-workbench; Shop uses its shop layout; Services uses repair-workstation; Business uses business-dispatch; Contact uses message-tray. Homepage tabs retain device-showroom, repair-bench, and business-kit.",
+      "heroLayout": "Text and actions anchored upper left; interactive artwork aligned middle-to-bottom right in a separate column at every breakpoint; desktop columns .8fr/1.2fr; below 1024px right-anchored art width min(90vw,42rem) with 12rem top margin, 22rem below 768px; 34px visible action faces; no floating brand mark above the workbench",
+      "darkPalette": {
+        "plate": "#0b0c0d",
+        "hi": "#fdfbf9",
+        "edge": "#b69ea9",
+        "mid": "#725865",
+        "lo": "#382b32"
+      },
+      "lightPalette": {
+        "plate": "#fdfbf9",
+        "hi": "#702338",
+        "edge": "#866c76",
+        "mid": "#b89ca7",
+        "lo": "#e0cbd3"
+      },
+      "heroPalette": {
+        "canvas": "transparent",
+        "plate": "#000000",
+        "hi": "#fdfbf9",
+        "edge": "#d1b7c3",
+        "mid": "#997283",
+        "lo": "#563540",
+        "blendMode": "screen on the React wrapper; opaque black plates preserve depth occlusion"
+      },
+      "behavior": "Each hero uses one camera and physical support plane. Laptop lids hinge on their bases; phone shells stay on their platforms while board and glass open. The business case closes, lifts, travels, lowers into a carton, seals, and moves along the conveyor. Ambient exploration yields to pointer and keyboard input. Reduced motion disables ambient and immediately lands direct responses. Arrow keys explore; Escape returns to rest. The unchanged kernel suspends offscreen rendering. GSAP controls page entrances and scroll motion.",
+      "isolation": "Eight fixed generated HTML assets; sandbox allow-scripts without same-origin access; unchanged MIT-licensed kernel; no Hairline runtime package, network dependency, or environment variable."
+    }
+  },
+  "components": [
+    {
+      "name": "Public primary",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Shared square translucent public action; dark openings use neutral tints and light public/booking bodies use wine 8%/14% tints.",
+      "html": "<button class=\"ds-button-primary\">Continue <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></button>",
+      "css": ".ds-button-primary{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;min-height:3rem;padding:0 1rem;border:0;border-radius:0;background:var(--site-control,rgb(238 238 240 / 10%));color:var(--site-ink,#f7f7f3);font:500 .8125rem Figtree,\"Helvetica Neue\",Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;cursor:pointer;transition:background-color 250ms cubic-bezier(.455,.03,.515,.955)}.ds-button-primary:is(:hover,:focus-visible){background:var(--site-control-hover,rgb(238 238 240 / 20%))}.ds-button-primary:focus-visible{outline:2px solid var(--site-focus-on-dark,#f1c7cf);outline-offset:3px}.ds-button-primary:active{transform:scale(.98)}.ds-button-primary:disabled{opacity:.62;cursor:wait}@media(prefers-reduced-motion:reduce){.ds-button-primary{transition:none}}"
+    },
+    {
+      "name": "Public secondary",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Shared square translucent public action; dark openings use neutral tints and light public/booking bodies use wine 8%/14% tints.",
+      "html": "<button class=\"ds-button-secondary\">Continue <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></button>",
+      "css": ".ds-button-secondary{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;min-height:3rem;padding:0 1rem;border:0;border-radius:0;background:var(--site-control,rgb(238 238 240 / 10%));color:var(--site-ink,#f7f7f3);font:500 .8125rem Figtree,\"Helvetica Neue\",Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;cursor:pointer;transition:background-color 250ms cubic-bezier(.455,.03,.515,.955)}.ds-button-secondary:is(:hover,:focus-visible){background:var(--site-control-hover,rgb(238 238 240 / 20%))}.ds-button-secondary:focus-visible{outline:2px solid var(--site-focus-on-dark,#f1c7cf);outline-offset:3px}.ds-button-secondary:active{transform:scale(.98)}.ds-button-secondary:disabled{opacity:.62;cursor:wait}@media(prefers-reduced-motion:reduce){.ds-button-secondary{transition:none}}"
+    },
+    {
+      "name": "Public accent",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "Shared square translucent public action; dark openings use neutral tints and light public/booking bodies use wine 8%/14% tints.",
+      "html": "<button class=\"ds-button-accent\">Continue <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></button>",
+      "css": ".ds-button-accent{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;min-height:3rem;padding:0 1rem;border:0;border-radius:0;background:var(--site-control,rgb(238 238 240 / 10%));color:var(--site-ink,#f7f7f3);font:500 .8125rem Figtree,\"Helvetica Neue\",Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;cursor:pointer;transition:background-color 250ms cubic-bezier(.455,.03,.515,.955)}.ds-button-accent:is(:hover,:focus-visible){background:var(--site-control-hover,rgb(238 238 240 / 20%))}.ds-button-accent:focus-visible{outline:2px solid var(--site-focus-on-dark,#f1c7cf);outline-offset:3px}.ds-button-accent:active{transform:scale(.98)}.ds-button-accent:disabled{opacity:.62;cursor:wait}@media(prefers-reduced-motion:reduce){.ds-button-accent{transition:none}}"
+    },
+    {
+      "name": "Public light",
+      "kind": "button",
+      "refersTo": "button-light",
+      "description": "Shared square translucent public action; dark openings use neutral tints and light public/booking bodies use wine 8%/14% tints.",
+      "html": "<button class=\"ds-button-light\">Continue <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></button>",
+      "css": ".ds-button-light{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;min-height:3rem;padding:0 1rem;border:0;border-radius:0;background:var(--site-control,rgb(238 238 240 / 10%));color:var(--site-ink,#f7f7f3);font:500 .8125rem Figtree,\"Helvetica Neue\",Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;cursor:pointer;transition:background-color 250ms cubic-bezier(.455,.03,.515,.955)}.ds-button-light:is(:hover,:focus-visible){background:var(--site-control-hover,rgb(238 238 240 / 20%))}.ds-button-light:focus-visible{outline:2px solid var(--site-focus-on-dark,#f1c7cf);outline-offset:3px}.ds-button-light:active{transform:scale(.98)}.ds-button-light:disabled{opacity:.62;cursor:wait}@media(prefers-reduced-motion:reduce){.ds-button-light{transition:none}}"
+    },
+    {
+      "name": "Customer status action",
+      "kind": "button",
+      "refersTo": "status-action",
+      "description": "Incumbent status contextual bottom-bar tint pair; status page body uses the public wine overrides.",
+      "html": "<div class=\"ds-status-surface\"><button class=\"ds-status-action\">Start request</button></div>",
+      "css": ".ds-status-surface{--site-control:rgb(24 29 38 / 8%);--site-control-hover:rgb(24 29 38 / 14%);--site-ink:#181d26;--site-focus-on-dark:#681d2a;padding:1rem;background:#fff}.ds-status-action{display:inline-flex;align-items:center;justify-content:center;min-height:3rem;padding:0 1rem;border:0;border-radius:0;background:var(--site-control);color:var(--site-ink);font:500 .8125rem Figtree,Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;transition:background-color 250ms cubic-bezier(.455,.03,.515,.955)}.ds-status-action:is(:hover,:focus-visible){background:var(--site-control-hover)}.ds-status-action:focus-visible{outline:2px solid var(--site-focus-on-dark);outline-offset:3px}.ds-status-action:active{transform:scale(.98)}.ds-status-action:disabled{opacity:.62;cursor:wait}@media(prefers-reduced-motion:reduce){.ds-status-action{transition:none}}"
+    },
+    {
+      "name": "Home hero actions",
+      "kind": "button",
+      "refersTo": "home-action",
+      "description": "Contact and Shop stack directly beneath the headline with a 4px gap, 34px targets and a shared 160px width. Contact has a light label and separate maroon arrow; Shop uses the neutral translucent surface.",
+      "html": "<div class=\"ds-home-actions\"><a href=\"/contact\" class=\"ds-home-action is-primary\"><span>Contact</span><span class=\"ds-home-action-icon\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M5 12h14m-6-6 6 6-6 6\"/></svg></span></a><a href=\"/shop\" class=\"ds-home-action\"><span>Shop</span></a></div>",
+      "css": ".ds-home-actions{display:flex;flex-direction:column;gap:4px;width:10rem;max-width:100%}.ds-home-action{display:flex;align-items:stretch;gap:2px;min-height:2.125rem;background:transparent;color:#f7f7f3;font:500 .8125rem Figtree,Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;text-decoration:none}.ds-home-action>span:first-child{display:flex;flex:1;align-items:center;justify-content:center;padding-inline:1rem;background:rgb(238 238 240 / 10%);transition:background-color 250ms ease}.ds-home-action.is-primary>span:first-child{background:#f7f7f3;color:#251c20}.ds-home-action-icon{display:grid;place-items:center;width:2.125rem;min-height:2.125rem;background:#7a2636}.ds-home-action:is(:hover,:focus-visible)>span:first-child{background:rgb(238 238 240 / 20%)}.ds-home-action.is-primary:is(:hover,:focus-visible)>span:first-child{background:#f1c7cf}.ds-home-action.is-primary:is(:hover,:focus-visible) .ds-home-action-icon{background:#922e42}.ds-home-action svg{transition:transform 250ms ease}.ds-home-action:is(:hover,:focus-visible) svg{transform:translateX(2px)}.ds-home-action:focus-visible{outline:2px solid #f1c7cf;outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-home-action span,.ds-home-action svg{transition:none}}"
+    },
+    {
+      "name": "Shared public desktop navigation",
+      "kind": "nav",
+      "refersTo": "public-nav",
+      "description": "Compact square translucent shared header controls with 34px visible faces, a selected-page rose dot, and joined Contact arrow.",
+      "html": "<nav class=\"ds-home-nav\" aria-label=\"Main\"><a href=\"/shop\">Shop</a><a href=\"/services\">Services</a><a href=\"/business\" aria-current=\"page\"><span class=\"ds-current-dot\" aria-hidden=\"true\"></span>Business</a><a href=\"/about\">About</a><a href=\"/contact\" class=\"ds-contact\">Contact<span aria-hidden=\"true\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></span></a></nav>",
+      "css": ".ds-home-nav{display:flex;gap:1px;background:var(--site-bg,#0b0c0d)}.ds-home-nav a{display:inline-flex;align-items:center;min-height:2.125rem;padding:0 1rem;border-radius:0;background:var(--site-control,rgb(238 238 240 / 10%));color:var(--site-ink,#f7f7f3);font:500 .8125rem Figtree,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;transition:background-color 180ms ease}.ds-home-nav a:is(:hover,:focus-visible){background:var(--site-control-hover,rgb(238 238 240 / 20%))}.ds-home-nav a:focus-visible{outline:2px solid var(--site-focus-on-dark,#f1c7cf);outline-offset:3px}.ds-current-dot{display:inline-block;flex:none;width:6px;height:6px;margin-right:.5rem;background:var(--site-focus,#c96e7e);border-radius:50%}.ds-home-nav .ds-contact{gap:1rem;padding-right:0}.ds-contact>span{display:grid;place-items:center;width:2.125rem;align-self:stretch;border-left:1px solid rgb(255 255 255 / 15%)}"
+    },
+    {
+      "name": "Home tab stage",
+      "kind": "card",
+      "refersTo": "home-tab-panel",
+      "description": "Translucent warm-white copy panel beside a charcoal Hairline media slot beneath three square tabs; live app mounts only the selected figure and provides keyboard tab activation.",
+      "html": "<div class=\"ds-path-stage\"><div class=\"ds-path-list\" role=\"tablist\" aria-label=\"Explore Mobitron\"><button role=\"tab\" aria-selected=\"true\">Shop</button><button role=\"tab\" aria-selected=\"false\">Services</button><button role=\"tab\" aria-selected=\"false\">Business</button></div><section class=\"ds-path-panel\"><h3>Devices, ready when you are.</h3><p>New, checked pre-owned, and accessories.</p><a href=\"/shop\">Shop devices <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M7 17 17 7M7 7h10v10\"/></svg></a></section></div>",
+      "css": ".ds-path-stage{background:linear-gradient(180deg,#d8afb9,#fdfbf9);color:#251c20;font-family:Figtree,Arial,sans-serif}.ds-path-list{display:flex;border:1px solid #c9aab5}.ds-path-list button{flex:1;min-height:4.5rem;padding:1rem 1.5rem;text-align:left;font:400 1rem Figtree,Arial,sans-serif;color:#5c414b;background:transparent;border:0;border-right:1px solid #c9aab5;transition:background 250ms,color 250ms}.ds-path-list button:last-child{border-right:0}.ds-path-list button[aria-selected=true]{background:#7a2636;color:#f7f7f3}.ds-path-list button:not([aria-selected=true]):hover{background:rgb(24 26 25 / 6%);color:#251c20}.ds-path-list button:focus-visible{outline:2px solid #7a2636;outline-offset:-4px}.ds-path-list button[aria-selected=true]:focus-visible{outline-color:#f4c7ce}.ds-path-panel{background:rgb(253 251 249 / 46%);padding:clamp(2rem,4vw,4rem)}.ds-path-panel h3{max-width:11ch;font-size:clamp(2rem,3.6vw,3.8rem);font-weight:400;line-height:1.08;letter-spacing:-.035em}.ds-path-panel p{max-width:27ch;color:#5c414b;line-height:1.6}.ds-path-panel a{display:flex;align-items:center;justify-content:space-between;min-height:3.25rem;padding-top:1rem;border-top:1px solid #251c20;color:inherit;text-decoration:none}.ds-path-panel a:hover svg{transform:translateX(5px)}.ds-path-panel a:focus-visible{outline:2px solid #7a2636;outline-offset:-4px}"
+    },
+    {
+      "name": "Tracking field",
+      "kind": "input",
+      "refersTo": "tracking-field",
+      "description": "Labeled tracking input; dark integrated heroes reset wine surfaces beneath pale ink and use neutral translucent hero actions.",
+      "html": "<label class=\"ds-track-label\" for=\"ds-tracking-code\">Tracking code</label><input class=\"ds-track-input\" id=\"ds-tracking-code\" name=\"trackingCode\" placeholder=\"mobi_...\" />",
+      "css": ".ds-track-label{display:block;margin-bottom:.5rem;color:var(--site-ink,#f7f7f3);font:500 .875rem Figtree,Arial,sans-serif}.ds-track-input{height:3rem;min-width:0;border:1px solid var(--site-line,#333437);border-radius:.5rem;background:var(--site-surface,#141517);padding:0 1rem;color:var(--site-ink,#f7f7f3);font:400 1rem Figtree,Arial,sans-serif}.ds-track-input::placeholder{color:var(--site-muted,#b3b2ae)}.ds-track-input:focus{border-color:var(--site-accent,#7a2636);box-shadow:0 0 0 2px rgb(122 38 54 / 20%)}.ds-track-input:focus-visible{outline:2px solid var(--site-focus-on-dark,#f1c7cf);outline-offset:2px}"
+    },
+    {
+      "name": "Operational badge",
+      "kind": "chip",
+      "refersTo": "operational-badge",
+      "description": "Existing semantic badge; inherits operational theme variables.",
+      "html": "<a href=\"#status\" class=\"ds-operational-badge\">Status</a>",
+      "css": ".ds-operational-badge{display:inline-flex;align-items:center;justify-content:center;gap:.25rem;height:1.25rem;padding:.125rem .5rem;border:1px solid transparent;border-radius:1.375rem;background:var(--primary,oklch(.228 .013 107.4));color:var(--primary-foreground,oklch(.988 .003 106.5));font:500 .75rem Figtree,Arial,sans-serif;text-decoration:none;transition:background-color 150ms}.ds-operational-badge:hover{background:color-mix(in oklch,var(--primary,oklch(.228 .013 107.4)) 80%,transparent)}.ds-operational-badge:focus-visible{border-color:var(--ring,oklch(.737 .021 106.9));outline:3px solid color-mix(in oklch,var(--ring,oklch(.737 .021 106.9)) 50%,transparent)}"
+    },
+    {
+      "name": "Shared M wordmark",
+      "kind": "custom",
+      "description": "Selected symbol 03: broad uppercase M with rounded outer top corners and a flat inner valley, beside live Orbitron 500 text.",
+      "html": "<span class=\"ds-logo\"><svg class=\"ds-symbol\" viewBox=\"0 0 310 160\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M11 0H84C90 0 94 3 98 9L155 95L212 9C216 3 220 0 226 0H299Q310 0 310 11V160H259V61H238L190 137C187 142 183 145 177 145H133C127 145 123 142 120 137L72 61H51V160H0V11Q0 0 11 0Z\"/></svg><span>MOBITRON</span></span>",
+      "css": ".ds-logo{display:inline-flex;align-items:center;gap:.48em;color:var(--site-ink,#f7f7f3);font:650 1.35rem/1 Figtree,Arial,sans-serif;letter-spacing:-.035em}.ds-symbol{display:block;flex:none;width:1.75em;height:.9032em}.ds-logo>span{font-family:Orbitron,Arial,sans-serif;font-weight:500}"
+    },
+    {
+      "name": "Responsive navigation menu",
+      "kind": "nav",
+      "refersTo": "public-nav",
+      "description": "Compact square translucent shared header controls with 34px visible faces, a selected-page rose dot, and joined Contact arrow.",
+      "html": "<div class=\"ds-menu\"><div class=\"ds-menu-top\"><strong>MOBITRON</strong><button>Close <svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.25\" aria-hidden=\"true\"><path d=\"M3 3l10 10M13 3 3 13\"/></svg></button></div><nav aria-label=\"Menu\"><a href=\"/shop\">Shop</a><a href=\"/services\">Services</a><a href=\"/business\">Business</a><a href=\"/about\">About</a><a href=\"/contact\">Contact <svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><path d=\"M5 12h14M12 5l7 7-7 7\"/></svg></a></nav></div>",
+      "css": ".ds-menu{min-height:34rem;padding:1rem;background:linear-gradient(160deg,#0b0c0d 25%,#30151e 70%,#7a2636 130%);color:#f7f7f3;font-family:Figtree,Arial,sans-serif}.ds-menu-top{display:flex;align-items:center;justify-content:space-between;min-height:3.5rem}.ds-menu-top button{min-height:2.125rem;padding:0 1rem;background:var(--site-control,rgb(238 238 240 / 10%));color:inherit;border:0;border-radius:0;font-size:.8125rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase}.ds-menu nav{border-top:1px dashed rgb(247 247 243 / 25%)}.ds-menu a{display:flex;align-items:center;justify-content:space-between;min-height:4rem;border-bottom:1px dashed rgb(247 247 243 / 25%);color:inherit;font-size:1.5rem;letter-spacing:-.025em;text-decoration:none}.ds-menu a:focus-visible,.ds-menu button:focus-visible{outline:2px solid #f1c7cf;outline-offset:3px}.ds-menu-top button:hover{background:var(--site-control-hover,rgb(238 238 240 / 20%))} .ds-menu-top strong{font-family:Orbitron,Arial,sans-serif;font-weight:500}"
+    },
+    {
+      "name": "Public light-body action",
+      "kind": "button",
+      "refersTo": "public-body-action",
+      "description": "Wine 8%/14% square control on the pale public/booking canvas.",
+      "html": "<div class=\"ds-public-body\"><a class=\"ds-public-body-action\" href=\"/contact\">Contact Mobitron</a></div>",
+      "css": ".ds-public-body{padding:1rem;background:linear-gradient(180deg,#ead3d9,#fdfbf9);color:#251c20}.ds-public-body-action{display:inline-flex;align-items:center;min-height:3rem;padding:0 1rem;border:0;border-radius:0;background:rgb(74 23 36 / 8%);color:#251c20;font:500 .8125rem Figtree,Arial,sans-serif;letter-spacing:.025em;text-transform:uppercase;text-decoration:none}.ds-public-body-action:is(:hover,:focus-visible){background:rgb(74 23 36 / 14%)}.ds-public-body-action:focus-visible{outline:2px solid #7a2636;outline-offset:3px}"
+    },
+    {
+      "name": "Shared maroon footer",
+      "kind": "custom",
+      "description": "Three divided desktop regions, lead above two regions on tablet, stacked mobile regions, and an oversized fading Orbitron close. Actual business details are rendered from siteConfig in the live app.",
+      "html": "<footer class=\"ds-footer\"><div class=\"ds-footer-columns\"><section class=\"ds-footer-lead\"><h2>Technology for Doha.</h2><p>A practical technology partner for devices, repairs, and team rollouts in Doha.</p><a class=\"ds-footer-action\" href=\"/contact\">Contact Mobitron</a><a href=\"/#paths\">Choose your path.</a></section><nav aria-label=\"Footer navigation\"><p>Navigation</p><div class=\"ds-footer-nav\"><a href=\"/shop\">Shop</a><a href=\"/services\">Services</a><a href=\"/business\">Business</a><a href=\"/about\">About Mobitron</a><a href=\"/contact\">Contact &amp; enquiries</a><a href=\"/track\">Track repair</a></div></nav><section class=\"ds-footer-contact\"><a href=\"#main-content\">Back to top</a><p>Find us</p><a href=\"/contact\">Contact Mobitron</a></section></div><nav class=\"ds-footer-resources\" aria-label=\"Customer resources\"><a href=\"/book\">Book repair</a><a href=\"/support\">Customer help</a><a href=\"/faq\">FAQs</a><a href=\"/resources\">Help &amp; guides</a><a href=\"/guides/buying\">Buying guides</a><a href=\"/blog\">Technology articles</a><a href=\"/sitemap\">Sitemap</a></nav><div class=\"ds-footer-wordmark\" aria-hidden=\"true\">MOBITRON</div></footer>",
+      "css": ".ds-footer{padding:clamp(18rem,25vw,22rem) 2rem 1.5rem;background:linear-gradient(180deg, #fdfbf9 0%, #f6edef 2rem, #e4d1d8 5rem, #c8a5b3 8rem, #9c7485 11rem, #67394c 15rem, rgb(54 20 32 / 0%) 22rem), radial-gradient(ellipse 120% 65% at 65% 18%, #542535 0%, #26131c 60%, transparent 100%), #0b0c0d;color:#f7f7f3;font-family:Figtree,Arial,sans-serif}.ds-footer-columns{display:grid;grid-template-columns:1.1fr 1fr .8fr;border-block:1px dashed rgb(247 247 243 / 28%)}.ds-footer-columns>*{min-width:0;padding:2rem}.ds-footer-columns>:first-child{padding-left:0}.ds-footer-columns>:last-child{padding-right:0}.ds-footer-columns>*+*{border-left:1px dashed rgb(247 247 243 / 28%)}.ds-footer-lead{display:flex;flex-direction:column;align-items:start;gap:1.25rem}.ds-footer h2{max-width:11ch;font-size:clamp(2rem,3.1vw,3rem);font-weight:400;line-height:1.1;letter-spacing:-.03em}.ds-footer-lead p{max-width:31ch;color:#d9bfc8;font-size:.95rem}.ds-footer a{display:inline-flex;align-items:center;min-height:2.75rem;color:#dfc9d1;font-size:.9rem;line-height:1.5;text-decoration:none}.ds-footer a:hover{color:#fff}.ds-footer a:focus-visible{outline:2px solid #f1c7cf;outline-offset:3px}.ds-footer-action{width:100%;max-width:20rem;padding:0 1rem;background:rgb(238 238 240 / 10%);text-transform:uppercase}.ds-footer-action:is(:hover,:focus-visible){background:rgb(238 238 240 / 20%)}.ds-footer-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}.ds-footer-contact{display:flex;flex-direction:column}.ds-footer-contact>a:first-child{align-self:end}.ds-footer-resources{display:flex;flex-wrap:wrap;gap:0 2rem;padding-block:1rem;border-bottom:1px dashed rgb(247 247 243 / 28%)}.ds-footer-resources a{font-size:.8rem}.ds-footer-wordmark{width:100%;padding-top:3rem;padding-bottom:.12em;font-family:Orbitron,Arial,sans-serif;font-size:clamp(2rem,16.2vw,15.5rem);font-weight:500;line-height:1;letter-spacing:-.04em;mask-image:linear-gradient(180deg,#000 30%,rgb(0 0 0 / 18%) 100%)}@media(max-width:1023px){.ds-footer-columns{grid-template-columns:1fr 1fr}.ds-footer-columns>*{padding-inline:1.5rem}.ds-footer-columns>:first-child{grid-column:1/-1;padding-inline:0;border-bottom:1px dashed rgb(247 247 243 / 28%)}.ds-footer-columns>:nth-child(2){border-left:0;padding-left:0}.ds-footer h2{max-width:none}}@media(max-width:639px){.ds-footer{padding-inline:1rem;padding-top:18rem}.ds-footer-columns{grid-template-columns:1fr}.ds-footer-columns>*{padding:1.75rem 0}.ds-footer-columns>*+*{border-left:0}.ds-footer-columns>:nth-child(2){border-bottom:1px dashed rgb(247 247 243 / 28%)}.ds-footer-wordmark{font-size:16.2vw}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Devices. Repairs. Business.",
+    "overview": "Mobitron is precise, composed, premium, and practical. Large regular-weight Figtree type, neutral device imagery, translucent controls, restrained maroon details, and controlled spacing establish the public identity. The user-selected Mecha opening guides the homepage; Sharplink segmented controls inform the shared public header and page actions. Their brands and content are not copied.\n\nAll public routes share the M-symbol header, square translucent navigation, and square translucent page actions, including booking and customer status. The approved Sharplink adaptation extends the public canvas from carbon and deep wine openings through maroon and rose into warm white, then returns through rose and wine to carbon in the shared footer. Booking and customer status use a pale rose-to-white functional canvas. Staff and admin interfaces retain their existing semantic themes; the public presentation has no device-theme switch.",
+    "keyCharacteristics": [
+      "Confident regular-weight type and real-device subjects.",
+      "The selected M symbol and live Orbitron 500 Mobitron wordmark.",
+      "Shared rectangular public navigation with a selected-route dot and a single home three-path tab stage.",
+      "Continuous maroon-to-rose-to-white fields, divided footer regions, and a fading Orbitron close.",
+      "Flat tonal separation, hairlines, and motion that can be bypassed."
+    ],
+    "rules": [
+      {
+        "name": "The Public Progression Rule",
+        "body": "Resolve each public body to warm white at its actual content end. Keep pale ink on dark openings and the footer, dark wine ink on light bodies, and preserve staff/admin theme boundaries.",
+        "section": "colors"
+      },
+      {
+        "name": "The Scale Rule",
+        "body": "Preserve regular-weight display typography; use size and space rather than added boldness for public hierarchy.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do use the approved carbon-to-maroon-to-rose-to-warm-white public progression and share square translucent headers and page actions across public routes.",
+      "Do preserve the selected M mark, plain Orbitron 500 wordmark text, and Figtree page copy.",
+      "Do keep the existing neutral image assets and deliberate responsive crops.",
+      "Do maintain visible focus, automatic keyboard tab activation, and the four mobile dock destinations.",
+      "Do make content usable before animation and respect reduced motion."
+    ],
+    "donts": [
+      "Don't extend the public gradient palette into staff/admin interfaces; preserve semantic form states and staff controls.",
+      "Don't replace honest availability, approval, and scope copy with invented metrics or claims.",
+      "Don't introduce decorative dot grids, competing glow fields, or repetitive feature-card matrices.",
+      "Don't hijack scrolling or require visitors to finish the brand opening."
+    ]
+  }
+}

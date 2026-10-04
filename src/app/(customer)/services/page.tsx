@@ -1,7 +1,7 @@
 import { ExploreTopics } from "@/components/public/ContentPages";
+import { PublicIllustratedHero } from "@/components/public/PublicIllustratedHero";
 import { ArrowRight, ArrowUpRight, Check, Laptop, Smartphone, Tablet, Watch } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
@@ -27,39 +27,19 @@ const processPoints = [
 export default function ServicesPage() {
   return (
     <main data-page-intro className="site-page">
-      <section className="site-integrated-hero site-subpage-hero" data-signal-surface>
-        <Image
-          src="/mobitron/service-workbench-neutral.png"
-          alt="A technician carrying out precision device repair at a clean workbench"
-          fill
-          priority
-          sizes="100vw"
-          className="site-subpage-hero-media object-center"
-        />
-        <div className="site-subpage-hero-scrim" aria-hidden="true" />
-        <div className="site-subpage-hero-content">
-          <div>
-            <p className="site-hero-label">
-              Repairs / Doha
-            </p>
-            <h1 className="site-subpage-hero-title mt-6">
-              Repair with clarity.
-            </h1>
-          </div>
-
-          <div className="site-subpage-hero-support">
-            <p className="site-subpage-hero-copy">
-              Diagnose. Quote. Repair. Track.
-            </p>
-            <Link href="/book" className="mobitron-hero-action is-primary">
-              <span>Book repair</span>
-              <span className="mobitron-hero-action-icon" aria-hidden="true">
-                <ArrowUpRight className="size-[18px]" />
-              </span>
-            </Link>
-          </div>
-        </div>
-      </section>
+      <PublicIllustratedHero
+        path="Services"
+        title="Repair with clarity."
+        description="Diagnose. Quote. Repair. Track."
+      >
+        <Link href="/book" className="mobitron-hero-action is-primary">
+          <span>Book repair</span>
+          <span className="mobitron-hero-action-icon" aria-hidden="true">
+            <ArrowUpRight className="size-[18px]" />
+          </span>
+        </Link>
+      </PublicIllustratedHero>
+      <div className="site-page-canvas">
 
       <section className="py-16 sm:py-24" aria-labelledby="service-categories-title">
         <div className="site-frame">
@@ -122,6 +102,7 @@ export default function ServicesPage() {
         </div>
       </section>
       <ExploreTopics group="Repairs" />
+      </div>
     </main>
   );
 }

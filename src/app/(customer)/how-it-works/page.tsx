@@ -63,6 +63,7 @@ export default function HowItWorksPage() {
           </div>
         </div>
       </section>
+      <div className="site-page-canvas">
 
       <section className="site-frame max-w-5xl py-16 sm:py-24">
         <ol className="border-y border-[var(--site-line)]">
@@ -94,6 +95,7 @@ export default function HowItWorksPage() {
           })}
         </ol>
       </section>
+      </div>
     </main>
   );
 }

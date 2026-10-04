@@ -42,7 +42,7 @@ export function CustomerBottomBar({
           </div>
         </div>
         <button
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#181d26] px-4 text-sm font-medium text-white transition hover:bg-[#0d1218] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#681d2a] focus-visible:ring-4 focus-visible:ring-[#1b61c9]/20"
+          className="site-primary-button shrink-0"
           data-testid="customer-bottom-action"
           type="button"
           onClick={onStartRequest}

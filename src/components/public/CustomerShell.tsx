@@ -1,14 +1,14 @@
 "use client";
 
+import { Dialog } from "@base-ui/react/dialog";
 import { siteConfig } from "@/lib/site-config";
 
 import {
-  ChevronDown,
+  ArrowRight,
   ArrowUp,
   ArrowUpRight,
   Building2,
   Home,
-  Search,
   ShoppingBag,
   Wrench,
 } from "lucide-react";
@@ -17,7 +17,9 @@ import { usePathname } from "next/navigation";
 import {
   useEffect,
   useRef,
+  useState,
   useSyncExternalStore,
+  type CSSProperties,
   type FocusEvent,
   type MouseEvent,
   type PointerEvent,
@@ -25,6 +27,7 @@ import {
 } from "react";
 
 import { Logo } from "@/components/brand/Logo";
+import { PublicColorCanvas } from "@/components/public/PublicColorCanvas";
 import { SignalParticleField } from "@/components/public/SignalParticleField";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +42,7 @@ const navigation: NavigationItem[] = [
   {
     href: "/services",
     label: "Services",
-    relatedPaths: ["/book", "/how-it-works"],
+    relatedPaths: ["/book", "/how-it-works", "/track", "/status", "/doha"],
   },
   { href: "/business", label: "Business" },
   {
@@ -47,8 +50,6 @@ const navigation: NavigationItem[] = [
     label: "About",
     relatedPaths: ["/why-mobitron", "/company"],
   },
-  { href: "/blog", label: "Blog" },
-  { href: "/track", label: "Track" },
 ];
 
 const mobileNavigation = [
@@ -61,7 +62,6 @@ const mobileNavigation = [
     relatedPaths: ["/book", "/how-it-works"],
   },
   { href: "/business", label: "Business", icon: Building2 },
-  { href: "/track", label: "Track", icon: Search },
 ] as const;
 
 function matchesPath(pathname: string, href: string) {
@@ -109,8 +109,21 @@ function subscribeToScroll(callback: () => void) {
 function getScrollSnapshot() {
   const isScrolled = window.scrollY > 24;
   const isPastHero = window.scrollY > Math.max(72, window.innerHeight - 120);
+  let isLightSurface = false;
 
-  return (isScrolled ? 1 : 0) | (isPastHero ? 2 : 0);
+  if (typeof document.elementsFromPoint === "function") {
+    const surface = document
+      .elementsFromPoint(window.innerWidth * 0.1, 36)
+      .find((element) => element.closest("main, footer"));
+    if (surface) {
+      const ink = window.getComputedStyle(surface).color.match(/[\d.]+/g)?.map(Number);
+      isLightSurface = Boolean(
+        ink && ink.length >= 3 && (ink[0] + ink[1] + ink[2]) / 3 < 128,
+      );
+    }
+  }
+
+  return (isScrolled ? 1 : 0) | (isPastHero ? 2 : 0) | (isLightSurface ? 4 : 0);
 }
 
 function getServerScrollSnapshot() {
@@ -127,6 +140,7 @@ function getRouteAnnouncement(pathname: string) {
   if (matchesPath(pathname, "/track")) return "Track a repair";
   if (matchesPath(pathname, "/status")) return "Repair status";
   if (matchesPath(pathname, "/about")) return "About Mobitron";
+  if (matchesPath(pathname, "/contact")) return "Contact Mobitron";
   if (matchesPath(pathname, "/blog")) return "Mobitron Blog";
   if (matchesPath(pathname, "/faq")) return "Frequently asked questions";
   if (matchesPath(pathname, "/support")) return "Customer help";
@@ -142,61 +156,6 @@ function NavigationPendingIndicator() {
     <span
       className="site-nav-pending"
       data-pending={pending ? "true" : "false"}
-      aria-hidden="true"
-    />
-  );
-}
-
-function ScrollProgress() {
-  const progressRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    let animationFrame = 0;
-
-    function updateProgress() {
-      animationFrame = 0;
-      const scrollableHeight = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight,
-      );
-      const progress = Math.min(
-        1,
-        Math.max(0, window.scrollY / scrollableHeight),
-      );
-
-      if (progressRef.current) {
-        progressRef.current.style.transform = `scaleX(${progress})`;
-      }
-    }
-
-    function scheduleProgressUpdate() {
-      if (animationFrame) return;
-      animationFrame = window.requestAnimationFrame(updateProgress);
-    }
-
-    window.addEventListener("scroll", scheduleProgressUpdate, {
-      passive: true,
-    });
-    window.addEventListener("resize", scheduleProgressUpdate, {
-      passive: true,
-    });
-    window.addEventListener("orientationchange", scheduleProgressUpdate, {
-      passive: true,
-    });
-    updateProgress();
-
-    return () => {
-      window.cancelAnimationFrame(animationFrame);
-      window.removeEventListener("scroll", scheduleProgressUpdate);
-      window.removeEventListener("resize", scheduleProgressUpdate);
-      window.removeEventListener("orientationchange", scheduleProgressUpdate);
-    };
-  }, []);
-
-  return (
-    <span
-      ref={progressRef}
-      className="site-scroll-progress"
       aria-hidden="true"
     />
   );
@@ -252,8 +211,89 @@ function hideDesktopNavigationHighlight(navigationElement: HTMLElement) {
   navigationElement.dataset.highlightVisible = "false";
 }
 
+function ResponsiveNavigation({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
+  }, []);
+
+  return (
+    <Dialog.Root open={open} onOpenChange={setOpen}>
+      <Dialog.Trigger
+        className="site-menu-toggle"
+        aria-label="Open navigation menu"
+      >
+        <span className="site-menu-toggle-label">Menu</span>
+        <span className="site-menu-toggle-icon" aria-hidden="true">
+          <span />
+          <span />
+        </span>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Popup className="site-menu-panel" initialFocus={closeRef}>
+          <Dialog.Title className="sr-only">Navigation menu</Dialog.Title>
+          <div className="site-menu-topbar">
+            <Link
+              href="/"
+              aria-label="Mobitron home"
+              className="site-brand-link site-focus-ring"
+              onClick={() => setOpen(false)}
+            >
+              <Logo />
+            </Link>
+            <Dialog.Close
+              ref={closeRef}
+              className="site-menu-toggle is-open"
+              aria-label="Close navigation menu"
+            >
+              <span className="site-menu-toggle-label">Close</span>
+              <span className="site-menu-toggle-icon" aria-hidden="true">
+                <span />
+                <span />
+              </span>
+            </Dialog.Close>
+          </div>
+          <nav className="site-menu-links" aria-label="Menu navigation">
+            {[...navigation, { href: "/contact", label: "Contact" }].map(
+              (item, index) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={getNavigationCurrent(pathname, item)}
+                  onClick={() => setOpen(false)}
+                  style={{ "--menu-item-delay": `${80 + index * 55}ms` } as CSSProperties}
+                >
+                  <span>{item.label}</span>
+                  {item.href === "/contact" && (
+                    <ArrowRight size={24} aria-hidden="true" />
+                  )}
+                  <NavigationPendingIndicator />
+                </Link>
+              ),
+            )}
+          </nav>
+          <div className="site-menu-contact">
+            <p>{siteConfig.address}</p>
+            <a href={siteConfig.phoneHref}>{siteConfig.phone}</a>
+            <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+          </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
 export function CustomerShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const mobileDockRef = useRef<HTMLElement>(null);
   const scrollState = useSyncExternalStore(
     subscribeToScroll,
     getScrollSnapshot,
@@ -261,20 +301,100 @@ export function CustomerShell({ children }: { children: ReactNode }) {
   );
   const isScrolled = Boolean(scrollState & 1);
   const isPastHero = Boolean(scrollState & 2);
+  const isLightHeaderSurface = Boolean(scrollState & 4);
   const isBookingRoute = matchesPath(pathname, "/book");
   const usesIntegratedHero =
     pathname === "/" ||
+    pathname === "/about" || pathname === "/contact" ||
     ["/shop", "/services", "/business", "/track", "/how-it-works"].some(
       (href) => matchesPath(pathname, href),
     );
   const usesDarkHero = usesIntegratedHero;
-  const usesContextualMobileAction = matchesPath(pathname, "/doha");
+  const usesContextualMobileAction =
+    matchesPath(pathname, "/doha") || matchesPath(pathname, "/status");
   const showMobileTabbar = !isBookingRoute && !usesContextualMobileAction;
+
+  useEffect(() => {
+    const dock = mobileDockRef.current;
+    if (!dock || !showMobileTabbar) return;
+
+    let previousScroll = Math.max(0, window.scrollY);
+    let directionalDistance = 0;
+    let animationFrame = 0;
+
+    function setDockHidden(hidden: boolean) {
+      if (!dock) return;
+      dock.dataset.hidden = String(hidden);
+      dock.toggleAttribute("inert", hidden);
+      if (hidden) dock.setAttribute("aria-hidden", "true");
+      else dock.removeAttribute("aria-hidden");
+    }
+
+    function updateDirection() {
+      animationFrame = 0;
+      const maximumScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      const currentScroll = Math.min(maximumScroll, Math.max(0, window.scrollY));
+      const difference = currentScroll - previousScroll;
+      previousScroll = currentScroll;
+
+      if (
+        window.innerWidth >= 768 ||
+        currentScroll <= 48 ||
+        dock?.contains(document.activeElement)
+      ) {
+        directionalDistance = 0;
+        setDockHidden(false);
+        return;
+      }
+
+      if (difference === 0) return;
+      directionalDistance =
+        Math.sign(difference) === Math.sign(directionalDistance)
+          ? directionalDistance + difference
+          : difference;
+
+      if (Math.abs(directionalDistance) >= 12) {
+        setDockHidden(directionalDistance > 0 && currentScroll > 80);
+        directionalDistance = 0;
+      }
+    }
+
+    function scheduleDirectionUpdate() {
+      if (!animationFrame) {
+        animationFrame = window.requestAnimationFrame(updateDirection);
+      }
+    }
+
+    function revealDock() {
+      previousScroll = Math.max(0, window.scrollY);
+      directionalDistance = 0;
+      setDockHidden(false);
+    }
+
+    function revealForKeyboard(event: KeyboardEvent) {
+      if (event.key === "Tab") revealDock();
+    }
+
+    revealDock();
+    window.addEventListener("scroll", scheduleDirectionUpdate, { passive: true });
+    window.addEventListener("resize", revealDock, { passive: true });
+    window.addEventListener("keydown", revealForKeyboard);
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("scroll", scheduleDirectionUpdate);
+      window.removeEventListener("resize", revealDock);
+      window.removeEventListener("keydown", revealForKeyboard);
+    };
+  }, [pathname, showMobileTabbar]);
 
   return (
     <div
       className={cn(
         "site-shell flex min-h-dvh flex-col",
+        pathname === "/" && "is-home",
         showMobileTabbar && "has-mobile-tabbar",
       )}
     >
@@ -285,7 +405,8 @@ export function CustomerShell({ children }: { children: ReactNode }) {
         Skip to main content
       </a>
 
-      {usesIntegratedHero && <SignalParticleField />}
+      {!isBookingRoute && !matchesPath(pathname, "/status") && <PublicColorCanvas key={pathname} pathname={pathname} />}
+      {usesIntegratedHero && pathname !== "/about" && pathname !== "/contact" && <SignalParticleField />}
       <p
         className="sr-only"
         role="status"
@@ -296,13 +417,20 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       </p>
       <header
         className={cn(
-          "site-header",
+          "site-header has-primary-navigation",
           usesIntegratedHero && "is-hero-overlay",
           usesDarkHero && "is-dark-hero",
           isScrolled && "is-scrolled",
           isPastHero && "is-past-hero",
+          isLightHeaderSurface && "is-light-surface",
         )}
       >
+        <div className="site-header-blur" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
         <div className="site-header-inner">
           <Link
             href="/"
@@ -312,92 +440,72 @@ export function CustomerShell({ children }: { children: ReactNode }) {
             <Logo />
           </Link>
 
-          {!isBookingRoute ? (
-            <nav
-              className="site-desktop-nav"
-              aria-label="Primary navigation"
-              data-highlight-visible="false"
-              onPointerLeave={(event) =>
-                hideDesktopNavigationHighlight(event.currentTarget)
+          <nav
+            className="site-desktop-nav"
+            aria-label="Primary navigation"
+            data-highlight-visible="false"
+            onPointerLeave={(event) =>
+              hideDesktopNavigationHighlight(event.currentTarget)
+            }
+            onBlur={(event) => {
+              const nextTarget = event.relatedTarget;
+
+              if (
+                nextTarget instanceof Node &&
+                event.currentTarget.contains(nextTarget)
+              ) {
+                return;
               }
-              onBlur={(event) => {
-                const nextTarget = event.relatedTarget;
 
-                if (
-                  nextTarget instanceof Node &&
-                  event.currentTarget.contains(nextTarget)
-                ) {
-                  return;
-                }
+              hideDesktopNavigationHighlight(event.currentTarget);
+            }}
+          >
+            <span className="site-nav-hover-indicator" aria-hidden="true" />
+            {navigation.map((item) => {
+              const current = getNavigationCurrent(pathname, item);
+              const active = Boolean(current);
 
-                hideDesktopNavigationHighlight(event.currentTarget);
-              }}
-            >
-              <span className="site-nav-hover-indicator" aria-hidden="true" />
-              {navigation.map((item) => {
-                const current = getNavigationCurrent(pathname, item);
-                const active = Boolean(current);
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={current}
-                    className={cn("site-nav-link", active && "is-active")}
-                    onPointerEnter={showDesktopNavigationHighlight}
-                    onFocus={showDesktopNavigationHighlight}
-                  >
-                    {item.label}
-                    <NavigationPendingIndicator />
-                  </Link>
-                );
-              })}
-            </nav>
-          ) : (
-            <span className="site-header-context hidden text-sm text-[var(--site-muted)] md:block">
-              Repair request
-            </span>
-          )}
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={current}
+                  className={cn("site-nav-link", active && "is-active")}
+                  onPointerEnter={showDesktopNavigationHighlight}
+                  onFocus={showDesktopNavigationHighlight}
+                >
+                  <span className="site-nav-current-dot" aria-hidden="true" />
+                  {item.label}
+                  <NavigationPendingIndicator />
+                </Link>
+              );
+            })}
+          </nav>
 
           <div className="site-header-controls">
-            {isBookingRoute ? (
-              <Link href="/services" className="site-header-action">
-                Close
-              </Link>
-            ) : (
-              <details className="site-explore-menu">
-                <summary>
-                  Explore
-                  <ChevronDown size={16} aria-hidden="true" />
-                </summary>
-                <nav aria-label="Website sections">
-                  {[
-                    { href: "/about", label: "About Mobitron" },
-                    { href: "/blog", label: "Blog" },
-                    { href: "/faq", label: "FAQs" },
-                    { href: "/resources", label: "Help & guides" },
-                    { href: "/support", label: "Customer help" },
-                    { href: "/contact", label: "Contact" },
-                  ].map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={getNavigationCurrent(pathname, item)}
-                      onClick={(event) =>
-                        event.currentTarget
-                          .closest("details")
-                          ?.removeAttribute("open")
-                      }
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </nav>
-              </details>
-            )}
+            <Link
+              href="/contact"
+              className="site-header-contact"
+              aria-current={getNavigationCurrent(pathname, {
+                href: "/contact",
+                label: "Contact",
+              })}
+            >
+              <span className="site-header-contact-label">
+                <span className="site-nav-current-dot" aria-hidden="true" />
+                Contact
+              </span>
+              <span
+                className="site-header-contact-arrow"
+                aria-hidden="true"
+              >
+                <ArrowRight size={20} />
+              </span>
+              <NavigationPendingIndicator />
+            </Link>
+            <ResponsiveNavigation pathname={pathname} />
           </div>
         </div>
-        <ScrollProgress />
       </header>
 
       <div id="main-content" tabIndex={-1} className="flex-1 outline-none">
@@ -406,6 +514,8 @@ export function CustomerShell({ children }: { children: ReactNode }) {
 
       {showMobileTabbar ? (
         <nav
+          ref={mobileDockRef}
+          data-hidden="false"
           className="site-mobile-tabbar"
           aria-label="Mobile customer navigation"
         >
@@ -427,7 +537,9 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                 onClick={(event) => handleActiveMobileNavigation(event, active)}
                 className={cn("site-mobile-tabbar-link", active && "is-active")}
               >
-                <Icon aria-hidden="true" />
+                <span className="site-mobile-tabbar-icon" aria-hidden="true">
+                  <Icon />
+                </span>
                 <span>{item.label}</span>
                 <NavigationPendingIndicator />
               </Link>
@@ -442,109 +554,78 @@ export function CustomerShell({ children }: { children: ReactNode }) {
 }
 
 function CustomerFooter() {
+  const footerNavigation = [
+    ["Shop", "/shop"],
+    ["Services", "/services"],
+    ["Business", "/business"],
+    ["About Mobitron", "/about"],
+    ["Contact & enquiries", "/contact"],
+    ["Track repair", "/track"],
+  ] as const;
+  const helpLinks = [
+    ["Book repair", "/book"],
+    ["Customer help", "/support"],
+    ["FAQs", "/faq"],
+    ["Help & guides", "/resources"],
+    ["Buying guides", "/guides/buying"],
+    ["Technology articles", "/blog"],
+    ["Sitemap", "/sitemap"],
+  ] as const;
+
   return (
     <footer className="site-footer" data-signal-surface>
       <div className="site-footer-inner">
-        <div className="site-footer-lead">
-          <Link href="/#paths" className="site-footer-cta">
-            <span>Choose your path.</span>
-            <ArrowUpRight aria-hidden="true" />
-          </Link>
-          <p className="site-footer-lead-copy">
-            A practical technology partner for devices, repairs, and team
-            rollouts in Doha.
-          </p>
+        <div className="site-footer-columns">
+          <div className="site-footer-lead">
+            <h2>Technology for Doha.</h2>
+            <p className="site-footer-lead-copy">
+              A practical technology partner for devices, repairs, and team
+              rollouts in Doha.
+            </p>
+            <Link href="/contact" className="site-primary-button site-footer-contact-action">
+              <span>Contact Mobitron</span>
+              <ArrowUpRight size={20} aria-hidden="true" />
+            </Link>
+            <Link href="/#paths" className="site-footer-cta">
+              <span>Choose your path.</span>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
+          <nav aria-label="Footer navigation" className="site-footer-navigation">
+            <p className="site-footer-group-label">Navigation</p>
+            <div className="site-footer-navigation-links">
+              {footerNavigation.map(([label, href]) => (
+                <Link href={href} className="site-footer-link" key={href}>
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </nav>
+          <div className="site-footer-contact">
+            <a href="#main-content" className="site-footer-back">
+              <span>Back to top</span>
+              <ArrowUp size={18} aria-hidden="true" />
+            </a>
+            <p className="site-footer-group-label">Find us</p>
+            <address>
+              <p>{siteConfig.address}</p>
+              <a href={siteConfig.phoneHref}>{siteConfig.phone}</a>
+              <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+            </address>
+          </div>
         </div>
-        <div className="site-footer-directory">
-          <nav aria-label="Explore" className="site-footer-group">
-            <p className="site-footer-group-label">Explore</p>
-            <div className="site-footer-group-links">
-              <Link href="/shop" className="site-footer-link">
-                Shop
-              </Link>
-              <Link href="/business" className="site-footer-link">
-                Business
-              </Link>
-            </div>
-          </nav>
-          <nav aria-label="Repair shortcuts" className="site-footer-group">
-            <p className="site-footer-group-label">Repair</p>
-            <div className="site-footer-group-links">
-              <Link href="/services" className="site-footer-link">
-                Services
-              </Link>
-              <Link href="/book" className="site-footer-link">
-                Book repair
-              </Link>
-              <Link href="/track" className="site-footer-link">
-                Track repair
-              </Link>
-            </div>
-          </nav>
-          <nav aria-label="Company" className="site-footer-group">
-            <p className="site-footer-group-label">Company</p>
-            <div className="site-footer-group-links">
-              <Link href="/about" className="site-footer-link">
-                About Mobitron
-              </Link>
-              <Link href="/contact" className="site-footer-link">
-                Contact & enquiries
-              </Link>
-            </div>
-          </nav>
-          <nav aria-label="Customer help" className="site-footer-group">
-            <p className="site-footer-group-label">Customer help</p>
-            <div className="site-footer-group-links">
-              <Link href="/support" className="site-footer-link">
-                Customer help
-              </Link>
-              <Link href="/faq" className="site-footer-link">
-                FAQs
-              </Link>
-            </div>
-          </nav>
-          <nav aria-label="Help and guides" className="site-footer-group">
-            <p className="site-footer-group-label">Help & guides</p>
-            <div className="site-footer-group-links">
-              <Link href="/resources" className="site-footer-link">
-                Help & guides
-              </Link>
-              <Link href="/guides/buying" className="site-footer-link">
-                Buying guides
-              </Link>
-              <Link href="/sitemap" className="site-footer-link">
-                Sitemap
-              </Link>
-            </div>
-          </nav>
-          <nav aria-label="Blog" className="site-footer-group">
-            <p className="site-footer-group-label">Blog</p>
-            <div className="site-footer-group-links">
-              <Link href="/blog" className="site-footer-link">
-                Technology articles
-              </Link>
-            </div>
-          </nav>
-          <a href="#main-content" className="site-footer-back">
-            Back to top
-            <ArrowUp aria-hidden="true" />
-          </a>
-        </div>
-        <div className="site-footer-wordmark" aria-hidden="true">
-          MOBITR<span>O</span>N
-        </div>
+        <nav aria-label="Customer resources" className="site-footer-resources">
+          {helpLinks.map(([label, href]) => (
+            <Link href={href} className="site-footer-link" key={href}>{label}</Link>
+          ))}
+        </nav>
         <div className="site-footer-meta">
-          <span>Al Mansoura, Doha</span>
-          <a href={siteConfig.phoneHref}>{siteConfig.phone}</a>
-          <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+          <span>Mobitron · Doha, Qatar</span>
           <span>CR: {siteConfig.commercialRegistration}</span>
-          <Link href="/help/warranty-aftercare">
-            Warranty & aftercare questions
-          </Link>
-          <Link href="/help/returns-cancellations">
-            Returns & cancellation questions
-          </Link>
+          <Link href="/help/warranty-aftercare">Warranty & aftercare questions</Link>
+          <Link href="/help/returns-cancellations">Returns & cancellation questions</Link>
         </div>
+        <div className="site-footer-wordmark" aria-hidden="true">MOBITRON</div>
       </div>
     </footer>
   );
