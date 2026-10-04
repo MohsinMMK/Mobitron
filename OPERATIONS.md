@@ -149,6 +149,10 @@ checks all authored public routes plus core pages, a representative repair SEO
 page, anonymous API rejection, staff login redirects, sitemap exclusions, and
 404 handling. The check is read-only and creates no production customer records.
 
+Browser SVG and ICO files must match the release bytes. The Apple PNG must match
+the release dimensions and decoded RGBA pixels; Hostinger's CDN can losslessly
+recompress PNG files and add metadata while preserving the exact displayed icon.
+
 ## Public design release
 
 `npm run build` regenerates the sandboxed Hairline illustrations from the

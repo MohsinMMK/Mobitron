@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import sharp from "sharp";
 
 const baseUrl = new URL(process.argv[2] ?? "http://127.0.0.1:3005");
 /** @type {{path: string}[]} */
@@ -84,11 +85,21 @@ for (const icon of ["favicon.ico", "icon.svg", "apple-icon.png"]) {
   const response = await responseFor(assetPath);
   assert.equal(response.status, 200, `${assetPath}: missing browser icon`);
   const expected = await readFile(new URL(`../src/app/${icon}`, import.meta.url));
-  assert.deepEqual(
-    Buffer.from(await response.arrayBuffer()),
-    expected,
-    `${assetPath}: deployed browser icon differs from this release`,
-  );
+  const actual = Buffer.from(await response.arrayBuffer());
+  if (icon.endsWith(".png")) {
+    // The hosting CDN can losslessly re-encode PNGs; verify their actual pixels.
+    const [actualPixels, expectedPixels] = await Promise.all(
+      [actual, expected].map((image) => sharp(image).ensureAlpha().raw().toBuffer({ resolveWithObject: true })),
+    );
+    assert.deepEqual(
+      [actualPixels.info.width, actualPixels.info.height],
+      [expectedPixels.info.width, expectedPixels.info.height],
+      `${assetPath}: deployed icon dimensions differ from this release`,
+    );
+    assert.ok(actualPixels.data.equals(expectedPixels.data), `${assetPath}: deployed icon pixels differ from this release`);
+  } else {
+    assert.ok(actual.equals(expected), `${assetPath}: deployed browser icon differs from this release`);
+  }
 }
 for (const route of ["/api/admin/requests", "/api/technician/requests"]) {
   const response = await responseFor(route);
