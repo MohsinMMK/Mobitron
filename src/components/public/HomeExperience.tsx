@@ -96,18 +96,6 @@ export function HomeExperience({ children }: { children: ReactNode }) {
       }
 
       if (hero) {
-        gsap.to(hero.querySelector("[data-color-tide]"), {
-          xPercent: -18,
-          yPercent: -10,
-          scale: 1.12,
-          ease: "none",
-          scrollTrigger: {
-            trigger: hero,
-            start: "top top",
-            end: "bottom top",
-            scrub: 1.2,
-          },
-        });
         gsap.to(hero.querySelector(".mobitron-hero-heading"), {
           y: -64,
           opacity: 0.2,
@@ -116,26 +104,14 @@ export function HomeExperience({ children }: { children: ReactNode }) {
             trigger: hero,
             start: "35% top",
             end: "bottom top",
-            scrub: 1,
-          },
-        });
-      }
-      if (hero) {
-        gsap.to(hero.querySelector(".is-hero"), {
-          y: -40,
-          ease: "none",
-          scrollTrigger: {
-            trigger: hero,
-            start: "35% top",
-            end: "bottom top",
-            scrub: 1.2,
+            scrub: true,
           },
         });
       }
       const selector = page.querySelector(".mobitron-paths-section");
       if (selector) {
         gsap.timeline({
-          scrollTrigger: { trigger: selector, start: "top 85%", end: "top 20%", scrub: 1 },
+          scrollTrigger: { trigger: selector, start: "top 85%", end: "top 20%", scrub: true },
         })
           .fromTo(
             selector.querySelector(".mobitron-path-intro"),
@@ -145,8 +121,8 @@ export function HomeExperience({ children }: { children: ReactNode }) {
           )
           .fromTo(
             selector.querySelector(".mobitron-tab-stage"),
-            { clipPath: "inset(8% 0 8% 0)" },
-            { clipPath: "inset(0% 0 0% 0)", ease: "power3.out" },
+            { y: 24 },
+            { y: 0, ease: "power3.out" },
             0,
           );
       }
@@ -154,18 +130,18 @@ export function HomeExperience({ children }: { children: ReactNode }) {
       if (resources) {
         gsap.fromTo(
           resources.querySelector(".content-home-heading"),
-          { clipPath: "inset(0 10% 0 0)", y: 24 },
+          { y: 24 },
           {
-            clipPath: "inset(0% 0% 0% 0%)", y: 0, ease: "power3.out",
-            scrollTrigger: { trigger: resources, start: "top 85%", end: "top 35%", scrub: 0.8 },
+            y: 0, ease: "power3.out",
+            scrollTrigger: { trigger: resources, start: "top 85%", end: "top 35%", scrub: true },
           },
         );
       }
       const footerWordmark = document.querySelector(".site-footer-wordmark");
       if (footerWordmark) {
-        gsap.fromTo(footerWordmark, { clipPath: "inset(0 0 55% 0)", y: 20 }, {
-          clipPath: "inset(0% 0% 0% 0%)", y: 0, ease: "power3.out",
-          scrollTrigger: { trigger: footerWordmark, start: "top 95%", end: "bottom 95%", scrub: 1 },
+        gsap.fromTo(footerWordmark, { y: 20 }, {
+          y: 0, ease: "power3.out",
+          scrollTrigger: { trigger: footerWordmark, start: "top 95%", end: "bottom 95%", scrub: true },
         });
       }
       const stopForInteraction = () => {
@@ -192,11 +168,7 @@ export function HomeExperience({ children }: { children: ReactNode }) {
         finishIntro();
       };
     });
-    media.add({
-      desktop: "(min-width: 1024px) and (min-height: 700px)",
-      motion: "(prefers-reduced-motion: no-preference)",
-    }, (context) => {
-      if (!context.conditions?.motion) return;
+    media.add("(prefers-reduced-motion: no-preference)", () => {
       const proof = page.querySelector<HTMLElement>(".mobitron-proof");
       const proofInner = proof?.querySelector<HTMLElement>(".mobitron-proof-inner");
       if (!proof || !proofInner) return;
@@ -204,10 +176,9 @@ export function HomeExperience({ children }: { children: ReactNode }) {
       const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: proofInner,
-          start: context.conditions.desktop ? "top 22%" : "top 75%",
-          end: context.conditions.desktop ? "+=600" : "bottom 35%",
-          pin: context.conditions.desktop ? proofInner : false,
-          scrub: 1.2,
+          start: "top 75%",
+          end: "bottom 35%",
+          scrub: true,
           invalidateOnRefresh: true,
         },
       });

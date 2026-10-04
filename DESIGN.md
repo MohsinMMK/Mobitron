@@ -246,9 +246,9 @@ On mobile the home display becomes `clamp(3.2rem, 12.5vw, 5.5rem)` and tab title
 
 Public content has a maximum width of 90rem. The home frame uses 2rem gutters on desktop and 1rem below 768px. Existing interior routes retain their own responsive gutters and header-clearance rails.
 
-The home hero occupies 100svh beneath an overlaid sticky header. Its large copy sits left over a black-to-burgundy colour field; there is no hero photograph. A compositor-driven burgundy tide moves with scrolling. Every public header is 5.5rem tall at 1024px and above. Below 1024px, public navigation headers use a compact 4.5rem row with the brand and Menu control. The hero reserves 14rem at the bottom for the shared colour field and mobile dock clearance (10rem in the static fallback). Contact and Shop remain grouped beneath the headline.
+The home hero occupies 100svh beneath an overlaid sticky header. Its large copy sits left over a black-to-burgundy colour field; there is no hero photograph. The burgundy tide stays still while the page scrolls. Every public header is 5.5rem tall at 1024px and above. Below 1024px, public navigation headers use a compact 4.5rem row with the brand and Menu control. The hero reserves 14rem at the bottom for the shared colour field and mobile dock clearance (10rem in the static fallback). Contact and Shop remain grouped beneath the headline.
 
-The home tab stage uses a 5/7 copy/image grid with a 34rem minimum height. Below 768px the panel stacks with the image first (18rem minimum), then copy; all three tab headings remain in a single row. Desktop selector spacing is 6rem vertically and mobile spacing is 3.5rem. The proof becomes a single column on mobile. Its desktop content pauses for 600px of scroll only above 1024px width and 700px height; mobile and short screens scroll naturally.
+The home tab stage uses a 5/7 copy/image grid with a 34rem minimum height. Below 768px the panel stacks with the image first (18rem minimum), then copy; all three tab headings remain in a single row. Desktop selector spacing is 6rem vertically and mobile spacing is 3.5rem. The proof becomes a single column on mobile. Its content scrolls naturally at every viewport size; the commitment rows are never pinned.
 
 Below 768px, the fixed mobile rail has four equal destinations: Home, Shop, Repair, and Business. Its square glass segments use a 60% carbon tint (72% on hover/focus) and individual 18px backdrop blur, uppercase 12px labels, and soft rose #E7BEC9 on the selected icon and label without a dot. Tiles are 44px high; the dock slides away on downward scrolling and returns on upward scrolling or near the top. Tiny scroll reversals are ignored; keyboard access and route changes reveal it. Reduced motion removes the slide. The dock wrapper has no fill, border, or blur, letting page content show between and around the buttons. Safe-area insets protect it. Booking and repair-detail routes use contextual controls. Below 1024px, the five header destinations move into the full-screen Menu panel on every public route, including booking and customer status. Booking retains contextual workflow controls beneath the shared header. Customer status uses its contextual bottom action bar without duplicate four-destination tabs. Short desktop viewports below 600px reduce the home heading and top space.
 
@@ -315,20 +315,19 @@ on all four figures: workbench, showroom and equipment-case lifts alternate
 rest and selection in 3.2-second phases; the repair drawer opens and closes
 over 8 seconds with the existing spring. Pointer interaction and keyboard focus
 override automatic movement. Arrow keys explore; Escape holds rest until blur
-resumes the cycle. The read-out is live only while focused. The unchanged kernel
-preserves offscreen sleeping and removes automatic motion for reduced-motion
+resumes the cycle. The read-out is live only while focused. The public host pauses geometry ticks while scrolling, offscreen, or hidden, and resumes visible figures 160ms after scroll settles. The unchanged kernel removes automatic motion for reduced-motion
 users, while direct responses land immediately. Standalone validation benches
 retain `ambient: false`. The connected workbench uses default 700ms discrete
 tweens with a 20/40/60ms distance-based neighbour stagger. GSAP adds the home
-artwork entrance and scroll parallax. Dedicated-page headings reveal over
+artwork entrance; drawings then travel with the document without extra parallax. Dedicated-page headings reveal over
 1 second with `cubic-bezier(.16, 1, .3, 1)` easing; all four hero headings lift
 3px and change to pale rose on hover-capable devices. Reduced motion bypasses
-these headline effects and the GSAP artwork entrance/parallax. These drawings illustrate
+these headline effects and the GSAP artwork entrance. These drawings illustrate
 services and devices; they do not represent live inventory or repair status.
 
 Shop is selected initially. Base UI provides the tab list, automatic activation on focus, associated panels, and keyboard movement. Inactive panels unmount their frames. A maroon marker translates between equal-width tabs; selected labels turn warm ink and their arrow rotates. Unselected hover uses a slight dark tint. Focus uses maroon against the pale canvas and pale rose within the active maroon segment. Each panel retains one direct route action and its corresponding Hairline figure.
 
-Copy enters over 480ms from a 14px vertical offset, and the parent path stage settles with the existing GSAP mask. The marker translates over 400ms. Reduced motion removes these transitions; Hairline's springs and tweens land immediately while preserving direct exploration.
+Copy enters over 480ms from a 14px vertical offset, and the parent path stage settles with a small vertical transform. The marker translates over 400ms. Reduced motion removes these transitions; Hairline's springs and tweens land immediately while preserving direct exploration.
 
 ### Shared footer
 
@@ -338,7 +337,7 @@ The approved reference adaptation begins warm white, passes through rose and win
 
 The large decorative M-symbol/wordmark lockup settles into the actual upper-left header-logo bounds as a carbon background wipes upward. The complete opening is about 2.6 seconds, with a 4.5-second visibility fallback. It has no skip button. Wheel, touch, Escape, and Tab finish it immediately; resize also clears it. Anchored entries, restored scroll positions, and reduced motion bypass the opening. Content is rendered first and the intro is hidden until enhanced.
 
-GSAP ScrollTrigger shifts the burgundy colour field, settles/fades the headline and actions, opens the path-stage mask, progresses through the held commitment rows, and reveals resource typography and the footer wordmark. Native scrolling remains in control; only the sufficiently tall desktop commitment chapter is pinned briefly. Reduced motion bypasses these enhancements and leaves readable static content. Home route entrance animation is disabled to avoid competing with the opening.
+GSAP ScrollTrigger settles/fades the headline and actions, lifts the path stage, progresses through the commitment rows, and lifts resource typography and the footer wordmark. These sequences follow scroll immediately (`scrub: true`), use transforms and opacity, and never pin content. Native scrolling remains in control. Reduced motion bypasses these enhancements and leaves readable static content. Home route entrance animation is disabled to avoid competing with the opening.
 
 ### Imagery
 
@@ -359,11 +358,11 @@ The homepage uses no hero image and reuses `public/mobitron/shop-devices-neutral
 - **Don't** introduce decorative dot grids, competing glow fields, or repetitive feature-card matrices.
 - **Don't** hijack scrolling or require visitors to finish the brand opening.
 
-Homepage motion uses bounded gradient-layer transforms (scrub 1.2), a masked path-stage settle (scrub 1), the held three-commitment sequence (scrub 1.2), a resource-heading mask (scrub .8), and a footer-wordmark reveal (scrub 1). GSAP matchMedia removes spatial sequences and pinning for reduced motion; static content and colour chapters remain complete. No Lottie dependency or continuous animation loop was added.
+Homepage scroll motion uses immediate transform/opacity sequences (`scrub: true`) for the headline, path stage, commitment rows, resource heading, and footer wordmark. The colour tide and Hairline artwork have no scroll parallax; no chapter is pinned. GSAP matchMedia removes spatial sequences for reduced motion; static content and colour chapters remain complete. No Lottie dependency or continuous animation loop was added.
 
 Mobile menu and colour-flow refinement (2026-10-04): the menu uses a 300ms opacity arrival, a top-anchored 1.1s background expansion settle, and 650ms link arrivals delayed 80–300ms. Closing takes 220ms with no stagger delay. The carbon centre blends through burgundy to pale rose/white lower corners; the background has no clipped horizontal wipe. Reduced motion shows the complete composition immediately. Page washes use desaturated intermediate rose stops, 16–28rem homepage bridges, and 12–22rem burgundy-band bridges with matching edge colours. Decorative rules at section boundaries are removed while navigation, list, and footer directory separators remain. Integrated hero support reserves the wash height plus 1rem to keep pale text above the light fade. The footer eases from warm white into wine over 22rem before its carbon close. No continuous background animation or dependency was added.
 
-Shared document backdrop (2026-10-04): PublicColorCanvas owns the hydrated marketing canvas and measures the opening, dark chapters, and footer relative to the shell. Sections remain transparent, so oversized radial carbon/wine fields and eased alpha masks cross their boundaries rather than restarting there. Curved masks lighten the corners earlier, matching Sharplink's oversized transparent gradient-image technique in native CSS. Opening copy stays above the pale fade; the footer ends in full-width carbon. ResizeObserver and a content MutationObserver update only on layout changes, streamed route content, tab content, font loading, and GSAP pin spacing; there is no background scroll listener or animation loop. Static section gradients remain a readable no-JavaScript fallback. Booking/status retain their light functional surfaces; SEO repair pages share the footer field under their light forms. The backdrop is identical with reduced motion.
+Shared document backdrop (2026-10-04): PublicColorCanvas owns the hydrated marketing canvas and measures the opening, dark chapters, and footer relative to the shell. Sections remain transparent, so oversized radial carbon/wine fields and eased alpha masks cross their boundaries rather than restarting there. Curved masks lighten the corners earlier, matching Sharplink's oversized transparent gradient-image technique in native CSS. Opening copy stays above the pale fade; the footer ends in full-width carbon. ResizeObserver and a content MutationObserver update only on layout changes, streamed route content, tab content, and font loading; there is no background scroll listener or animation loop. Static section gradients remain a readable no-JavaScript fallback. Booking/status retain their light functional surfaces; SEO repair pages share the footer field under their light forms. The backdrop is identical with reduced motion.
 
 About and Contact now use the shared illustrated hero: About reuses the
 connected workbench, Contact has a phone and message tray with discrete lifts
@@ -384,3 +383,5 @@ transparent canvas and existing lower-right responsive composition.
 ## Physically connected hero scenes
 
 Home, Shop, Services, Business and About now use one Hairline SVG scene per hero. Each scene shares a camera, support heights, depth order and animation clock. Laptop bases and phone shells rest directly on the worktop; only lids, phone layers and drawers move from their anchored positions. Business shows one continuous close → transfer into carton → seal → convey sequence, reversible through pointer position. The three independently positioned native React overlay components and their positioning rules were removed. Existing hero typography, actions, burgundy field, tab illustrations and Contact scene are retained.
+
+Browser identity (2026-10-04): `src/app/icon.svg` uses the approved broad M in warm white, with softened corners on a rounded carbon tile. `favicon.ico` supplies 16, 32, 48, 64, and 256px fallbacks; `apple-icon.png` supplies the 180px home-screen icon. Next.js file metadata applies these icons to every route.

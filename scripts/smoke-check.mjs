@@ -79,6 +79,17 @@ for (const figure of [
   const expected = await readFile(new URL(`../public${assetPath}`, import.meta.url), "utf8");
   assert.equal(await response.text(), expected, `${assetPath}: deployed asset differs from this release`);
 }
+for (const icon of ["favicon.ico", "icon.svg", "apple-icon.png"]) {
+  const assetPath = `/${icon}`;
+  const response = await responseFor(assetPath);
+  assert.equal(response.status, 200, `${assetPath}: missing browser icon`);
+  const expected = await readFile(new URL(`../src/app/${icon}`, import.meta.url));
+  assert.deepEqual(
+    Buffer.from(await response.arrayBuffer()),
+    expected,
+    `${assetPath}: deployed browser icon differs from this release`,
+  );
+}
 for (const route of ["/api/admin/requests", "/api/technician/requests"]) {
   const response = await responseFor(route);
   assert.equal(
@@ -107,5 +118,5 @@ assert.ok(
 const missing = await responseFor("/mobitron-page-that-does-not-exist");
 assert.equal(missing.status, 404, "Unknown pages must return 404");
 console.log(
-  `PASS: ${routes.length} public routes, current hero assets, WhatsApp links, protected API/page guards, sitemap privacy, and unknown-page handling on ${baseUrl.origin}`,
+  `PASS: ${routes.length} public routes, current hero assets and browser icons, WhatsApp links, protected API/page guards, sitemap privacy, and unknown-page handling on ${baseUrl.origin}`,
 );

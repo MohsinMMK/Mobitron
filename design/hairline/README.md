@@ -17,6 +17,8 @@ All figures use the same rounded silhouettes, dim inset creases, opaque plates a
 
 The production host uses each scene's returned interaction points for keyboard exploration. Arrow keys choose the next stage or object, and Escape restores rest while focused. Touch input uses Hairline's pointer helper and preserves vertical scrolling. Physical touchscreen behavior remains unverified.
 
+The shared React host observes each iframe in the parent viewport and sends activity messages to its sandbox. `site-runtime.js` wraps registration in the public host, leaving the upstream kernel intact: geometry ticks sleep while the frame is offscreen, the document is hidden, or the page is scrolling. Visible figures resume 160ms after the last scroll event. Ready/load handshakes restore activity after navigation or lazy loading; messages are accepted only from the parent window. Standalone figure pages continue to animate without a parent host.
+
 ## Build and check
 
 From the repository root:

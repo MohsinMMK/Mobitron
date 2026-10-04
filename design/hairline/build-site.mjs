@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 // The upstream kernel and validation benches stay byte-for-byte intact.
 // This separate host mounts the same figure in the public site's media slot.
 const kernel = await readFile(new URL("./kernel.js", import.meta.url), "utf8");
+const runtime = await readFile(new URL("./site-runtime.js", import.meta.url), "utf8");
 const license = await readFile(new URL("./LICENSE", import.meta.url), "utf8");
 const figures = [
   { name: "device-workbench", points: [[165,160],[140,220],[245,185]], value: 15 },
@@ -39,6 +40,7 @@ body { display:grid; place-items:center; }
 </head><body>
 <div id="stage" tabindex="0"></div><span id="read" aria-live="off"></span>
 <script>${kernel}</script>
+<script>${runtime}</script>
 <script>
 /** @param {{ name:string, means:string, mount:(host:{stage:HTMLElement,svg:SVGSVGElement,read:HTMLElement,ambient:boolean},value:number)=>{set:(value:number)=>void,destroy:()=>void,points?:number[][]} }} figure */
 window.hairline = (figure) => {
