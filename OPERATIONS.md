@@ -149,6 +149,13 @@ checks all authored public routes plus core pages, a representative repair SEO
 page, anonymous API rejection, staff login redirects, sitemap exclusions, and
 404 handling. The check is read-only and creates no production customer records.
 
+Also run `node scripts/search-check.mjs https://mobitron.in` using the release's
+production build manifest. It checks all 73 canonical information pages and 612
+retained noindex repair presets and writes a page-level JSON report under the
+ignored `verification` directory. See `docs/search-readiness.md` for the indexing
+policy and account-verification boundaries, and `docs/scroll-performance.md` for
+scroll measurement and acceptance coverage.
+
 Browser SVG and ICO files must match the release bytes. The Apple PNG must match
 the release dimensions and decoded RGBA pixels; Hostinger's CDN can losslessly
 recompress PNG files and add metadata while preserving the exact displayed icon.

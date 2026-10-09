@@ -91,9 +91,12 @@ git diff --check
 
 The expanded public website adds 62 detail pages and six directory pages:
 `/resources`, `/blog`, `/guides/buying`, `/guides/repairs`,
-`/guides/business`, and `/sitemap`. The existing XML sitemap includes these
-routes automatically. Staff pages, booking, and private status links are not
-added to the public XML sitemap.
+`/guides/business`, and `/sitemap`. Together with five core pages, these form the
+73 canonical information pages in the XML sitemap. The 612 device/fault repair
+URLs remain usable booking presets with `noindex, follow` and are excluded from
+the sitemap. Staff pages, booking, and private status links are also excluded.
+See [search publishing policy](docs/search-readiness.md) and the
+[page inventory](docs/search-page-inventory.csv) for coverage and evidence.
 
 Author content in `src/content/public-pages.json`. Each record needs a unique
 `path`, a `title`, a `summary`, a supported `group`, and readable `sections`.
@@ -133,5 +136,8 @@ Navigation exposes these destinations directly. `public-pages.json` assigns arti
 Use Node 22.23.3 (`.nvmrc`) or a supported newer LTS runtime. `npm run check`
 runs lint, type checking, tests, and the full dependency audit. GitHub Verify
 checks clean installs and production routes on Node 22 and 24. For a built local
-server, run `node scripts/smoke-check.mjs http://127.0.0.1:3005`. The security
+server, run `node scripts/smoke-check.mjs http://127.0.0.1:3005` and
+`node scripts/search-check.mjs http://127.0.0.1:3005`. The second checker crawls all
+73 information pages and 612 noindex request presets; CI runs both checkers.
+The security
 overrides and migration boundaries are documented in `OPERATIONS.md`.
