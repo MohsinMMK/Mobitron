@@ -1,9 +1,13 @@
 import { ExploreTopics } from "@/components/public/ContentPages";
 import { PublicIllustratedHero } from "@/components/public/PublicIllustratedHero";
-import { ArrowUpRight, Boxes, ClipboardList, Network, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
+import Image from "next/image";
 import type { Metadata } from "next";
 
 import { BusinessBriefAction } from "@/components/public/BusinessBriefAction";
+import { BusinessBrandWall } from "@/components/public/BusinessBrandWall";
+import { BusinessEquipment } from "@/components/public/BusinessEquipment";
+import styles from "@/components/public/BusinessPage.module.css";
 
 export const metadata: Metadata = {
   title: "Business technology projects",
@@ -12,24 +16,28 @@ export const metadata: Metadata = {
 };
 
 const capabilities = [
-  { title: "Procurement", detail: "Laptops, desktops, IT equipment, and accessories sourced to your brief.", icon: Boxes },
-  { title: "Bulk orders & packing", detail: "Mobiles, chargers, and accessories in quantity. Discuss packing and delivery requirements with our team.", icon: Boxes },
-  { title: "Project contracting", detail: "Scope, quantities, terms, and milestones.", icon: ClipboardList },
-  { title: "Deployment", detail: "Workstation preparation, user configuration, approved software, and handover.", icon: Network },
-  { title: "Maintenance", detail: "Repair coordination, office upgrades, peripheral replacement, and ongoing assistance by agreed scope.", icon: ShieldCheck },
+  { title: "Project contracting", detail: "Agree the equipment list, quantities, terms, and milestones before work starts.", href: "/business/project-contracting" },
+  { title: "Deployment & setup", detail: "Workstation preparation, user configuration, approved software, and a clear handover.", href: "/business/deployment" },
+  { title: "Maintenance & upgrades", detail: "Repair coordination, office upgrades, peripheral replacement, and ongoing assistance by agreed scope.", href: "/business/maintenance" },
 ] as const;
 
-const projectSteps = ["Discover", "Scope", "Proposal", "Deploy"] as const;
+const projectSteps = [
+  { title: "Share your requirements", detail: "Tell us what you need, how many, where, and when." },
+  { title: "Define the scope", detail: "Review specifications, alternatives, setup, and support." },
+  { title: "Review the proposal", detail: "Confirm availability, pricing, terms, and delivery milestones." },
+  { title: "Supply & hand over", detail: "Proceed with the agreed equipment, deployment, and support scope." },
+] as const;
 
 export default function BusinessPage() {
   return (
     <main data-page-intro className="site-page">
       <PublicIllustratedHero
         path="Business"
-        title="Business technology, clearly delivered."
+        title={<>Equip your<br />business.</>}
+        description="Laptops, desktops, phones, IT equipment, and accessories. Sourced in quantity, with setup and ongoing support by agreed scope."
       >
-        <a href="#business-capabilities" className="mobitron-hero-action is-primary">
-          <span>View services</span>
+        <a href="#business-brands" className="mobitron-hero-action is-primary">
+          <span>Explore business</span>
           <span className="mobitron-hero-action-icon" aria-hidden="true">
             <ArrowUpRight className="size-[18px]" />
           </span>
@@ -37,51 +45,80 @@ export default function BusinessPage() {
       </PublicIllustratedHero>
       <div className="site-page-canvas">
 
-      <section id="business-capabilities" className="scroll-mt-28 py-16 sm:py-24" aria-labelledby="business-capabilities-title">
+      <section id="business-brands" className={styles.section} aria-labelledby="business-brands-title">
         <div className="site-frame">
-          <div className="max-w-4xl">
-            <h2 id="business-capabilities-title" className="site-section-heading">From requirement to rollout.</h2>
-            <p className="site-body-copy mt-5">For quantities, systems, or staged delivery.</p>
-          </div>
+          <BusinessBrandWall />
+        </div>
+      </section>
 
-          <ul className="mt-12 border-t border-[var(--site-line)]">
-            {capabilities.map((capability) => {
-              const Icon = capability.icon;
-              return (
-                <li key={capability.title} className="grid gap-5 border-b border-[var(--site-line)] py-7 sm:grid-cols-[4rem_1fr_1.4fr] sm:items-center sm:gap-8 sm:py-9">
-                  <span className="grid size-12 place-items-center rounded-full bg-[var(--site-surface-strong)] text-[var(--site-maroon)]">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="text-2xl font-normal tracking-[-0.035em] sm:text-3xl">{capability.title}</h3>
-                  <p className="text-sm leading-6 text-[var(--site-muted)] sm:text-base sm:leading-7">{capability.detail}</p>
-                </li>
-              );
-            })}
+      <section id="business-equipment" className={styles.section} aria-labelledby="business-equipment-title">
+        <div className="site-frame">
+          <div className={styles.sectionHeading}>
+            <h2 id="business-equipment-title" className="site-section-heading">What does your<br />team need?</h2>
+            <p className="site-body-copy">Start with the equipment. Build a single requirement list across devices, office technology, and the accessories that connect them.</p>
+          </div>
+          <BusinessEquipment />
+        </div>
+      </section>
+
+      <section id="business-bulk" className={styles.section} aria-labelledby="business-bulk-title">
+        <div className={`site-frame ${styles.bulkSection}`}>
+          <div className={styles.bulkPhoto}>
+            <Image src="/mobitron/business-deployment-neutral.png" alt="Laptops, mobile phones, network equipment, and cables arranged together for a business order" fill sizes="(max-width: 900px) 100vw, 50vw" />
+          </div>
+          <div className={styles.bulkCopy}>
+            <h2 id="business-bulk-title" className="site-section-heading">A whole team.<br />A complete order.</h2>
+            <p className="site-body-copy">New starters, office upgrades, or a larger rollout. Bring devices and accessories together in a bulk-order brief.</p>
+            <ul>
+              <li><Check size={18} aria-hidden="true" />Products and quantities by team or location</li>
+              <li><Check size={18} aria-hidden="true" />Packing and delivery requirements</li>
+              <li><Check size={18} aria-hidden="true" />Setup, handover, and support scope</li>
+            </ul>
+            <a href="#business-brief" className={styles.textLink}>Discuss a bulk order <ArrowUpRight size={18} aria-hidden="true" /></a>
+          </div>
+        </div>
+      </section>
+
+      <section id="business-capabilities" className={styles.section} aria-labelledby="business-capabilities-title">
+        <div className="site-frame">
+          <div className={styles.sectionHeading}>
+            <h2 id="business-capabilities-title" className="site-section-heading">Beyond the<br />equipment.</h2>
+            <p className="site-body-copy">Plan how it gets installed, handed over, and maintained. Add the services your project needs to the same proposal.</p>
+          </div>
+          <ul className={styles.supportRows}>
+            {capabilities.map((capability) => (
+              <li key={capability.title} className={styles.supportRow}>
+                <h3>{capability.title}</h3>
+                <p className="site-body-copy">{capability.detail}</p>
+                <a href={capability.href} className={styles.textLink}>Explore <span className="sr-only">{capability.title}</span><ArrowUpRight size={18} aria-hidden="true" /></a>
+              </li>
+            ))}
           </ul>
         </div>
       </section>
 
-      <section className="border-y border-[var(--site-line)] bg-[var(--site-surface)] py-16 sm:py-24">
+      <section className={styles.section} aria-labelledby="business-process-title">
         <div className="site-frame">
-          <p className="site-rule-label">Project steps</p>
-          <ol className="business-project-steps mt-8 grid gap-px overflow-hidden rounded-[1.25rem] border border-[var(--site-line)] bg-[var(--site-line)] sm:grid-cols-2 lg:grid-cols-4">
+          <h2 id="business-process-title" className="site-section-heading">From your list<br />to your workplace.</h2>
+          <ol className={styles.steps}>
             {projectSteps.map((step, index) => (
-              <li key={step} className="min-h-48 bg-[var(--site-bg)] p-6 sm:p-8">
-                <span className="text-xs font-semibold tracking-[0.14em] text-[var(--site-accent-ink)]">0{index + 1}</span>
-                <h3 className="mt-16 text-2xl font-normal tracking-[-0.035em]">{step}</h3>
+              <li key={step.title}>
+                <span className={styles.stepNumber}>0{index + 1}</span>
+                <h3>{step.title}</h3>
+                <p>{step.detail}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section className="site-maroon-band py-16 text-white sm:py-24">
-        <div className="site-frame max-w-4xl">
-          <h2 className="text-4xl font-normal leading-[0.98] tracking-[-0.04em] sm:text-6xl">Prepare your brief.</h2>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-white/75">
-            Products, quantities, locations, timing, and support. We return a clear proposal.
-          </p>
-          <BusinessBriefAction />
+      <section id="business-brief" className={`site-maroon-band text-white ${styles.section}`} aria-labelledby="business-brief-title">
+        <div className={`site-frame ${styles.briefLayout}`}>
+          <div>
+            <h2 id="business-brief-title" className="site-section-heading">Let’s build<br />your equipment list.</h2>
+            <p>Tell us the products, quantities, locations, timing, and support you need. We return a clear proposal.</p>
+          </div>
+          <div><BusinessBriefAction /></div>
         </div>
       </section>
       <ExploreTopics group="Business" />
