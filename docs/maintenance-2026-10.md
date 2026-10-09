@@ -56,6 +56,15 @@ noindex booking presets. Review core responsive routes and browser errors.
 The draft's GitHub Verify checks must pass on both matrix runtimes at the exact
 PR head. Record the terminal run and SHA in the PR handoff.
 
+The scroll-burst regression test now advances a controlled animation frame and
+settle timer instead of relying on wall-clock scheduling. It retains the bounded
+read assertion and also checks the final reconciliation read. Production motion
+code and global test timeouts are unchanged. Local tests may use
+`npm test -- --maxWorkers=2 --testTimeout=30000` to avoid contention with other
+workspace tasks and allow slow local DOM assertions to finish. This runs the
+same complete suite without weakening assertions; CI retains `npm run check`
+and its existing test timeouts.
+
 Backend tests validate mocked persistence, upload and access-control contracts.
 No live Supabase session/database migration or production customer mutation is
 part of this draft. Account evidence and deployed release checks remain separate
