@@ -2,7 +2,7 @@
   {
     "path": "services/phone-repair",
     "title": "Phone repair",
-    "summary": "A clear starting point for display, battery, camera, and charging problems.",
+    "summary": "A clear starting point for display, battery, camera, and charging problems. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -12,9 +12,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "Request a phone assessment in Doha",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "For a phone repair enquiry, include the exact model rather than only the brand. A screen fault, charging problem, camera issue, and intermittent shutdown need different observations. Tell Mobitron whether calls, touch, charging, and the display still work, and describe any earlier repair. The assessment determines which work is proposed. Review the parts, total cost, timing, and any repair-specific warranty before approval."
         ]
       },
       {
@@ -31,7 +31,7 @@
   {
     "path": "services/laptop-repair",
     "title": "Laptop repair",
-    "summary": "Prepare a repair request for display, keyboard, battery, and port faults.",
+    "summary": "Prepare a repair request for display, keyboard, battery, and port faults. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -41,9 +41,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "Help the technician reproduce the fault",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "Does the laptop fail at startup, after warming up, or only when a particular application opens? Include that sequence with the model number and operating system. If an external display or keyboard already works, mention it; this is useful context rather than a diagnosis. For a Doha repair request, discuss access to important files and any upgrade requirement before agreeing the inspection and proposed work."
         ]
       },
       {
@@ -60,7 +60,7 @@
   {
     "path": "services/tablet-repair",
     "title": "Tablet repair",
-    "summary": "Explain display, battery, charging, and software issues before an assessment.",
+    "summary": "Explain display, battery, charging, and software issues before an assessment. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -70,9 +70,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "What to confirm before tablet repair",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "Tablet models with similar names can use different displays, connectors, and accessories. Share the model identifier and whether the issue occurs with the tablet alone or with a keyboard, stylus, or charger attached. Ask which functions will be checked after the proposed repair, what the quote includes, and whether any accessory needs to accompany the tablet for assessment. Mobitron confirms the repair path before work begins."
         ]
       },
       {
@@ -89,7 +89,7 @@
   {
     "path": "services/smartwatch-repair",
     "title": "Smartwatch repair",
-    "summary": "A guided request for display, battery, controls, or connectivity problems.",
+    "summary": "A guided request for display, battery, controls, or connectivity problems. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -99,9 +99,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "Prepare a watch enquiry",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "Charging and pairing problems may involve the watch, its charging accessory, or the paired phone. State which part of that setup has changed and whether buttons and touch still respond. Share the watch model and phone model with your Mobitron enquiry in Doha. Before accepting the quote, ask about repair suitability, required accessories, and any limitations that apply to the repaired device."
         ]
       },
       {
@@ -118,7 +118,7 @@
   {
     "path": "services/screen-repair",
     "title": "Screen repair",
-    "summary": "Help distinguish cracked glass, display faults, and touch problems.",
+    "summary": "Help distinguish cracked glass, display faults, and touch problems. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -128,9 +128,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "Glass, display, and touch are different symptoms",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "A cracked outer surface, coloured lines, a black display, and missed touches are different observations. State which you can see, whether the device still rings or powers on, and whether the fault followed impact. Do not assume the cheapest glass-only option suits your model. Ask Mobitron what assembly is included in the assessed quote and how display and touch operation will be checked afterwards."
         ]
       },
       {
@@ -147,7 +147,7 @@
   {
     "path": "services/battery-replacement",
     "title": "Battery replacement",
-    "summary": "Prepare details about runtime, charging, and unexpected shutdowns.",
+    "summary": "Prepare details about runtime, charging, and unexpected shutdowns. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -157,9 +157,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "Describe battery behaviour in context",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "Give an example from normal use: how long the device ran, what applications were open, and whether it shut down before the indicated charge reached zero. Mention recent software changes and charger problems without guessing which part has failed. A battery enquiry leads to an assessment, not an automatic replacement. Confirm the proposed battery, installation cost, expected collection arrangements, and applicable coverage before approving work."
         ]
       },
       {
@@ -176,7 +176,7 @@
   {
     "path": "services/charging-problems",
     "title": "Charging problems",
-    "summary": "Describe cable, port, charger, and power symptoms clearly.",
+    "summary": "Describe cable, port, charger, and power symptoms clearly. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -186,9 +186,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "Separate the device from the accessories",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "Name the charger and cable involved and describe whether the device detects power, charges intermittently, or behaves differently with accessories you already use. Include any visible connector damage in the enquiry. Charging symptoms can have more than one cause, so a port replacement should follow assessment. Ask whether the quote covers cleaning, a connector repair, a replacement part, or further diagnosis before you approve it."
         ]
       },
       {
@@ -205,7 +205,7 @@
   {
     "path": "services/camera-repair",
     "title": "Camera repair",
-    "summary": "Capture focusing, image quality, and camera application symptoms.",
+    "summary": "Capture focusing, image quality, and camera application symptoms. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -215,9 +215,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "Explain which camera function fails",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "State whether the issue affects the front camera, rear camera, a particular zoom setting, or every camera mode. Describe blur, black previews, shaking, or application errors separately. If you share an example, choose one without personal information. The quote should identify the proposed camera or lens work and any testing involved; it should not assume that every image-quality problem requires the same replacement."
         ]
       },
       {
@@ -234,7 +234,7 @@
   {
     "path": "services/keyboard-repair",
     "title": "Keyboard repair",
-    "summary": "Explain missing inputs, repeating keys, and physical keyboard damage.",
+    "summary": "Explain missing inputs, repeating keys, and physical keyboard damage. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -244,9 +244,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "Record the affected keys and conditions",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "List the keys that miss inputs or repeat, and whether the fault changes when the laptop is moved or warms up. Include spill history and the keyboard layout, especially if you need a specific language layout. Ask whether the proposed work replaces a keyboard alone or a larger assembly. For a business laptop, also discuss downtime and access restrictions before the device is handed over."
         ]
       },
       {
@@ -263,7 +263,7 @@
   {
     "path": "services/diagnostics",
     "title": "Device diagnostics",
-    "summary": "Start with an assessment when the cause of a fault is unclear.",
+    "summary": "Start with an assessment when the cause of a fault is unclear. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -273,9 +273,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "Make an intermittent fault easier to assess",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "Write a short timeline showing when the problem started, how often it occurs, and what normally happens just before it. Record error messages exactly, without including passwords or account details. Ask what the assessment covers, whether any diagnostic cost applies, and how you will be contacted with the result. A diagnosis may lead to a repair proposal or further discussion rather than a guaranteed fix."
         ]
       },
       {
@@ -292,7 +292,7 @@
   {
     "path": "services/software-issues",
     "title": "Software issue assessment",
-    "summary": "Prepare a request for startup, application, and device behaviour problems.",
+    "summary": "Prepare a request for startup, application, and device behaviour problems. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -302,9 +302,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "Keep the error and the sequence together",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "Include the operating system, application name, exact error message, and the action that triggers it. Mention whether the issue followed an update or installation. Tell the team which files and accounts matter before any reset or reinstall is discussed. Mobitron can scope software support around the reported behaviour; confirm the intended work and data-handling requirements before accepting the proposal."
         ]
       },
       {
@@ -321,7 +321,7 @@
   {
     "path": "services/repair-aftercare",
     "title": "After your repair",
-    "summary": "Know what to check and what information to keep after collection.",
+    "summary": "Know what to check and what information to keep after collection. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -331,9 +331,9 @@
         ]
       },
       {
-        "heading": "Assessment before action",
+        "heading": "Check the work against the approved quote",
         "paragraphs": [
-          "Describe the device, exact model, and when the problem started. Include previous repairs or accidental damage so the assessment has the right context. The repair request leads to a quote for you to review; work starts after approval. Parts, timing, and repair suitability depend on the assessment rather than a fixed promise."
+          "At handover, compare the completed work with the part or service you approved. Ask how the repaired function was checked and keep the job reference with the quote and warranty record, if one applies. If the original symptom returns, describe when it happens and contact the team using that same reference. A new fault and a recurrence of the assessed fault may need different follow-up."
         ]
       },
       {
@@ -350,7 +350,7 @@
   {
     "path": "shop/new-devices",
     "title": "New devices",
-    "summary": "Compare the exact specification and complete offer before buying.",
+    "summary": "Compare the exact specification and complete offer before buying. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Shop",
     "sections": [
       {
@@ -360,9 +360,9 @@
         ]
       },
       {
-        "heading": "Choose with the details in hand",
+        "heading": "Ask for a complete device offer",
         "paragraphs": [
-          "The shop is an enquiry-led catalogue. Availability and price are confirmed before an order, so a category page is not a live stock listing. Ask for the exact model, condition, included accessories, and applicable warranty terms in writing before deciding. Compare the complete offer rather than the headline price alone."
+          "A model name alone does not identify memory, storage, connectivity, or what is included in the box. Give Mobitron your preferred specification and intended use, then compare the confirmed offer with those requirements. Ask about the supplied variant, accessories, availability, total price, and warranty terms. This enquiry-led page does not display live stock or a checkout price; those details are confirmed for the order."
         ]
       },
       {
@@ -379,7 +379,7 @@
   {
     "path": "shop/pre-owned",
     "title": "Pre-owned devices",
-    "summary": "Understand condition, checks, and what is included in a pre-owned offer.",
+    "summary": "Understand condition, checks, and what is included in a pre-owned offer. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Shop",
     "sections": [
       {
@@ -389,9 +389,9 @@
         ]
       },
       {
-        "heading": "Choose with the details in hand",
+        "heading": "Make condition part of the comparison",
         "paragraphs": [
-          "The shop is an enquiry-led catalogue. Availability and price are confirmed before an order, so a category page is not a live stock listing. Ask for the exact model, condition, included accessories, and applicable warranty terms in writing before deciding. Compare the complete offer rather than the headline price alone."
+          "Compare a pre-owned offer by exact model, storage, physical condition, and disclosed functional checks. Ask about battery condition, account removal, included accessories, previous repairs if known, and any stated limitations. A lower price can reflect a different condition or specification. Keep the confirmed details with the offer so you can decide whether that particular device meets your needs before ordering through Mobitron."
         ]
       },
       {
@@ -408,7 +408,7 @@
   {
     "path": "shop/accessories",
     "title": "Accessories",
-    "summary": "Choose compatible power, protection, audio, and workspace essentials.",
+    "summary": "Choose compatible power, protection, audio, and workspace essentials. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Shop",
     "sections": [
       {
@@ -418,9 +418,9 @@
         ]
       },
       {
-        "heading": "Choose with the details in hand",
+        "heading": "Match function as well as connector",
         "paragraphs": [
-          "The shop is an enquiry-led catalogue. Availability and price are confirmed before an order, so a category page is not a live stock listing. Ask for the exact model, condition, included accessories, and applicable warranty terms in writing before deciding. Compare the complete offer rather than the headline price alone."
+          "Tell the team the device model and what the accessory needs to do: charge, transfer data, connect a display, protect the device, or support desk work. A matching connector does not by itself confirm every function. Ask for the supported specification, required adapters, and any limitations in the offered accessory. Availability and the complete price are confirmed with your enquiry rather than inferred from this category page."
         ]
       },
       {
@@ -437,7 +437,7 @@
   {
     "path": "shop/phones",
     "title": "Mobile phones",
-    "summary": "Choose a phone around your daily use, software needs, and connectivity.",
+    "summary": "Choose a phone around your daily use, software needs, and connectivity. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Shop",
     "sections": [
       {
@@ -447,9 +447,9 @@
         ]
       },
       {
-        "heading": "Choose with the details in hand",
+        "heading": "Compare the phone you will actually receive",
         "paragraphs": [
-          "The shop is an enquiry-led catalogue. Availability and price are confirmed before an order, so a category page is not a live stock listing. Ask for the exact model, condition, included accessories, and applicable warranty terms in writing before deciding. Compare the complete offer rather than the headline price alone."
+          "List your storage needs, important applications, preferred operating system, and whether particular network or SIM features matter. Ask for the exact offered variant and distinguish new from pre-owned condition. Compare those details alongside the included charger or accessories and applicable warranty terms. Mobitron confirms availability and price before an order, so a category listing should not be treated as a stock promise."
         ]
       },
       {
@@ -466,7 +466,7 @@
   {
     "path": "shop/laptops",
     "title": "Laptops",
-    "summary": "Match a laptop to work, study, or everyday tasks.",
+    "summary": "Match a laptop to work, study, or everyday tasks. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Shop",
     "sections": [
       {
@@ -476,9 +476,9 @@
         ]
       },
       {
-        "heading": "Choose with the details in hand",
+        "heading": "Turn your applications into a specification",
         "paragraphs": [
-          "The shop is an enquiry-led catalogue. Availability and price are confirmed before an order, so a category page is not a live stock listing. Ask for the exact model, condition, included accessories, and applicable warranty terms in writing before deciding. Compare the complete offer rather than the headline price alone."
+          "Share the software you run, typical file sizes, number of external displays, and whether you carry the laptop daily. These requirements help compare processor, memory, storage, display, and port options. For an office purchase, include any approved operating system or setup needs. Ask Mobitron to confirm the exact offered configuration, condition, accessories, availability, and price before you choose a device."
         ]
       },
       {
@@ -495,7 +495,7 @@
   {
     "path": "shop/tablets",
     "title": "Tablets",
-    "summary": "Evaluate portability, applications, and accessories as one package.",
+    "summary": "Evaluate portability, applications, and accessories as one package. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Shop",
     "sections": [
       {
@@ -505,9 +505,9 @@
         ]
       },
       {
-        "heading": "Choose with the details in hand",
+        "heading": "Compare the complete tablet setup",
         "paragraphs": [
-          "The shop is an enquiry-led catalogue. Availability and price are confirmed before an order, so a category page is not a live stock listing. Ask for the exact model, condition, included accessories, and applicable warranty terms in writing before deciding. Compare the complete offer rather than the headline price alone."
+          "Decide which tasks the tablet must handle and whether a keyboard, stylus, mobile connection, or external display is essential. Ask whether the applications and accessories you need work with the exact offered model. An accessory can materially change the total cost of the setup. Request the tablet specification, included items, condition, and availability together so you compare a usable package rather than a device name."
         ]
       },
       {
@@ -524,7 +524,7 @@
   {
     "path": "shop/wearables",
     "title": "Wearables and audio",
-    "summary": "Find devices that fit your phone and everyday routine.",
+    "summary": "Find devices that fit your phone and everyday routine. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Shop",
     "sections": [
       {
@@ -534,9 +534,9 @@
         ]
       },
       {
-        "heading": "Choose with the details in hand",
+        "heading": "Check compatibility with your phone",
         "paragraphs": [
-          "The shop is an enquiry-led catalogue. Availability and price are confirmed before an order, so a category page is not a live stock listing. Ask for the exact model, condition, included accessories, and applicable warranty terms in writing before deciding. Compare the complete offer rather than the headline price alone."
+          "Give Mobitron the phone model and operating system that will be paired with the wearable. Explain which functions matter, such as calls, notifications, activity tracking, or everyday charging convenience. Confirm compatibility and the included charging accessory for the specific offer. Some functions depend on the paired phone or application, so ask about those requirements before deciding on the device and its confirmed price."
         ]
       },
       {
@@ -553,7 +553,7 @@
   {
     "path": "shop/condition-guide",
     "title": "Pre-owned condition guide",
-    "summary": "A practical checklist for understanding cosmetic and functional condition.",
+    "summary": "A practical checklist for understanding cosmetic and functional condition. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Shop",
     "sections": [
       {
@@ -563,9 +563,9 @@
         ]
       },
       {
-        "heading": "Choose with the details in hand",
+        "heading": "Use the condition description as a checklist",
         "paragraphs": [
-          "The shop is an enquiry-led catalogue. Availability and price are confirmed before an order, so a category page is not a live stock listing. Ask for the exact model, condition, included accessories, and applicable warranty terms in writing before deciding. Compare the complete offer rather than the headline price alone."
+          "Separate cosmetic marks from functional limitations. Ask which display, battery, port, camera, connectivity, and input checks were performed for the offered device, and what remains untested or excluded. If a limitation affects your intended use, resolve it before purchase. Keep the seller’s condition description and confirmed terms with the exact model and storage specification rather than relying on a broad grade alone."
         ]
       },
       {
@@ -582,7 +582,7 @@
   {
     "path": "business/procurement",
     "title": "Device procurement",
-    "summary": "Laptop, desktop, IT equipment, and accessory sourcing for offices, teams, and projects.",
+    "summary": "Laptop, desktop, IT equipment, and accessory sourcing for offices, teams, and projects. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Business",
     "sections": [
       {
@@ -607,13 +607,19 @@
           "Quantities, locations, and timing",
           "Setup, handover, and follow-up support"
         ]
+      },
+      {
+        "heading": "Write an equipment list that can be quoted",
+        "paragraphs": [
+          "For a Doha office or team, give quantities by role and location, required applications, preferred specifications, and the deadline you need to plan around. Separate required features from preferences so alternatives can be compared clearly. Ask the proposal to distinguish equipment supply from setup, licences, delivery, and continuing support. Availability and commercial terms are confirmed for the specific project before you commit."
+        ]
       }
     ]
   },
   {
     "path": "business/bulk-purchasing",
     "title": "Bulk device purchasing",
-    "summary": "Plan consistency and quantities across a larger device order.",
+    "summary": "Plan consistency and quantities across a larger device order. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Business",
     "sections": [
       {
@@ -623,9 +629,9 @@
         ]
       },
       {
-        "heading": "From requirements to a proposal",
+        "heading": "Define consistency across the order",
         "paragraphs": [
-          "Mobitron’s business path covers procurement, project contracting, deployment, and maintenance. Start with products or systems, quantities, locations, timing, and support requirements. A proposal should make the scope and assumptions clear before you commit. Delivery dates, support coverage, and commercial terms need agreement for the specific project."
+          "Say which devices must share a configuration and where substitutions are acceptable. A larger order may involve several teams, so record quantities, delivery locations, accessory bundles, and any packing labels separately. Ask how proposed alternatives affect compatibility and setup. Mobitron can discuss the combined requirement, but the confirmed proposal should state the supplied configurations, total quantities, delivery assumptions, and support scope for your order."
         ]
       },
       {
@@ -642,7 +648,7 @@
   {
     "path": "business/project-contracting",
     "title": "Technology project contracting",
-    "summary": "Set out scope, assumptions, and acceptance criteria before rollout.",
+    "summary": "Set out scope, assumptions, and acceptance criteria before rollout. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Business",
     "sections": [
       {
@@ -652,9 +658,9 @@
         ]
       },
       {
-        "heading": "From requirements to a proposal",
+        "heading": "Make acceptance criteria explicit",
         "paragraphs": [
-          "Mobitron’s business path covers procurement, project contracting, deployment, and maintenance. Start with products or systems, quantities, locations, timing, and support requirements. A proposal should make the scope and assumptions clear before you commit. Delivery dates, support coverage, and commercial terms need agreement for the specific project."
+          "Define what completed work means before the project starts: agreed equipment, installed applications, user readiness, documentation, and handover approval. Name the project contact and record site-access or scheduling dependencies. Ask the proposal to separate included work, exclusions, optional items, and changes that need a revised quote. These details help a team compare the delivery with the scope it approved."
         ]
       },
       {
@@ -671,7 +677,7 @@
   {
     "path": "business/deployment",
     "title": "Deployment and setup",
-    "summary": "Workstation preparation, device configuration, application setup, and rollout support.",
+    "summary": "Workstation preparation, device configuration, application setup, and rollout support. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Business",
     "sections": [
       {
@@ -696,13 +702,19 @@
           "Approved applications and required access",
           "Handover checks and project owner"
         ]
+      },
+      {
+        "heading": "Plan the work between delivery and use",
+        "paragraphs": [
+          "Equipment delivery and a usable workstation are different project milestones. List the devices, user assignments, approved applications, required peripherals, and configuration tasks before setup is scoped. Identify who provides licences, access, and approvals. Agree the checks and documentation expected at handover, along with any support period in the proposal, so the deployment is assessed against a clear requirement rather than an assumed bundle."
+        ]
       }
     ]
   },
   {
     "path": "business/maintenance",
     "title": "Maintenance and support",
-    "summary": "Ongoing assistance, device repair coordination, upgrades, and equipment support by agreed scope.",
+    "summary": "Ongoing assistance, device repair coordination, upgrades, and equipment support by agreed scope. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Business",
     "sections": [
       {
@@ -727,13 +739,19 @@
           "Required repairs, upgrades, or replacements",
           "Agreed support and escalation arrangements"
         ]
+      },
+      {
+        "heading": "Agree what continuing assistance covers",
+        "paragraphs": [
+          "List the devices and locations needing assistance and describe the work you expect: repair coordination, upgrades, replacement peripherals, or other approved tasks. Distinguish planned work from unexpected faults. Ask the proposal to state contact arrangements, coverage, exclusions, and how additional work is quoted. Response times and recurring support should be agreed for your project; this page does not establish a universal service-level commitment."
+        ]
       }
     ]
   },
   {
     "path": "business/request-proposal",
     "title": "Prepare a business proposal request",
-    "summary": "Bring the essential project details into one useful brief.",
+    "summary": "Bring the essential project details into one useful brief. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Business",
     "sections": [
       {
@@ -743,9 +761,9 @@
         ]
       },
       {
-        "heading": "From requirements to a proposal",
+        "heading": "Send a brief with decisions still open",
         "paragraphs": [
-          "Mobitron’s business path covers procurement, project contracting, deployment, and maintenance. Start with products or systems, quantities, locations, timing, and support requirements. A proposal should make the scope and assumptions clear before you commit. Delivery dates, support coverage, and commercial terms need agreement for the specific project."
+          "Include the equipment list, quantities, locations, target timing, budget context if available, and any installation or support requirement. Mark the specifications you have already decided and those where you want alternatives. Name a contact who can clarify the brief. A useful proposal then compares the requested scope with the offered equipment, dependencies, pricing, and delivery assumptions before the project is approved."
         ]
       },
       {
@@ -826,6 +844,12 @@
         "paragraphs": [
           "We provide handover information and any agreed follow-up service. One-time business work and continuing assistance are both planned according to scope."
         ]
+      },
+      {
+        "heading": "Choose the path that fits your request",
+        "paragraphs": [
+          "A device enquiry begins with specification, condition, and confirmed availability. A repair starts with the device and fault, followed by an assessed quote. A business enquiry adds quantities, locations, setup, and support requirements. Choosing the relevant path gives the team a clearer starting point and helps you review the information that matters before making a purchase, approving work, or agreeing a project."
+        ]
       }
     ]
   },
@@ -877,6 +901,12 @@
         "heading": "Support for the equipment you use",
         "paragraphs": [
           "Laptop and phone diagnostics, screen and keyboard work, battery and power checks, compatible upgrades, water-damage assessment, operating system support, and preventive servicing. Repair coordination can also be planned for company devices."
+        ]
+      },
+      {
+        "heading": "Individual devices and workplace requirements",
+        "paragraphs": [
+          "An individual purchase may need one compatible device and its accessories. A workplace requirement adds consistent configurations, quantities, user setup, and a handover plan. Mobitron’s Doha business path lets those requirements be discussed together. State which work you need included and which work your own team will handle, so the proposal reflects the project rather than an assumed package of services."
         ]
       }
     ]
@@ -967,9 +997,9 @@
         ]
       },
       {
-        "heading": "Keep the relevant information together",
+        "heading": "Questions to resolve before approval",
         "paragraphs": [
-          "Use your repair tracking link for the request it belongs to, and keep the approved quote for reference. For a purchase or business project, keep the confirmed offer and any agreed terms together. Exact arrangements depend on your request; ask for clarification before approving work or accepting an order."
+          "Check whether the proposed amount covers diagnosis, parts, labour, and any agreed transport. Ask which fault the work addresses and what would happen if inspection reveals an additional problem. Record the part description, expected arrangements, and any applicable warranty. Keep the approved version of the quote; an earlier estimate and a revised proposal may cover different work and should not be treated as interchangeable."
         ]
       },
       {
@@ -996,9 +1026,9 @@
         ]
       },
       {
-        "heading": "Keep the relevant information together",
+        "heading": "When the tracking entry needs clarification",
         "paragraphs": [
-          "Use your repair tracking link for the request it belongs to, and keep the approved quote for reference. For a purchase or business project, keep the confirmed offer and any agreed terms together. Exact arrangements depend on your request; ask for clarification before approving work or accepting an order."
+          "Use the private code or link supplied for that request. If the page does not open, check that you copied the whole code and contact Mobitron with the job reference and the stage you expected to see. A tracking entry describes that request’s progress; it does not confirm a new quote or authorize extra work. Review any proposed work through the approval process provided for your request."
         ]
       },
       {
@@ -1025,9 +1055,9 @@
         ]
       },
       {
-        "heading": "Keep the relevant information together",
+        "heading": "Provide context without account secrets",
         "paragraphs": [
-          "Use your repair tracking link for the request it belongs to, and keep the approved quote for reference. For a purchase or business project, keep the confirmed offer and any agreed terms together. Exact arrangements depend on your request; ask for clarification before approving work or accepting an order."
+          "Make a note of the fault, when it appears, and the exact device model. Tell the team which files or applications are important and discuss any access needed for assessment. Do not put passwords, verification codes, or private account details in an enquiry or fault photo. Confirm which accessories should accompany the device and keep a record of what you hand over with the job reference."
         ]
       },
       {
@@ -1054,9 +1084,9 @@
         ]
       },
       {
-        "heading": "Keep the relevant information together",
+        "heading": "Read coverage for your particular job",
         "paragraphs": [
-          "Use your repair tracking link for the request it belongs to, and keep the approved quote for reference. For a purchase or business project, keep the confirmed offer and any agreed terms together. Exact arrangements depend on your request; ask for clarification before approving work or accepting an order."
+          "Ask which part or service is covered, when coverage begins, how long it lasts, and which exclusions apply. Keep the repair or purchase reference with the written terms. If a problem arises, describe the symptom and when it started rather than assuming it is covered automatically. Warranty eligibility varies with the assessed work and confirmed offer, so request clarification for the specific device before approval."
         ]
       },
       {
@@ -1083,9 +1113,9 @@
         ]
       },
       {
-        "heading": "Keep the relevant information together",
+        "heading": "Confirm the handover arrangements",
         "paragraphs": [
-          "Use your repair tracking link for the request it belongs to, and keep the approved quote for reference. For a purchase or business project, keep the confirmed offer and any agreed terms together. Exact arrangements depend on your request; ask for clarification before approving work or accepting an order."
+          "Agree who will hand over or receive the device, the location, the expected timing, and which accessories are included. For a business order, add quantities and any packing or site-access requirements. Ask whether transport is included in the quoted scope or needs a separate arrangement. Keep these details with the confirmed request so a proposed delivery method is not mistaken for a universal service promise."
         ]
       },
       {
@@ -1112,9 +1142,9 @@
         ]
       },
       {
-        "heading": "Keep the relevant information together",
+        "heading": "Ask before the order or work is confirmed",
         "paragraphs": [
-          "Use your repair tracking link for the request it belongs to, and keep the approved quote for reference. For a purchase or business project, keep the confirmed offer and any agreed terms together. Exact arrangements depend on your request; ask for clarification before approving work or accepting an order."
+          "A device order, an assessed repair, and a business project can have different terms. Before accepting the offer, ask when confirmation becomes binding, what changes or cancellations are possible, and how any applicable costs are calculated. For a purchase, also ask how a condition or specification concern should be raised. This help page explains questions to resolve; it does not replace the terms confirmed for your transaction."
         ]
       },
       {
@@ -1141,9 +1171,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "Example: a clearer fault description",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "“The laptop stops charging after it has been running for a while” gives the assessment more context than “battery broken.” Add the model, the charger used, when the symptom started, and whether it happens every time. Keep that account with any earlier repair history. This preparation guide is about collecting observations; the assessment and quote determine which work, if any, should proceed."
         ]
       },
       {
@@ -1170,9 +1200,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "Compare scope before comparing price",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "Two quotes can differ because one covers a replacement assembly and another covers inspection or a smaller repair. Ask what each proposal includes, what remains uncertain, and how any further work will be approved. A useful comparison keeps the same fault, part description, labour, arrangements, and warranty terms side by side. Choose based on the complete assessed proposal rather than an amount detached from its scope."
         ]
       },
       {
@@ -1199,9 +1229,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "Describe what you see and what responds",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "If the display is visible but taps are missed, record where the input fails. If the display is dark while the device still rings, include that observation separately. A photo can show visible damage but cannot explain every touch or power symptom. Give the repair team both kinds of information so it can assess the fault without assuming that the visible crack explains all of the behaviour."
         ]
       },
       {
@@ -1228,9 +1258,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "A useful observation log",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "Write down the device model, accessories involved, whether charging is detected, and whether the connection drops during normal use. Note when the behaviour began and any visible damage. Include only checks you have already made safely; you do not need to dismantle the device to submit an enquiry. These details help the assessment compare accessory, connector, and power symptoms before proposing work."
         ]
       },
       {
@@ -1257,9 +1287,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "Compare the two options on the same basis",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "Start with the assessed repair scope and total cost, then compare the replacement device’s exact specification, condition, accessories, and confirmed terms. Consider whether your current device still meets your application and storage needs and what downtime each option involves. A repair price alone cannot answer the question. The decision becomes clearer when both options are described as complete, usable outcomes."
         ]
       },
       {
@@ -1286,9 +1316,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "Keep the offer attached to the checks",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "Record the exact phone model and storage alongside the stated cosmetic condition, functional checks, included accessories, and applicable terms. Ask which limitations are known and whether they affect your intended use. If two offers have different battery condition or accessories, record that difference before comparing their prices. A checklist helps you question a specific offer; it is not evidence that every listed device passed the same checks."
         ]
       },
       {
@@ -1315,9 +1345,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "An example of a useful requirements brief",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "A team using browser tools and video calls may prioritise different features from a team working with large design files. Name the applications, display setup, typical files, and travel needs before selecting a configuration. Add any required operating system, ports, and support arrangements. This lets the offered processor, memory, storage, and accessories be evaluated against the work instead of a specification list without context."
         ]
       },
       {
@@ -1344,9 +1374,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "Compare tasks rather than categories",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "List the work that must be completed: typing longer documents, using a particular application, managing files, connecting displays, or working while travelling. Check whether each proposed device can complete those tasks with the necessary accessories. Include a keyboard or stylus in the cost if it is essential. The better option is the setup that meets your requirements, not the category with the simpler headline price."
         ]
       },
       {
@@ -1373,9 +1403,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "The same port can serve different needs",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "A cable intended for charging and a cable intended for display or data work may have different capabilities. State the device model, connector, and required function when you ask about an accessory. Check the supported specification and any adapter requirement in the offer. This makes a compatibility enquiry more precise than asking whether an accessory merely fits into a port."
         ]
       },
       {
@@ -1402,9 +1432,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "Separate required features from preferences",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "For each role, list the tasks, software, device quantity, accessories, and setup work needed. Identify requirements that cannot change and preferences where alternatives are welcome. Add location and timing so the proposal can account for deployment as well as supply. A brief structured this way helps the project owner assess substitutions without losing sight of the work the equipment must support."
         ]
       },
       {
@@ -1431,9 +1461,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "What a handover record should explain",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "Agree which devices and users are included, which configuration tasks were approved, and how completion will be checked. Keep the equipment list, outstanding items, and support contact arrangements together. If licences or access are supplied by the customer, record that dependency in the scope. A handover then becomes evidence of the agreed work rather than simply confirmation that equipment reached the site."
         ]
       },
       {
@@ -1460,9 +1490,9 @@
         ]
       },
       {
-        "heading": "Make your next step specific",
+        "heading": "Make exclusions visible before you decide",
         "paragraphs": [
-          "Turn the checklist into a short set of questions for the seller, repair team, or project owner. Record the answers alongside the exact device or project details. General guidance helps you prepare, but the specification, assessment, and written offer for your own request should decide what happens next."
+          "Describe the devices, locations, and tasks that need assistance, then ask which are included in the proposed support. Clarify how faults are reported, what information is needed, and when additional work requires a new quote. A broad phrase such as “ongoing support” can mean different things to each party. Written coverage and exclusions make that phrase useful for a specific project."
         ]
       },
       {
@@ -1479,7 +1509,7 @@
   {
     "path": "services/water-damage",
     "title": "Water-damage assessment",
-    "summary": "Assessment and repair recommendations for liquid-exposed laptops and mobile phones.",
+    "summary": "Assessment and repair recommendations for liquid-exposed laptops and mobile phones. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -1489,9 +1519,9 @@
         ]
       },
       {
-        "heading": "Confirm before proceeding",
+        "heading": "Describe the exposure and device condition",
         "paragraphs": [
-          "Availability, assessment needs, quotation, and proposed scope are confirmed before products or services proceed. Share the relevant details so the work and commercial terms can be agreed."
+          "Tell Mobitron which device was exposed, when it happened, and whether it has since been powered on or repaired. Include what currently works and what does not, without dismantling it for photos. Liquid damage needs assessment before repair suitability and cost can be confirmed. Ask what diagnosis involves, whether further work needs approval, and what coverage is available for the particular proposed repair."
         ]
       },
       {
@@ -1508,7 +1538,7 @@
   {
     "path": "services/hardware-upgrades",
     "title": "Compatible hardware upgrades",
-    "summary": "Discuss laptop hardware upgrades around compatibility and the work you need to do.",
+    "summary": "Discuss laptop hardware upgrades around compatibility and the work you need to do. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -1518,9 +1548,9 @@
         ]
       },
       {
-        "heading": "Confirm before proceeding",
+        "heading": "Check compatibility before choosing a part",
         "paragraphs": [
-          "Availability, assessment needs, quotation, and proposed scope are confirmed before products or services proceed. Share the relevant details so the work and commercial terms can be agreed."
+          "Share the laptop model and the work you want to improve, such as application responsiveness or storage capacity. Not every device allows the same memory or storage changes. Ask which upgrades are compatible, whether installation and data handling are included, and how the result will be checked. Confirm the proposed part and total scope before ordering hardware or approving installation."
         ]
       },
       {
@@ -1537,7 +1567,7 @@
   {
     "path": "services/preventive-servicing",
     "title": "Preventive servicing",
-    "summary": "Plan preventive servicing and performance checks for laptops and mobile devices.",
+    "summary": "Plan preventive servicing and performance checks for laptops and mobile devices. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Repairs",
     "sections": [
       {
@@ -1547,9 +1577,9 @@
         ]
       },
       {
-        "heading": "Confirm before proceeding",
+        "heading": "Scope servicing around the actual device",
         "paragraphs": [
-          "Availability, assessment needs, quotation, and proposed scope are confirmed before products or services proceed. Share the relevant details so the work and commercial terms can be agreed."
+          "Explain the device model, how it is used, and any performance, charging, or reliability concern. Ask which checks and servicing tasks are proposed and what would require a separate repair quote. Planned servicing and fault repair should be distinguished in the scope. Mobitron can discuss preventive work, but the tasks and expected arrangements should be confirmed for the device rather than assumed from a service label."
         ]
       },
       {
@@ -1566,7 +1596,7 @@
   {
     "path": "shop/it-equipment",
     "title": "IT equipment and peripherals",
-    "summary": "Equipment sourcing for offices, workstations, teams, and projects.",
+    "summary": "Equipment sourcing for offices, workstations, teams, and projects. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Shop",
     "sections": [
       {
@@ -1576,9 +1606,9 @@
         ]
       },
       {
-        "heading": "Confirm before proceeding",
+        "heading": "Include the surrounding workstation",
         "paragraphs": [
-          "Availability, assessment needs, quotation, and proposed scope are confirmed before products or services proceed. Share the relevant details so the work and commercial terms can be agreed."
+          "Equipment enquiries can involve computers, displays, network devices, power accessories, and peripherals. List the existing setup and what the new equipment must connect to. For an office order, include quantities and any configuration needs. Ask the offer to identify the exact supplied models and accessories, availability, and total cost. Installation and ongoing assistance should be specified if required rather than assumed to accompany equipment supply."
         ]
       },
       {
@@ -1595,7 +1625,7 @@
   {
     "path": "shop/perfumes",
     "title": "Perfumes",
-    "summary": "Ask Mobitron about perfume products and availability.",
+    "summary": "Ask Mobitron about perfume products and availability. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Shop",
     "sections": [
       {
@@ -1605,9 +1635,9 @@
         ]
       },
       {
-        "heading": "Confirm before proceeding",
+        "heading": "Confirm the product details with the team",
         "paragraphs": [
-          "Availability, assessment needs, quotation, and proposed scope are confirmed before products or services proceed. Share the relevant details so the work and commercial terms can be agreed."
+          "If you have a particular fragrance in mind, give the product name, preferred bottle size, and quantity. Ask which product can be supplied and confirm the complete price, availability, and included packaging before ordering. This page introduces Mobitron’s wider trading category; it does not list individual fragrances, stock levels, brand authorisations, or product claims. Contact the team for a specific offer."
         ]
       },
       {
@@ -1624,7 +1654,7 @@
   {
     "path": "shop/cosmetics",
     "title": "Cosmetics",
-    "summary": "Contact Mobitron to confirm cosmetic products and availability.",
+    "summary": "Contact Mobitron to confirm cosmetic products and availability. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Shop",
     "sections": [
       {
@@ -1634,9 +1664,9 @@
         ]
       },
       {
-        "heading": "Confirm before proceeding",
+        "heading": "Ask about the exact product and variant",
         "paragraphs": [
-          "Availability, assessment needs, quotation, and proposed scope are confirmed before products or services proceed. Share the relevant details so the work and commercial terms can be agreed."
+          "Share the product name, preferred variant or shade where relevant, pack size, and quantity. Ask the team to confirm the supplied product details, availability, and complete offer before purchase. Cosmetic suitability is a personal product decision; this category page does not make ingredient, health, or performance claims. It also does not represent a live inventory or establish terms for every product."
         ]
       },
       {
@@ -1653,7 +1683,7 @@
   {
     "path": "business/workstation-setup",
     "title": "Workstation setup",
-    "summary": "Prepare office devices, users, and approved applications for handover.",
+    "summary": "Prepare office devices, users, and approved applications for handover. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Business",
     "sections": [
       {
@@ -1663,9 +1693,9 @@
         ]
       },
       {
-        "heading": "Confirm before proceeding",
+        "heading": "Plan a workstation as a complete setup",
         "paragraphs": [
-          "Availability, assessment needs, quotation, and proposed scope are confirmed before products or services proceed. Share the relevant details so the work and commercial terms can be agreed."
+          "List the computer, displays, keyboard, pointing device, docking or connection accessories, and approved applications needed for each role. Explain what existing equipment will remain and who supplies licences and access. Ask the setup proposal to state configuration tasks and handover checks. Separating equipment from installation requirements helps the team quote the work accurately and identify dependencies before rollout."
         ]
       },
       {
@@ -1682,7 +1712,7 @@
   {
     "path": "business/network-equipment",
     "title": "Network equipment and setup support",
-    "summary": "Basic network equipment sourcing and setup support for business requirements.",
+    "summary": "Basic network equipment sourcing and setup support for business requirements. Contact Mobitron in Doha to discuss your requirements.",
     "group": "Business",
     "sections": [
       {
@@ -1692,9 +1722,9 @@
         ]
       },
       {
-        "heading": "Confirm before proceeding",
+        "heading": "Define the requirement before selecting equipment",
         "paragraphs": [
-          "Availability, assessment needs, quotation, and proposed scope are confirmed before products or services proceed. Share the relevant details so the work and commercial terms can be agreed."
+          "Describe the office layout, existing network equipment, connections required, and any installation or setup assistance you need. Record who owns the network requirements and can approve changes. Mobitron can discuss equipment sourcing and basic setup within an agreed scope. Confirm the proposed models, compatibility assumptions, access needs, and handover checks; this page does not promise a managed network service or a particular coverage result."
         ]
       },
       {
@@ -1731,6 +1761,12 @@
         "paragraphs": [
           "Keep the tracking code or private status link issued for your request. Use Track to check progress and any available quote action. Ask Mobitron if a detail needs clarification."
         ]
+      },
+      {
+        "heading": "Where approval fits in the process",
+        "paragraphs": [
+          "First describe the device and fault so the request has enough context for assessment. Then review the proposed work, cost, and arrangements before approval. Keep the tracking reference and approved quote together as the job progresses. At handover, compare the completed work with that quote and ask about any applicable aftercare. A request starts the discussion; it does not automatically approve a replacement or additional work."
+        ]
       }
     ]
   },
@@ -1756,6 +1792,12 @@
         "heading": "Confirm the scope",
         "paragraphs": [
           "Parts, compatibility, suitability, cost, and timing depend on the assessment. Ask what the quote covers and what checks will be performed before you approve the work."
+        ]
+      },
+      {
+        "heading": "Choose a symptom you can explain",
+        "paragraphs": [
+          "You do not need to identify the failed component before contacting the team. Describe what happens: no display, missed touches, short runtime, intermittent charging, startup failure, or an application error. If several symptoms occur, list them separately and note when each began. The service enquiry can then focus on assessment, while the quote identifies the actual proposed work and any further information needed."
         ]
       }
     ]
@@ -1783,6 +1825,12 @@
         "paragraphs": [
           "The shop introduces categories. Confirm availability, configuration, price, delivery or collection arrangements, and the terms for the specific item before ordering."
         ]
+      },
+      {
+        "heading": "Compare complete offers side by side",
+        "paragraphs": [
+          "For each offer, record the exact model and configuration, new or pre-owned condition, included accessories, compatibility needs, confirmed availability, total cost, and applicable terms. Mark anything the seller has not confirmed. A device that looks cheaper may require another accessory or have a different configuration. Resolve those differences before deciding so the comparison describes what you will receive and use."
+        ]
       }
     ]
   },
@@ -1808,6 +1856,12 @@
         "heading": "Define ongoing support",
         "paragraphs": [
           "Identify maintenance, peripheral replacement, or repair-coordination needs. Ask for a clear support scope and the terms for the project before agreeing the work."
+        ]
+      },
+      {
+        "heading": "Keep the brief useful for procurement and setup",
+        "paragraphs": [
+          "Organise requirements by team or location. Include device quantities, essential applications, configurations, accessories, delivery timing, and any setup or support task. Name the project contact and flag decisions still open to alternatives. This gives the proposal a practical structure: equipment, services, dependencies, pricing, and handover. Review each part against the brief before a business order or rollout is confirmed."
         ]
       }
     ]

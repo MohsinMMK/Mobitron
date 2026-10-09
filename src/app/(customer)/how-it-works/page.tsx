@@ -1,13 +1,11 @@
+import { pageMetadata, pageGraph } from "@/lib/seo";
+import { StructuredData } from "@/components/public/StructuredData";
 import { ArrowUpRight, Camera, CircleDollarSign, Smartphone } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "How repair booking works",
-  description:
-    "Choose the device, share the repair details, and review the technician quote before work begins.",
-};
+export const metadata: Metadata = pageMetadata('/how-it-works', 'How repair booking works', 'Choose the device, share the repair details, and review the technician quote before work begins.');
 
 const steps = [
   {
@@ -30,6 +28,7 @@ const steps = [
 export default function HowItWorksPage() {
   return (
     <main data-page-intro className="site-page">
+      <StructuredData graph={pageGraph('/how-it-works', 'How repair booking works', 'Choose the device, share the repair details, and review the technician quote before work begins.')} />
       <section className="site-integrated-hero site-subpage-hero" data-signal-surface>
         <Image
           src="/mobitron/service-workbench-neutral.png"

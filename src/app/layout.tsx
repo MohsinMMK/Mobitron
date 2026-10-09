@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Figtree, Geist_Mono, Orbitron } from "next/font/google";
 
 import { getSiteUrl, siteConfig } from "@/lib/site-config";
+import { socialImage } from "@/lib/seo";
 
 import "./globals.css";
 
@@ -37,6 +38,13 @@ export const metadata: Metadata = {
     siteName: "Mobitron",
     locale: "en_QA",
     type: "website",
+    images: [socialImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mobitron technology in Doha",
+    description: siteConfig.description,
+    images: [socialImage],
   },
   robots: {
     index: true,

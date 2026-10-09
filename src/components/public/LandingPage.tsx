@@ -89,6 +89,11 @@ export function LandingPage() {
               <h2 id="paths-title" className="site-section-heading">
                 Start here.
               </h2>
+              <p className="site-body-copy mt-5 max-w-2xl">
+                Mobitron in Al Mansoura, Doha supplies devices and accessories,
+                assesses phone, laptop, tablet, and smartwatch repairs, and plans
+                business equipment, setup, and support.
+              </p>
             </div>
 
             <HomePathTabs />

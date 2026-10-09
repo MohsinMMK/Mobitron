@@ -1966,7 +1966,8 @@ textarea {
 }
 
 @supports (animation-timeline: view()) {
-  .mobitron-path-intro,
+  /* HomeExperience owns the home intro transform through GSAP. */
+  .site-page:not(.mobitron-home) .mobitron-path-intro,
   .mobitron-proof-copy,
   .mobitron-proof-list {
     animation: mobitron-section-reveal both linear;

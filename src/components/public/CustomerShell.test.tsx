@@ -239,6 +239,35 @@ describe("CustomerShell", () => {
     );
   });
 
+  it("caches header snapshots and bounds surface hit testing during a scroll burst", async () => {
+    const hitTest = vi.fn(() => []);
+    Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: hitTest });
+    const { container, unmount } = render(<CustomerShell><main>Public page</main></CustomerShell>);
+    const initialReads = hitTest.mock.calls.length;
+    Object.defineProperty(window, "scrollY", { configurable: true, value: 200 });
+    await act(async () => {
+      for (let index = 0; index < 20; index++) fireEvent.scroll(window);
+      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
+    });
+    expect(container.querySelector("header")).toHaveClass("is-scrolled");
+    // A burst is coalesced, and React's repeated getter calls do no DOM work.
+    expect(hitTest.mock.calls.length - initialReads).toBeLessThanOrEqual(1);
+    unmount();
+    delete (document as Partial<Document>).elementsFromPoint;
+  });
+
+  it("resamples the header foreground after client navigation without a scroll event", async () => {
+    const hitTest = vi.fn(() => [document.querySelector("main")!]);
+    Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: hitTest });
+    const { container, rerender, unmount } = render(<CustomerShell><main style={{ color: "rgb(24, 24, 24)" }}>Reading page</main></CustomerShell>);
+    await waitFor(() => expect(container.querySelector("header")).toHaveClass("is-light-surface"));
+    navigationState.pathname = "/business";
+    rerender(<CustomerShell><main style={{ color: "rgb(240, 240, 240)" }}>Business</main></CustomerShell>);
+    await waitFor(() => expect(container.querySelector("header")).not.toHaveClass("is-light-surface"));
+    unmount();
+    delete (document as Partial<Document>).elementsFromPoint;
+  });
+
   it("moves one shared highlight between desktop navigation items", () => {
     render(
       <CustomerShell>

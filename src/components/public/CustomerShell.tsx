@@ -80,50 +80,67 @@ function getNavigationCurrent(
   return undefined;
 }
 
+// React may call a store snapshot repeatedly during one render. The getter must
+// return the cached value; hit testing and style reads belong in the subscription.
+let scrollSnapshot = 0;
+
 function subscribeToScroll(callback: () => void) {
   let animationFrame = 0;
+  let settleTimer: ReturnType<typeof setTimeout> | undefined;
+  let lastSurfaceSample = -Infinity;
+  let isLightSurface = false;
 
-  function scheduleUpdate() {
-    if (animationFrame) return;
-
-    animationFrame = window.requestAnimationFrame(() => {
-      animationFrame = 0;
+  function update(forceSurface = false) {
+    animationFrame = 0;
+    const now = performance.now();
+    if (forceSurface || now - lastSurfaceSample >= 100) {
+      lastSurfaceSample = now;
+      if (typeof document.elementsFromPoint === "function") {
+        const surface = document.elementsFromPoint(window.innerWidth * 0.1, 36)
+          .find((element) => element.closest("main, footer"));
+        const ink = surface ? window.getComputedStyle(surface).color.match(/[\d.]+/g)?.map(Number) : undefined;
+        isLightSurface = Boolean(ink && ink.length >= 3 && (ink[0] + ink[1] + ink[2]) / 3 < 128);
+      }
+    }
+    const next = (window.scrollY > 24 ? 1 : 0) |
+      (window.scrollY > Math.max(72, window.innerHeight - 120) ? 2 : 0) |
+      (isLightSurface ? 4 : 0);
+    if (next !== scrollSnapshot) {
+      scrollSnapshot = next;
       callback();
-    });
+    }
   }
 
+  function scheduleUpdate() {
+    if (!animationFrame) animationFrame = window.requestAnimationFrame(() => update());
+    clearTimeout(settleTimer);
+    // Always reconcile the final surface after scrolling stops, including short
+    // movements that ended between the bounded colour samples.
+    settleTimer = setTimeout(() => update(true), 120);
+  }
+
+  function refreshRouteSurface() {
+    window.cancelAnimationFrame(animationFrame);
+    animationFrame = window.requestAnimationFrame(() => update(true));
+  }
+
+  update(true);
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   window.addEventListener("resize", scheduleUpdate, { passive: true });
-  window.addEventListener("orientationchange", scheduleUpdate, {
-    passive: true,
-  });
-
+  window.addEventListener("orientationchange", scheduleUpdate, { passive: true });
+  window.addEventListener("mobitron:route-surface", refreshRouteSurface);
   return () => {
     window.cancelAnimationFrame(animationFrame);
+    clearTimeout(settleTimer);
     window.removeEventListener("scroll", scheduleUpdate);
     window.removeEventListener("resize", scheduleUpdate);
     window.removeEventListener("orientationchange", scheduleUpdate);
+    window.removeEventListener("mobitron:route-surface", refreshRouteSurface);
   };
 }
 
 function getScrollSnapshot() {
-  const isScrolled = window.scrollY > 24;
-  const isPastHero = window.scrollY > Math.max(72, window.innerHeight - 120);
-  let isLightSurface = false;
-
-  if (typeof document.elementsFromPoint === "function") {
-    const surface = document
-      .elementsFromPoint(window.innerWidth * 0.1, 36)
-      .find((element) => element.closest("main, footer"));
-    if (surface) {
-      const ink = window.getComputedStyle(surface).color.match(/[\d.]+/g)?.map(Number);
-      isLightSurface = Boolean(
-        ink && ink.length >= 3 && (ink[0] + ink[1] + ink[2]) / 3 < 128,
-      );
-    }
-  }
-
-  return (isScrolled ? 1 : 0) | (isPastHero ? 2 : 0) | (isLightSurface ? 4 : 0);
+  return scrollSnapshot;
 }
 
 function getServerScrollSnapshot() {
@@ -315,15 +332,27 @@ export function CustomerShell({ children }: { children: ReactNode }) {
   const showMobileTabbar = !isBookingRoute && !usesContextualMobileAction;
 
   useEffect(() => {
+    // A client navigation can replace the surface without a scroll event.
+    window.dispatchEvent(new Event("mobitron:route-surface"));
+  }, [pathname]);
+
+  useEffect(() => {
     const dock = mobileDockRef.current;
     if (!dock || !showMobileTabbar) return;
 
     let previousScroll = Math.max(0, window.scrollY);
     let directionalDistance = 0;
     let animationFrame = 0;
+    let hiddenState: boolean | undefined;
+    let maximumScroll = 0;
+
+    function measureScrollExtent() {
+      maximumScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    }
 
     function setDockHidden(hidden: boolean) {
-      if (!dock) return;
+      if (!dock || hidden === hiddenState) return;
+      hiddenState = hidden;
       dock.dataset.hidden = String(hidden);
       dock.toggleAttribute("inert", hidden);
       if (hidden) dock.setAttribute("aria-hidden", "true");
@@ -332,10 +361,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
 
     function updateDirection() {
       animationFrame = 0;
-      const maximumScroll = Math.max(
-        0,
-        document.documentElement.scrollHeight - window.innerHeight,
-      );
+      if (window.innerWidth >= 768) return;
       const currentScroll = Math.min(maximumScroll, Math.max(0, window.scrollY));
       const difference = currentScroll - previousScroll;
       previousScroll = currentScroll;
@@ -369,6 +395,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
     }
 
     function revealDock() {
+      measureScrollExtent();
       previousScroll = Math.max(0, window.scrollY);
       directionalDistance = 0;
       setDockHidden(false);
@@ -378,12 +405,15 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       if (event.key === "Tab") revealDock();
     }
 
+    const resizeObserver = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measureScrollExtent);
+    resizeObserver?.observe(document.documentElement);
     revealDock();
     window.addEventListener("scroll", scheduleDirectionUpdate, { passive: true });
     window.addEventListener("resize", revealDock, { passive: true });
     window.addEventListener("keydown", revealForKeyboard);
     return () => {
       window.cancelAnimationFrame(animationFrame);
+      resizeObserver?.disconnect();
       window.removeEventListener("scroll", scheduleDirectionUpdate);
       window.removeEventListener("resize", revealDock);
       window.removeEventListener("keydown", revealForKeyboard);

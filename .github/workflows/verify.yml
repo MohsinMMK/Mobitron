@@ -41,3 +41,4 @@ jobs:
             sleep 1
           done
           node scripts/smoke-check.mjs http://127.0.0.1:3005
+          node scripts/search-check.mjs http://127.0.0.1:3005

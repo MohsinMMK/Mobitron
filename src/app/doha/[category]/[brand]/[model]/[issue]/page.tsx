@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { CustomerShell } from "@/components/public/CustomerShell";
 import { SeoRepairRequestPanel } from "@/components/public/SeoRepairRequestPanel";
 import { findRepairPath, getGeneratedSeoPages } from "@/lib/catalog";
-import { getSiteUrl } from "@/lib/site-config";
+import { pageMetadata } from "@/lib/seo";
 
 type SeoParams = Promise<{
   category: string;
@@ -26,19 +26,11 @@ export async function generateMetadata(props: { params: SeoParams }): Promise<Me
   const slug = `doha/${params.category}/${params.brand}/${params.model}/${params.issue}`;
   const page = getGeneratedSeoPages().find((item) => item.slug === slug);
 
-  if (!page) return { title: "Repair request" };
-
-  return {
-    title: page.title.replace(" | Mobitron", ""),
-    description: page.description,
-    alternates: { canonical: `/${page.slug}` },
-    openGraph: {
-      title: page.title,
-      description: page.description,
-      url: `/${page.slug}`,
-      type: "website",
-    },
-  };
+  if (!page) notFound();
+  // Preserve exact booking presets without promoting hundreds of near-identical
+  // request forms as independent information pages in search results.
+  return pageMetadata(`/${page.slug}`, page.title.replace(" | Mobitron", ""),
+    page.description, { index: false });
 }
 
 export default async function SeoRepairPage(props: { params: SeoParams }) {
@@ -53,25 +45,10 @@ export default async function SeoRepairPage(props: { params: SeoParams }) {
   if (!path) notFound();
 
   const pagePath = `/doha/${params.category}/${params.brand}/${params.model}/${params.issue}`;
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: "Mobitron",
-    areaServed: { "@type": "City", name: "Doha" },
-    address: { "@type": "PostalAddress", addressLocality: "Doha", addressCountry: "QA" },
-    url: `${getSiteUrl()}${pagePath}`,
-    description: `Doha repair request for ${path.brand.name} ${path.model.name} ${path.issue.name.toLowerCase()}.`,
-    makesOffer: {
-      "@type": "Offer",
-      itemOffered: `${path.model.name} ${path.issue.name}`,
-      availability: "https://schema.org/InStock",
-    },
-  };
 
   return (
     <CustomerShell>
     <main className="site-page pb-20">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="site-frame grid gap-10 py-16 sm:py-24 lg:grid-cols-[0.82fr_1.18fr] lg:gap-16">
         <div>
           <p className="site-rule-label">Doha repair request</p>

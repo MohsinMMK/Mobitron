@@ -1,3 +1,5 @@
+import { pageMetadata, pageGraph } from "@/lib/seo";
+import { StructuredData } from "@/components/public/StructuredData";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlogIndex, IdentityPage } from "@/components/public/IdentityPages";
@@ -22,21 +24,11 @@ export async function generateMetadata({
     publicPages.find((item) => item.path === path) ??
     resourceHubs.find((item) => item.path === path);
   if (!page && path !== "sitemap") notFound();
-  return {
-    title: page?.title ?? "Website sitemap",
-    description:
-      page?.summary ??
-      "Explore Mobitron devices, repair services, business technology, and practical guides.",
-    alternates: { canonical: `/${path}` },
-    openGraph: {
-      title: page?.title ?? "Website sitemap",
-      description: page?.summary,
-      url: `/${path}`,
-      type: path.startsWith("blog/") ? "article" : "website",
-    },
-  };
+  return pageMetadata(`/${path}`, page?.title ?? "Website sitemap",
+    page?.summary ?? "Explore Mobitron devices, repair services, business technology, and practical guides.",
+    { article: path.startsWith("blog/") });
 }
-export default async function PublicContentRoute({
+async function ContentRoute({
   params,
 }: ContentRouteProps) {
   const path = (await params).slug.join("/");
@@ -57,4 +49,15 @@ export default async function PublicContentRoute({
   if (["about", "support", "faq"].includes(path))
     return <IdentityPage page={page} />;
   return <ContentArticle page={page} />;
+}
+
+export default async function PublicContentRoute(props: ContentRouteProps) {
+  const path = (await props.params).slug.join("/");
+  const page = publicPages.find((item) => item.path === path);
+  const hub = resourceHubs.find((item) => item.path === path);
+  return <>
+    <StructuredData graph={pageGraph(`/${path}`, page?.title ?? hub?.title ?? "Website sitemap",
+      page?.summary ?? hub?.summary ?? "Explore Mobitron devices, repair services, business technology, and practical guides.", page)} />
+    {await ContentRoute(props)}
+  </>;
 }

@@ -7,7 +7,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/technician", "/status", "/book"],
+      // Public noindex workflows must remain crawlable to expose the directive.
+      disallow: ["/api/", "/admin", "/technician", "/status/"],
     },
     sitemap: `${getSiteUrl()}/sitemap.xml`,
   };

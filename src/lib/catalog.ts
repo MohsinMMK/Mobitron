@@ -1349,7 +1349,7 @@ export function getGeneratedSeoPages() {
     return issues.map((issue) => ({
       slug: `doha/${category.slug}/${brand.slug}/${model.slug}/${issue.slug}`,
       title: `${brand.name} ${model.name} ${issue.name.toLowerCase()} in Doha | Mobitron`,
-      description: `Request technician support for ${brand.name} ${model.name} ${issue.name.toLowerCase()} in Doha. Mobitron coordinates doorstep or pickup repair, quote confirmation, and eligible 90-day warranty.`,
+      description: `Request an assessment for ${brand.name} ${model.name} ${issue.name.toLowerCase()} in Doha. Review the quote before work begins. ${issue.warrantyEligible ? "Ask about warranty eligibility for the proposed repair." : "Liquid damage requires diagnosis; repair suitability is confirmed after inspection."}`,
       city: "Doha",
       category: category.name,
       brand: brand.name,

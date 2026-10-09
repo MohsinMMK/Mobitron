@@ -1,3 +1,5 @@
+import { pageMetadata, pageGraph } from "@/lib/seo";
+import { StructuredData } from "@/components/public/StructuredData";
 import { ExploreTopics } from "@/components/public/ContentPages";
 import { PublicIllustratedHero } from "@/components/public/PublicIllustratedHero";
 import {
@@ -15,11 +17,7 @@ import Link from "next/link";
 
 import { ShopSectionNav } from "@/components/public/ShopSectionNav";
 
-export const metadata: Metadata = {
-  title: "Shop devices and accessories",
-  description:
-    "Explore new devices, checked pre-owned technology, and accessories from Mobitron in Doha, Qatar.",
-};
+export const metadata: Metadata = pageMetadata('/shop', 'Shop devices and accessories', 'Explore new devices, checked pre-owned technology, and accessories from Mobitron in Doha, Qatar.');
 
 const catalogueSections = [
   {
@@ -63,6 +61,7 @@ const catalogueSections = [
 export default function ShopPage() {
   return (
     <main data-page-intro className="site-page">
+      <StructuredData graph={pageGraph('/shop', 'Shop devices and accessories', 'Explore new devices, checked pre-owned technology, and accessories from Mobitron in Doha, Qatar.')} />
       <PublicIllustratedHero
         path="Shop"
         title="Find your next device."

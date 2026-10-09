@@ -1,3 +1,5 @@
+import { pageMetadata, pageGraph } from "@/lib/seo";
+import { StructuredData } from "@/components/public/StructuredData";
 import { ExploreTopics } from "@/components/public/ContentPages";
 import { PublicIllustratedHero } from "@/components/public/PublicIllustratedHero";
 import { ArrowUpRight, Check } from "lucide-react";
@@ -9,11 +11,7 @@ import { BusinessBrandWall } from "@/components/public/BusinessBrandWall";
 import { BusinessEquipment } from "@/components/public/BusinessEquipment";
 import styles from "@/components/public/BusinessPage.module.css";
 
-export const metadata: Metadata = {
-  title: "Business technology projects",
-  description:
-    "Device procurement, project contracting, deployment, and technology support for companies in Doha, Qatar.",
-};
+export const metadata: Metadata = pageMetadata('/business', 'Business technology projects', 'Device procurement, project contracting, deployment, and technology support for companies in Doha, Qatar.');
 
 const capabilities = [
   { title: "Project contracting", detail: "Agree the equipment list, quantities, terms, and milestones before work starts.", href: "/business/project-contracting" },
@@ -31,6 +29,7 @@ const projectSteps = [
 export default function BusinessPage() {
   return (
     <main data-page-intro className="site-page">
+      <StructuredData graph={pageGraph('/business', 'Business technology projects', 'Device procurement, project contracting, deployment, and technology support for companies in Doha, Qatar.')} />
       <PublicIllustratedHero
         path="Business"
         title={<>Equip your<br />business.</>}

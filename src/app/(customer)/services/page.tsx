@@ -1,14 +1,12 @@
+import { pageMetadata, pageGraph } from "@/lib/seo";
+import { StructuredData } from "@/components/public/StructuredData";
 import { ExploreTopics } from "@/components/public/ContentPages";
 import { PublicIllustratedHero } from "@/components/public/PublicIllustratedHero";
 import { ArrowRight, ArrowUpRight, Check, Laptop, Smartphone, Tablet, Watch } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Device repair services",
-  description:
-    "Book mobile phone, laptop, tablet, and smart watch repair support from Mobitron in Doha, Qatar.",
-};
+export const metadata: Metadata = pageMetadata('/services', 'Device repair services', 'Book mobile phone, laptop, tablet, and smart watch repair support from Mobitron in Doha, Qatar.');
 
 const serviceCategories = [
   { slug: "mobile", title: "Mobile phones", detail: "Screens, batteries, cameras, charging.", icon: Smartphone },
@@ -27,6 +25,7 @@ const processPoints = [
 export default function ServicesPage() {
   return (
     <main data-page-intro className="site-page">
+      <StructuredData graph={pageGraph('/services', 'Device repair services', 'Book mobile phone, laptop, tablet, and smart watch repair support from Mobitron in Doha, Qatar.')} />
       <PublicIllustratedHero
         path="Services"
         title="Repair with clarity."

@@ -64,6 +64,7 @@ export function SignalParticleField() {
     if (!context) return;
 
     const fieldCanvas = canvas;
+    fieldCanvas.style.visibility = "";
     const drawingContext = context;
 
     const reducedMotionQuery = window.matchMedia(
@@ -85,6 +86,8 @@ export function SignalParticleField() {
     let height = 0;
     let lastFrame = 0;
     let surfaceFrame = 0;
+    let isScrolling = false;
+    let scrollTimer: ReturnType<typeof setTimeout> | undefined;
     let surfaceRects: SurfaceRect[] = [];
     let width = 0;
 
@@ -96,6 +99,7 @@ export function SignalParticleField() {
     function startAnimation() {
       if (
         animationFrame ||
+        isScrolling ||
         prefersReducedMotion ||
         document.hidden ||
         surfaceRects.length === 0
@@ -226,12 +230,8 @@ export function SignalParticleField() {
           const waveTwo = Math.sin(
             normalizedX * 0.54 - normalizedY * 0.48 + time * 0.46,
           );
-          const distance = Math.hypot(
-            x - pointer.currentX,
-            y - pointer.currentY,
-          );
           const pointerPulse = pointer.active
-            ? Math.max(0, 1 - distance / Math.min(360, width * 0.34)) * 0.62
+            ? Math.max(0, 1 - Math.hypot(x - pointer.currentX, y - pointer.currentY) / Math.min(360, width * 0.34)) * 0.62
             : 0;
           const value = waveOne + waveTwo + pointerPulse;
 
@@ -261,7 +261,7 @@ export function SignalParticleField() {
 
     function animate(timestamp: number) {
       animationFrame = 0;
-      if (document.hidden || prefersReducedMotion || surfaceRects.length === 0) {
+      if (document.hidden || isScrolling || prefersReducedMotion || surfaceRects.length === 0) {
         return;
       }
 
@@ -271,6 +271,24 @@ export function SignalParticleField() {
       }
 
       animationFrame = window.requestAnimationFrame(animate);
+    }
+
+    function handleScroll() {
+      if (!isScrolling) {
+        isScrolling = true;
+        stopAnimation();
+        window.cancelAnimationFrame(surfaceFrame);
+        surfaceFrame = 0;
+        // A fixed canvas would otherwise repaint and show stale section bounds
+        // throughout the gesture. Keep the decoration asleep until settling.
+        fieldCanvas.style.visibility = "hidden";
+      }
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        isScrolling = false;
+        fieldCanvas.style.visibility = "";
+        collectSurfaceRects();
+      }, 160);
     }
 
     function handlePointerMove(event: PointerEvent) {
@@ -308,7 +326,7 @@ export function SignalParticleField() {
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     window.addEventListener("pointerleave", handlePointerLeave);
     window.addEventListener("resize", resize, { passive: true });
-    window.addEventListener("scroll", scheduleSurfaceCollection, {
+    window.addEventListener("scroll", handleScroll, {
       passive: true,
     });
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -319,11 +337,14 @@ export function SignalParticleField() {
 
     return () => {
       stopAnimation();
+      // Client navigation can reuse this canvas during an unfinished gesture.
+      fieldCanvas.style.visibility = "";
       window.cancelAnimationFrame(surfaceFrame);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("resize", resize);
-      window.removeEventListener("scroll", scheduleSurfaceCollection);
+      window.removeEventListener("scroll", handleScroll);
+      clearTimeout(scrollTimer);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       reducedMotionQuery.removeEventListener("change", handleReducedMotionChange);
     };
