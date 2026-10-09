@@ -75,18 +75,22 @@ files contain release-specific outputs and browser/Lighthouse captures.
 A successful public crawl proves that the site returns the intended content. It
 does not prove Google/Bing indexing, account ownership, field Core Web Vitals,
 or a Hostinger security rescan. The separate console owner handles those records.
-The console owner added the `mobitron.in` Search Console property during this
-audit, but ownership verification remains pending. Its earlier absence from that
-account is not evidence that the public site is deindexed. No verification token
-or DNS record is invented. Hostinger and Bing account inspection require sign-in.
+The parent task subsequently confirmed authenticated Google Search Console
+processing of `https://mobitron.in/sitemap.xml` with 73 discovered pages and Bing
+sitemap status **Success**. This closes the earlier Google fetch-error
+investigation. Sitemap processing is separate from individual URL indexing,
+rankings, query performance, and field Core Web Vitals. These account results
+were supplied by the parent/console owner, not inferred from the public crawl.
+No further submissions or transport probes are required for that resolved error.
 
 The inherited dependency repair `627ffe8` resolves Next's `sharp` to 0.35.5 and
 all installed `source-map-js` paths to 1.2.2. A clean install and full npm audit
-reported zero findings. The Hostinger email's two high findings/544 packages
-have not been matched to a provider package list; do not equate that count with
-npm's findings or a breach. Confirm a fresh provider scan against the new deployed
-commit through the existing Hostinger account. No broad audit-force upgrades,
-credentials, security settings, or hosting changes are required by this release.
+reported zero findings. The parent independently confirmed Hostinger's deployed
+release `1b42c6e2` and a clean fresh provider security scan. The previous email's
+two high findings are historical; its package identity was not established here.
+Keep provider scan results separate from npm audit evidence and identify the
+deployed commit for each fresh scan. No broad audit-force upgrades, credentials,
+security settings, or hosting changes are required by this release.
 
 ## Official guidance reviewed
 
@@ -144,8 +148,9 @@ homepage, `/services`, `/shop`, `/business`, `/contact` and representative repai
 information pages. The canonical sitemap is `https://mobitron.in/sitemap.xml`.
 Submitting it or requesting indexing does not prove Google has indexed those
 URLs. Do not submit the 612 noindex booking presets as desired search results.
-Bing submission also requires its existing verified account. This code task does
-not create verification credentials or mark account submissions as completed.
+Bing's successful sitemap submission is recorded above from parent/console-owner
+evidence. This code task does not create verification credentials or operate
+authenticated search-console tabs.
 
 ## Social identity verification
 

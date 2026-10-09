@@ -80,9 +80,9 @@ policies for catalog, lead, photo, technician, timeline, and warranty data.
 ## Verification
 
 ```bash
-npm test
-npm run lint
-npx tsc --noEmit
+npm ci
+npm ls --all
+npm run check
 npm run build
 git diff --check
 ```
@@ -141,3 +141,10 @@ server, run `node scripts/smoke-check.mjs http://127.0.0.1:3005` and
 73 information pages and 612 noindex request presets; CI runs both checkers.
 The security
 overrides and migration boundaries are documented in `OPERATIONS.md`.
+
+The separate October maintenance draft evaluates Next.js and its matching lint
+config at 16.4.0, Supabase JS 2.117.3, and SHA-pinned setup-node 7.1.0. It retains
+the Webpack production build, Node 22/24 verification matrix, and TypeScript 6
+compiler API. See [maintenance decisions](docs/maintenance-2026-10.md) for
+compatibility evidence and intentionally deferred upgrades. A draft PR does
+not change the deployed `main` release.

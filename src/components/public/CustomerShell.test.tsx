@@ -243,21 +243,31 @@ describe("CustomerShell", () => {
     );
   });
 
-  it("caches header snapshots and bounds surface hit testing during a scroll burst", async () => {
+  it("caches header snapshots and bounds surface hit testing during a scroll burst", () => {
+    vi.useFakeTimers();
     const hitTest = vi.fn(() => []);
     Object.defineProperty(document, "elementsFromPoint", { configurable: true, value: hitTest });
     const { container, unmount } = render(<CustomerShell><main>Public page</main></CustomerShell>);
-    const initialReads = hitTest.mock.calls.length;
-    Object.defineProperty(window, "scrollY", { configurable: true, value: 200 });
-    await act(async () => {
-      for (let index = 0; index < 20; index++) fireEvent.scroll(window);
-      await new Promise<void>((resolve) => window.requestAnimationFrame(() => resolve()));
-    });
-    expect(container.querySelector("header")).toHaveClass("is-scrolled");
-    // A burst is coalesced, and React's repeated getter calls do no DOM work.
-    expect(hitTest.mock.calls.length - initialReads).toBeLessThanOrEqual(1);
-    unmount();
-    delete (document as Partial<Document>).elementsFromPoint;
+    try {
+      // Finish the initial route sample before measuring the scroll burst.
+      act(() => vi.advanceTimersToNextFrame());
+      const initialReads = hitTest.mock.calls.length;
+      Object.defineProperty(window, "scrollY", { configurable: true, value: 200 });
+      act(() => {
+        for (let index = 0; index < 20; index++) fireEvent.scroll(window);
+        vi.advanceTimersToNextFrame();
+      });
+      expect(container.querySelector("header")).toHaveClass("is-scrolled");
+      // CPU contention cannot accidentally advance the real settle window.
+      expect(hitTest.mock.calls.length - initialReads).toBeLessThanOrEqual(1);
+      const burstReads = hitTest.mock.calls.length;
+      act(() => vi.advanceTimersByTime(120));
+      expect(hitTest).toHaveBeenCalledTimes(burstReads + 1);
+    } finally {
+      unmount();
+      delete (document as Partial<Document>).elementsFromPoint;
+      vi.useRealTimers();
+    }
   });
 
   it("resamples the header foreground after client navigation without a scroll event", async () => {
