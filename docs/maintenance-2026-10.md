@@ -1,0 +1,64 @@
+# October 2026 maintenance candidate
+
+This draft starts from live release `1b42c6e2d2f7b310ec991e30ffbd354a0b2fe917`.
+It updates the frontend framework, backend client and verification action in a
+separate branch. It does not deploy production, change database contracts,
+enable new framework caching flags, or update POS/Kawave projects.
+
+## Version and compatibility decisions
+
+| Component | Baseline | Candidate | Decision |
+|---|---|---|---|
+| Next.js and eslint-config-next | 16.3.8 | 16.4.0 | Update as a matched pair; registry stable tag and official release verified |
+| Supabase JS | 2.117.2 | 2.117.3 | Patch fixes for function payload content types, retry cancellation and multipart storage ordering |
+| actions/setup-node | 7.0.0 | 7.1.0 | Update and pin full release SHA `949feb2413d6458794dcd2491c4babbbce0c15c1` |
+| actions/checkout | 7.0.1 | 7.0.1 | Retain version and replace tag with release SHA `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| Node | local 22.23.3; CI 22.23.3/24.21.0 | Same | Both satisfy the selected framework/client engine requirements |
+| React / React DOM | 19.3.0 | Same | Already satisfies Next 16.4 peer range |
+| TypeScript | 6.0.3 | Same | Preserve compiler API and typescript-eslint compatibility; no blind major migration |
+
+The npm registry inventory also reported newer Base UI, Lucide, Motion and
+jsdom versions. They are deferred from this focused framework/client PR: no
+security finding requires their upgrade, and the current UI/animation behavior
+has an approved baseline. `@types/node` remains on the minimum supported Node
+22 major instead of adopting Node 26 declarations for a Node 22 runtime.
+
+Next 16.4 documents new opt-in caching capabilities and defaults for newly
+generated apps. This existing application's caching/configuration is retained.
+The production build continues to pass `--webpack` explicitly because of the
+recorded Hostinger Turbopack CSS-worker failure. The existing lint adapter,
+legacy peer overrides and `fast-glob` replacement remain subject to clean
+dependency-tree, lint and build verification against the new Next lint plugin.
+
+TypeScript 7 lacks the existing JavaScript compiler API. Microsoft's documented
+transition uses a TypeScript 6 compatibility package/alias for tools such as
+typescript-eslint, alongside a separate native compiler. That broader compiler
+migration is deferred; this draft keeps `typescript` 6.0.3 and its API available.
+
+## Official sources checked
+
+- [Next.js 16.4 release](https://nextjs.org/blog/next-16-4) and installed version-matched upgrade/TypeScript docs under `node_modules/next/dist/docs/`.
+- [Supabase JS 2.117.3 release](https://github.com/supabase/supabase-js/releases/tag/v2.117.3). Its example-only Next security fix is not evidence of a new Mobitron vulnerability.
+- [setup-node 7.1.0 release](https://github.com/actions/setup-node/releases/tag/v7.1.0), including manifest retry and Node version validation changes.
+- [checkout 7.0.1 release](https://github.com/actions/checkout/releases/tag/v7.0.1); both action SHAs were resolved through their upstream GitHub tag refs.
+- [TypeScript 7 compiler API and compatibility guidance](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6-0).
+
+Package versions and engine/peer ranges were independently checked against npm
+registry metadata. Prerelease/canary tags are not used.
+
+## Verification and release boundary
+
+Require a clean `npm ci`, `npm ls --all`, `npm run check`, explicit Webpack
+production build, unchanged generated illustrations and clean diff whitespace.
+Against the local production server, run both `scripts/smoke-check.mjs` and
+`scripts/search-check.mjs`; the latter checks 73 information pages and 612
+noindex booking presets. Review core responsive routes and browser errors.
+The draft's GitHub Verify checks must pass on both matrix runtimes at the exact
+PR head. Record the terminal run and SHA in the PR handoff.
+
+Backend tests validate mocked persistence, upload and access-control contracts.
+No live Supabase session/database migration or production customer mutation is
+part of this draft. Account evidence and deployed release checks remain separate
+from candidate build/CI results. Google has subsequently processed the canonical
+73-page sitemap and Bing reports Success, as supplied by parent/console owner;
+the earlier fetch investigation is closed.

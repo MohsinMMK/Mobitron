@@ -1,6 +1,6 @@
 # Mobitron Operations
 
-Updated: 2026-10-04
+Updated: 2026-10-09 (UTC)
 
 ## Production Topology
 
@@ -9,8 +9,9 @@ Updated: 2026-10-04
 - **DNS and delivery:** Hostinger nameservers and CDN, with SSL enabled
 - **Deployment source:** private GitHub repository `MohsinMMK/Mobitron`, branch
   `main`, with Hostinger auto-deployment enabled
-- **Source of the current release:** the latest successfully deployed `main`
-  commit shown in the Hostinger deployment dashboard
+- **Confirmed live release:** `1b42c6e2d2f7b310ec991e30ffbd354a0b2fe917`,
+  independently confirmed by the parent task in the Hostinger deployment
+  dashboard, with a clean fresh provider security scan
 - **Rollback reference:** [https://mobitron.vercel.app](https://mobitron.vercel.app)
   remains available but is not the canonical production host.
 
@@ -47,9 +48,9 @@ and migrations before enabling persistent production workflows.
 2. Run the consolidated verification pass:
 
    ```bash
-   npm test
-   npm run lint
-   npx tsc --noEmit
+   npm ci
+   npm ls --all
+   npm run check
    npm run build
    git diff --check
    ```
@@ -116,7 +117,8 @@ Local screenshots stay under ignored `verification/`, outside the release source
 Runtime dependencies are updated to Next.js 16.3.8, React/React DOM 19.3.0,
 Motion 14, and the current compatible UI, form, Supabase, and styling packages.
 The test toolchain uses Vitest 5, jsdom 30, and ESLint 10. TypeScript stays at
-6.0.3 because the TypeScript ESLint parser's supported range is below 6.1;
+6.0.3 because the TypeScript ESLint parser's supported range is below 6.1 and
+TypeScript 7 does not expose the existing JavaScript compiler API;
 Node types target the minimum supported Node 22 major; CI verifies Node 22 and 24.
 
 ESLint uses the official `@eslint/compat` adapter to preserve Next, React,
@@ -159,6 +161,23 @@ scroll measurement and acceptance coverage.
 Browser SVG and ICO files must match the release bytes. The Apple PNG must match
 the release dimensions and decoded RGBA pixels; Hostinger's CDN can losslessly
 recompress PNG files and add metadata while preserving the exact displayed icon.
+
+## Separate maintenance draft
+
+The maintenance branch evaluates Next.js 16.4.0 with `eslint-config-next` 16.4.0
+and Supabase JS 2.117.3. It preserves `next build --webpack`, the current caching
+model, Node 22.23.3 as the local default, and the Node 22/24 CI matrix. The
+setup-node action advances to 7.1.0; both setup-node and the existing checkout
+7.0.1 are pinned to their full upstream release commit SHAs.
+
+This work is a draft PR for review. Push its named branch and inspect its exact
+head checks; do not push the draft to `main`, merge it, or use a hosting redeploy
+action as part of maintenance verification. `main` remains the automatic
+production deployment trigger. The topology above describes the confirmed live
+16.3.8 release, not an assumed deployment of the maintenance candidate.
+
+See [maintenance decisions](docs/maintenance-2026-10.md) for official version
+sources, compatibility constraints, and local/CI verification requirements.
 
 ## Public design release
 
