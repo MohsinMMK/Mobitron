@@ -585,11 +585,11 @@ export function CustomerShell({ children }: { children: ReactNode }) {
 
 function CustomerFooter() {
   const footerNavigation = [
-    ["Shop", "/shop"],
-    ["Services", "/services"],
-    ["Business", "/business"],
+    ["Shop devices", "/shop"],
+    ["Repair services", "/services"],
+    ["Business technology", "/business"],
     ["About Mobitron", "/about"],
-    ["Contact & enquiries", "/contact"],
+    ["Contact Mobitron", "/contact"],
     ["Track repair", "/track"],
   ] as const;
   const helpLinks = [

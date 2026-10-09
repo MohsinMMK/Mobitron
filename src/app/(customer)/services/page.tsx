@@ -6,13 +6,15 @@ import { ArrowRight, ArrowUpRight, Check, Laptop, Smartphone, Tablet, Watch } fr
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = pageMetadata('/services', 'Device repair services', 'Book mobile phone, laptop, tablet, and smart watch repair support from Mobitron in Doha, Qatar.');
+const searchTitle = "Device repair services in Doha";
+const searchDescription = "Book mobile phone, laptop, tablet, and smart watch repair support from Mobitron in Doha, Qatar.";
+export const metadata: Metadata = pageMetadata("/services", searchTitle, searchDescription);
 
 const serviceCategories = [
-  { slug: "mobile", title: "Mobile phones", detail: "Screens, batteries, cameras, charging.", icon: Smartphone },
-  { slug: "laptop", title: "Laptops", detail: "Diagnostics, displays, keyboards, batteries, upgrades, and software.", icon: Laptop },
-  { slug: "tablet", title: "Tablets", detail: "Glass, battery, charging, software.", icon: Tablet },
-  { slug: "watch", title: "Smart watches", detail: "Display, battery, controls, connectivity.", icon: Watch },
+  { slug: "mobile", title: "Mobile phones", detail: "Screens, batteries, cameras, charging.", icon: Smartphone, guide: "phone-repair", guideLabel: "Phone repair services" },
+  { slug: "laptop", title: "Laptops", detail: "Diagnostics, displays, keyboards, batteries, upgrades, and software.", icon: Laptop, guide: "laptop-repair", guideLabel: "Laptop repair services" },
+  { slug: "tablet", title: "Tablets", detail: "Glass, battery, charging, software.", icon: Tablet, guide: "tablet-repair", guideLabel: "Tablet repair services" },
+  { slug: "watch", title: "Smart watches", detail: "Display, battery, controls, connectivity.", icon: Watch, guide: "smartwatch-repair", guideLabel: "Smartwatch repair services" },
 ] as const;
 
 const processPoints = [
@@ -25,7 +27,7 @@ const processPoints = [
 export default function ServicesPage() {
   return (
     <main data-page-intro className="site-page">
-      <StructuredData graph={pageGraph('/services', 'Device repair services', 'Book mobile phone, laptop, tablet, and smart watch repair support from Mobitron in Doha, Qatar.')} />
+      <StructuredData graph={pageGraph("/services", searchTitle, searchDescription)} />
       <PublicIllustratedHero
         path="Services"
         title="Repair with clarity."
@@ -70,6 +72,13 @@ export default function ServicesPage() {
                         <ArrowRight className="service-category-arrow size-4" aria-hidden="true" />
                       </span>
                     </div>
+                  </Link>
+                  <Link
+                    href={`/services/${service.guide}`}
+                    className="site-focus-ring mx-6 mb-6 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4 sm:mx-8 sm:mb-8"
+                  >
+                    {service.guideLabel}
+                    <ArrowUpRight className="size-4" aria-hidden="true" />
                   </Link>
                 </li>
               );

@@ -203,7 +203,7 @@ describe("CustomerShell", () => {
     );
 
     const serviceLinks = screen.getAllByRole("link", { name: "Services" });
-    expect(serviceLinks).toHaveLength(2);
+    expect(serviceLinks).toHaveLength(1);
     serviceLinks.forEach((link) => {
       expect(link).toHaveAttribute("href", "/services");
     });
@@ -212,6 +212,10 @@ describe("CustomerShell", () => {
         (link) => link.getAttribute("aria-current") === "page",
       ),
     ).toHaveLength(1);
+    expect(
+      within(screen.getByRole("navigation", { name: "Footer navigation" }))
+        .getByRole("link", { name: "Repair services" }),
+    ).toHaveAttribute("href", "/services");
     screen.getAllByRole("link", { name: "Shop" }).forEach((link) => {
       expect(link).toHaveAttribute("href", "/shop");
     });

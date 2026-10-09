@@ -11,7 +11,9 @@ import { BusinessBrandWall } from "@/components/public/BusinessBrandWall";
 import { BusinessEquipment } from "@/components/public/BusinessEquipment";
 import styles from "@/components/public/BusinessPage.module.css";
 
-export const metadata: Metadata = pageMetadata('/business', 'Business technology projects', 'Device procurement, project contracting, deployment, and technology support for companies in Doha, Qatar.');
+const searchTitle = "Business technology in Doha";
+const searchDescription = "Device procurement, project contracting, deployment, and technology support for companies in Doha, Qatar.";
+export const metadata: Metadata = pageMetadata("/business", searchTitle, searchDescription);
 
 const capabilities = [
   { title: "Project contracting", detail: "Agree the equipment list, quantities, terms, and milestones before work starts.", href: "/business/project-contracting" },
@@ -29,7 +31,7 @@ const projectSteps = [
 export default function BusinessPage() {
   return (
     <main data-page-intro className="site-page">
-      <StructuredData graph={pageGraph('/business', 'Business technology projects', 'Device procurement, project contracting, deployment, and technology support for companies in Doha, Qatar.')} />
+      <StructuredData graph={pageGraph("/business", searchTitle, searchDescription)} />
       <PublicIllustratedHero
         path="Business"
         title={<>Equip your<br />business.</>}

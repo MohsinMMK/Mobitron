@@ -101,3 +101,92 @@ credentials, security settings, or hosting changes are required by this release.
 - [source-map-js advisory](https://github.com/advisories/GHSA-68fv-2mgg-jv7q): patched in 1.2.2.
 
 No code change guarantees crawling, indexing, rankings, or AI citations.
+
+## Sitelinks, search intent and measured baseline
+
+[Google's current sitelink guidance](https://developers.google.com/search/docs/appearance/sitelinks)
+says these links are selected automatically when useful for a query. Concise,
+informative titles and headings, logical navigation, relevant anchor text and
+links from related pages support that selection. There is no setting or schema
+that specifies a desired sitelink count. Khanect's reported two sitelinks were
+not independently measured in this Mobitron task.
+
+Mobitron's core shop, repairs and business titles include Doha; their canonical,
+social and page graphs remain aligned. The footer uses descriptive destination
+names. Each service-category card retains its direct booking action and adds a
+visible link to its corresponding phone, laptop, tablet or smartwatch information
+page. Existing resource, company, FAQ and contact destinations remain distinct.
+
+`docs/search-keyword-map.csv` maps 20 relevant query hypotheses to existing
+canonical destinations and an appropriate customer intent. This is qualitative
+research, not a search-volume export or rank tracker. Public results reviewed on
+9 October 2026 contained repair/service pages, pre-owned device offers and business
+procurement pages. These observations establish relevant language and result
+types; competitor claims are not Mobitron facts and are not copied into the site.
+Results can vary by location, device, language and time. Source examples:
+[Doha repair provider](https://www.expertqatar.com/),
+[pre-owned device provider](https://revio.me/), and
+[Qatar procurement provider](https://www.goworkwize.com/laptop-procurement/qatar).
+Priorities reflect Mobitron's supplied capabilities and visitor needs, not
+invented volume, difficulty or conversion numbers.
+
+The code/public baseline at `d218394` passed all 73 information pages, 612 noindex
+booking presets and 79 smoke-check routes. Local mobile Lighthouse was performance
+76, accessibility 100, best practices 100 and SEO 100. These are lab results, not
+field Core Web Vitals. Search Console query clicks, impressions, CTR and position
+must come from the verified property through the console owner. Preserve the
+date range, search type, country, device and query/page filters with each export;
+missing metrics are unavailable, not zero. Compare the same filters and equal
+periods, allowing time for crawling and search-appearance changes.
+
+The console owner handles sitemap submission and live URL Inspection for the
+homepage, `/services`, `/shop`, `/business`, `/contact` and representative repair
+information pages. The canonical sitemap is `https://mobitron.in/sitemap.xml`.
+Submitting it or requesting indexing does not prove Google has indexed those
+URLs. Do not submit the 612 noindex booking presets as desired search results.
+Bing submission also requires its existing verified account. This code task does
+not create verification credentials or mark account submissions as completed.
+
+## Social identity verification
+
+The repository and public site did not contain an approved Instagram or Facebook
+profile URL. Public search surfaced
+[`@mobitron_official`](https://www.instagram.com/mobitron_official/) with Doha repair
+posts, but the profile fetch was throttled and no match to the approved domain or
+phone numbers could be confirmed. It remains a candidate, not a verified identity.
+No Facebook profile was confirmed. Owner confirmation or a matching official
+domain/contact record is needed before adding either as a visible link or JSON-LD
+`sameAs`. Existing phone, WhatsApp, email, map links and social sharing metadata
+remain available. A sharing card does not establish ownership of a social account.
+Do not adopt the candidate profile's Apple-affiliation, part-origin, warranty or
+same-day claims without separate business approval.
+
+## Legitimate backlink opportunities
+
+These are prospective channels, not links obtained or external actions taken:
+
+- **Existing Google Business Profile:** once the owner has verified access, confirm
+  the approved website, address and contact details. Google's
+  [profile editing guidance](https://support.google.com/business/answer/3039617)
+  permits a website and supported social links. A coordinate-only Maps URL is not
+  proof that Mobitron owns a verified Business Profile.
+- **Qatar Chamber directory:** check an existing company entry and eligibility
+  before proposing an accurate update. The Chamber's
+  [official directory guidance](https://www.qatarchamber.com/qcci-directory/) and
+  [Hukoomi listing service](https://hukoomi.gov.qa/en/services/list-your-business-in-qatar-chamber-s-commercial-and-industrial-directory)
+  identify a relevant company-information channel. No membership or listing is
+  assumed from the supplied CR number alone.
+- **Relevant editorial coverage:** a factual device-buying or repair-preparation
+  resource could be considered by local publishers. For example,
+  [ILoveQatar's pre-owned electronics guide](https://www.iloveqatar.net/guide/living/buy-pre-owned-used-second-hand-electronics-appliances-phones-laptops-doha)
+  covers that category. Inclusion depends on verifiable offerings and the
+  publisher's editorial judgment; no submission or outreach has been sent.
+- **Real customer or partner references:** publish a useful, permission-backed
+  deployment case study only after its scope and results are approved. A partner
+  may independently cite it; approved brand artwork is not evidence of a reseller
+  relationship or permission to claim one.
+
+No purchased ranking links, automated directory blasts, reciprocal-link schemes,
+forum spam or fabricated case studies are part of this work. Review Google's
+[link-spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)
+before any separately authorized promotion.
