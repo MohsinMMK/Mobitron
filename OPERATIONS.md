@@ -114,7 +114,7 @@ company profile. Reading pages no longer mount the decorative particle canvas;
 marketing pages retain it. Default starter SVG assets were unused and removed.
 Local screenshots stay under ignored `verification/`, outside the release source.
 
-Runtime dependencies are updated to Next.js 16.3.8, React/React DOM 19.3.0,
+Runtime dependencies are updated to Next.js 16.4.3, React/React DOM 19.3.1,
 Motion 14, and the current compatible UI, form, Supabase, and styling packages.
 The test toolchain uses Vitest 5, jsdom 30, and ESLint 10. `npm run typecheck`
 runs TypeScript 7 (installed as `@typescript/native`). The `typescript` package
