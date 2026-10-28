@@ -114,12 +114,15 @@ company profile. Reading pages no longer mount the decorative particle canvas;
 marketing pages retain it. Default starter SVG assets were unused and removed.
 Local screenshots stay under ignored `verification/`, outside the release source.
 
-Runtime dependencies are updated to Next.js 16.3.8, React/React DOM 19.3.0,
+Runtime dependencies are updated to Next.js 16.4.3, React/React DOM 19.3.1,
 Motion 14, and the current compatible UI, form, Supabase, and styling packages.
-The test toolchain uses Vitest 5, jsdom 30, and ESLint 10. TypeScript stays at
-6.0.3 because the TypeScript ESLint parser's supported range is below 6.1 and
-TypeScript 7 does not expose the existing JavaScript compiler API;
-Node types target the minimum supported Node 22 major; CI verifies Node 22 and 24.
+The test toolchain uses Vitest 5, jsdom 30, and ESLint 10. `npm run typecheck`
+runs TypeScript 7 (installed as `@typescript/native`). The `typescript` package
+name is aliased to Microsoft's `@typescript/typescript6` compatibility package
+because the TypeScript ESLint parser's supported range is below 6.1 and
+TypeScript 7 does not expose the JavaScript compiler API. `next build` resolves
+that package and type-checks with its `tsc6` CLI. Node types target the minimum
+supported Node 22 major; CI verifies Node 22 and 24.
 
 ESLint uses the official `@eslint/compat` adapter to preserve Next, React,
 import, and accessibility rule coverage on ESLint 10. The three legacy plugins'
@@ -131,9 +134,9 @@ settings. Recheck that interface before changing the pinned Next lint version
 or adding monorepo root patterns. No advisories are hidden or excluded.
 
 The minimum supported toolchain Node version is 22.22.2; `.nvmrc` selects
-22.23.3. GitHub Verify runs clean installs, dependency-tree validation, lint,
+22.23.4. GitHub Verify runs clean installs, dependency-tree validation, lint,
 types, tests, the full production build, and production HTTP smoke checks on
-Node 22.23.3 and 24.21.0. The default Turbopack build and explicit Webpack build
+Node 22.23.4 and 24.22.1. The default Turbopack build and explicit Webpack build
 were both checked locally. Production uses the explicit Webpack build because
 Hostinger's Turbopack CSS worker exited before connecting during the first
 release attempt. Hostinger was moved from its outdated Node 22.18.0 image to

@@ -133,7 +133,7 @@ Navigation exposes these destinations directly. `public-pages.json` assigns arti
 
 ### Upgrade checks
 
-Use Node 22.23.3 (`.nvmrc`) or a supported newer LTS runtime. `npm run check`
+Use Node 22.23.4 (`.nvmrc`) or a supported newer LTS runtime. `npm run check`
 runs lint, type checking, tests, and the full dependency audit. GitHub Verify
 checks clean installs and production routes on Node 22 and 24. For a built local
 server, run `node scripts/smoke-check.mjs http://127.0.0.1:3005` and
@@ -148,3 +148,8 @@ the Webpack production build, Node 22/24 verification matrix, and TypeScript 6
 compiler API. See [maintenance decisions](docs/maintenance-2026-10.md) for
 compatibility evidence and intentionally deferred upgrades. A draft PR does
 not change the deployed `main` release.
+
+The 28 October dependency upgrade moves every package to its latest release,
+including Next.js 16.4.3, `@hookform/resolvers` 6 and TypeScript 7 for `tsc`.
+TypeScript 6 stays installed under the `typescript` name for typescript-eslint.
+The same document records the versions and the one held major.

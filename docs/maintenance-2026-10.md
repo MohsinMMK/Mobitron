@@ -71,3 +71,50 @@ part of this draft. Account evidence and deployed release checks remain separate
 from candidate build/CI results. Google has subsequently processed the canonical
 73-page sitemap and Bing reports Success, as supplied by parent/console owner;
 the earlier fetch investigation is closed.
+
+## 28 October dependency upgrade
+
+This follow-up branch moves every direct dependency to its latest registry
+release. The lockfile was regenerated from scratch, so transitive packages
+also resolve to the newest version in range.
+
+| Component | Before | After |
+|---|---|---|
+| Next.js and eslint-config-next | 16.4.0 | 16.4.3 |
+| React / React DOM | 19.3.0 | 19.3.1 |
+| **@hookform/resolvers** | 5.9.1 | **6.0.2 (major)** |
+| **TypeScript (`tsc`)** | 6.0.3 | **7.0.2 (major)** |
+| TypeScript API for lint tools | 6.0.3 | 6.0.3 (`@typescript/typescript6` 6.0.2) |
+| @base-ui/react | 1.8.0 | 1.9.0 |
+| @supabase/supabase-js | 2.117.3 | 2.118.0 |
+| lucide-react | 1.51.0 | 1.63.0 |
+| motion | 14.0.0 | 14.7.1 |
+| react-hook-form | 7.89.0 | 7.91.0 |
+| zod | 4.6.5 | 4.6.7 |
+| eslint | 10.12.0 | 10.13.0 |
+| jsdom | 30.1.1 | 30.1.3 |
+| vitest | 5.0.3 | 5.0.5 |
+| Node (`.nvmrc`) | 22.23.3 | 22.23.4 |
+| Node (CI matrix) | 22.23.3 / 24.21.0 | 22.23.4 / 24.22.1 |
+
+The `@hookform/resolvers` 6 release changes only the Effect resolver, which
+now requires Effect v4. The zod resolver used by the repair wizard is
+unchanged.
+
+TypeScript 7 is installed as `@typescript/native` and provides `tsc` for
+`npm run typecheck`. The `typescript` name points at Microsoft's TypeScript 6
+compatibility package. typescript-eslint 8.72 still requires TypeScript below
+6.1 and loads the compiler API from `typescript`. An npm override cannot give
+eslint-config-next's peers a different `typescript` from the root one. Next
+16.4 type-checks through the CLI. It resolves the `typescript` package and uses
+its `tsc6` bin, so builds check with TypeScript 6 and the typecheck script
+checks with TypeScript 7. Remove the alias when typescript-eslint supports
+TypeScript 7.
+
+`@types/node` stays at 22.20.5, the latest 22.x release, rather than 26.x. The
+supported runtime floor is Node 22, and newer declarations would accept APIs
+that Node 22 lacks. Node 26 is not an LTS release yet. The `fast-glob` and
+legacy ESLint peer overrides are still required: `@next/eslint-plugin-next`
+16.4.3 pins `fast-glob` 3.3.1, and the three plugins' ESLint peers stop at 9.
+`actions/checkout` 7.0.1, `actions/setup-node` 7.1.0, and `tinyglobby` 0.2.17
+are already the latest releases.
