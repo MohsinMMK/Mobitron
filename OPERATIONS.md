@@ -1,6 +1,6 @@
 # Mobitron Operations
 
-Updated: 2026-10-09 (UTC)
+Updated: 2026-10-29 (UTC)
 
 ## Production Topology
 
@@ -136,7 +136,7 @@ or adding monorepo root patterns. No advisories are hidden or excluded.
 The minimum supported toolchain Node version is 22.22.2; `.nvmrc` selects
 22.23.4. GitHub Verify runs clean installs, dependency-tree validation, lint,
 types, tests, the full production build, and production HTTP smoke checks on
-Node 22.23.4 and 24.22.1. The default Turbopack build and explicit Webpack build
+Node 22.23.4 and 24.22.2. The default Turbopack build and explicit Webpack build
 were both checked locally. Production uses the explicit Webpack build because
 Hostinger's Turbopack CSS worker exited before connecting during the first
 release attempt. Hostinger was moved from its outdated Node 22.18.0 image to

@@ -153,3 +153,7 @@ The 28 October dependency upgrade moves every package to its latest release,
 including Next.js 16.4.3, `@hookform/resolvers` 6 and TypeScript 7 for `tsc`.
 TypeScript 6 stays installed under the `typescript` name for typescript-eslint.
 The same document records the versions and the one held major.
+
+The 29 October pass moves lucide-react to 1.64.0, refreshes transitive
+packages, and pins Node 24.22.2 in CI. `@types/node` stays on the Node 22
+declarations because Node 22 is the lowest supported runtime.
