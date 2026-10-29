@@ -142,12 +142,11 @@ server, run `node scripts/smoke-check.mjs http://127.0.0.1:3005` and
 The security
 overrides and migration boundaries are documented in `OPERATIONS.md`.
 
-The separate October maintenance draft evaluates Next.js and its matching lint
-config at 16.4.0, Supabase JS 2.117.3, and SHA-pinned setup-node 7.1.0. It retains
-the Webpack production build, Node 22/24 verification matrix, and TypeScript 6
-compiler API. See [maintenance decisions](docs/maintenance-2026-10.md) for
-compatibility evidence and intentionally deferred upgrades. A draft PR does
-not change the deployed `main` release.
+The October maintenance work merged as PR #1 (Next.js 16.4.0, Supabase JS
+2.117.3, SHA-pinned setup-node 7.1.0). It retained the Webpack production build,
+the Node 22/24 verification matrix, and the TypeScript 6 compiler API. See
+[maintenance decisions](docs/maintenance-2026-10.md) for compatibility evidence
+and the later upgrade passes.
 
 The 28 October dependency upgrade moves every package to its latest release,
 including Next.js 16.4.3, `@hookform/resolvers` 6 and TypeScript 7 for `tsc`.

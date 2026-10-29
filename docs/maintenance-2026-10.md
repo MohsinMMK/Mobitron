@@ -1,6 +1,8 @@
 # October 2026 maintenance candidate
 
-This draft starts from live release `1b42c6e2d2f7b310ec991e30ffbd354a0b2fe917`.
+This section is historical: the candidate merged into `main` as PR #1 on
+2026-10-09, and later passes below supersede its versions. The draft started
+from live release `1b42c6e2d2f7b310ec991e30ffbd354a0b2fe917`.
 It updates the frontend framework, backend client and verification action in a
 separate branch. It does not deploy production, change database contracts,
 enable new framework caching flags, or update POS/Kawave projects.
