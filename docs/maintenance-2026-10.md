@@ -115,7 +115,8 @@ TypeScript 7.
 
 `@types/node` stays at 22.20.5, the latest 22.x release, rather than 26.x. The
 supported runtime floor is Node 22, and newer declarations would accept APIs
-that Node 22 lacks. Node 26 is not an LTS release yet. The `fast-glob` and
+that Node 22 lacks. Node 26 was not an LTS release yet on 28 October (it
+became LTS with 26.13.0 that day; see the 29 October section). The `fast-glob` and
 legacy ESLint peer overrides are still required: `@next/eslint-plugin-next`
 16.4.3 pins `fast-glob` 3.3.1, and the three plugins' ESLint peers stop at 9.
 `actions/checkout` 7.0.1, `actions/setup-node` 7.1.0, and `tinyglobby` 0.2.17

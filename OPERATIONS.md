@@ -5,14 +5,19 @@ Updated: 2026-10-29 (UTC)
 ## Production Topology
 
 - **Canonical site:** [https://mobitron.in](https://mobitron.in)
-- **Runtime:** Hostinger Business Web Hosting, Web App, Next.js on Node.js 24
-  (`main` pins Next.js 16.4.3; the confirmed release below ran 16.3.8)
+- **Runtime:** Hostinger Business Web Hosting, Web App, Next.js 16.4.3 on
+  Node.js 24
 - **DNS and delivery:** Hostinger nameservers and CDN, with SSL enabled
 - **Deployment source:** private GitHub repository `MohsinMMK/Mobitron`, branch
   `main`, with Hostinger auto-deployment enabled
-- **Confirmed live release:** `1b42c6e2d2f7b310ec991e30ffbd354a0b2fe917`,
-  independently confirmed by the parent task in the Hostinger deployment
-  dashboard, with a clean fresh provider security scan
+- **Confirmed live release:** `08e29db01add6af62fe245ff890727b3995f10d6`
+  (merge of PR #3, 2026-10-29). Confirmed from outside: the Next.js build id
+  changed after the merge, 10 of the 13 home-page chunks are byte-identical to
+  a local Node 24.22.2 build of the same tree (the other 3 differ only in
+  minifier names and module ids, which depend on the build path), and
+  `scripts/smoke-check.mjs` and `scripts/search-check.mjs` pass against
+  https://mobitron.in. The earlier `1b42c6e2` release was confirmed in the
+  Hostinger deployment dashboard with a clean provider security scan.
 - **Rollback reference:** [https://mobitron.vercel.app](https://mobitron.vercel.app)
   remains available but is not the canonical production host.
 
