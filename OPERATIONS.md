@@ -1,11 +1,12 @@
 # Mobitron Operations
 
-Updated: 2026-10-09 (UTC)
+Updated: 2026-10-29 (UTC)
 
 ## Production Topology
 
 - **Canonical site:** [https://mobitron.in](https://mobitron.in)
-- **Runtime:** Hostinger Business Web Hosting, Web App, Next.js 16.3.8 on Node.js 24
+- **Runtime:** Hostinger Business Web Hosting, Web App, Next.js on Node.js 24
+  (`main` pins Next.js 16.4.3; the confirmed release below ran 16.3.8)
 - **DNS and delivery:** Hostinger nameservers and CDN, with SSL enabled
 - **Deployment source:** private GitHub repository `MohsinMMK/Mobitron`, branch
   `main`, with Hostinger auto-deployment enabled
@@ -158,7 +159,7 @@ or adding monorepo root patterns. No advisories are hidden or excluded.
 The minimum supported toolchain Node version is 22.22.2; `.nvmrc` selects
 22.23.4. GitHub Verify runs clean installs, dependency-tree validation, lint,
 types, tests, the full production build, and production HTTP smoke checks on
-Node 22.23.4 and 24.22.1. The default Turbopack build and explicit Webpack build
+Node 22.23.4 and 24.22.2. The default Turbopack build and explicit Webpack build
 were both checked locally. Production uses the explicit Webpack build because
 Hostinger's Turbopack CSS worker exited before connecting during the first
 release attempt. Hostinger was moved from its outdated Node 22.18.0 image to
@@ -187,22 +188,26 @@ Browser SVG and ICO files must match the release bytes. The Apple PNG must match
 the release dimensions and decoded RGBA pixels; Hostinger's CDN can losslessly
 recompress PNG files and add metadata while preserving the exact displayed icon.
 
-## Separate maintenance draft
+## October maintenance history
 
-The maintenance branch evaluates Next.js 16.4.0 with `eslint-config-next` 16.4.0
-and Supabase JS 2.117.3. It preserves `next build --webpack`, the current caching
-model, Node 22.23.3 as the local default, and the Node 22/24 CI matrix. The
-setup-node action advances to 7.1.0; both setup-node and the existing checkout
-7.0.1 are pinned to their full upstream release commit SHAs.
+The framework and client maintenance branch merged into `main` as PR #1 on
+2026-10-09. It moved Next.js and `eslint-config-next` from 16.3.8 to 16.4.0,
+Supabase JS to 2.117.3, and pinned setup-node 7.1.0 and checkout 7.0.1 to their
+full release commit SHAs, while keeping `next build --webpack`, the existing
+caching model, and the Node 22/24 CI matrix. The 28 October upgrade (PR #2)
+then moved Next.js to 16.4.3 and `.nvmrc` to 22.23.4; the 29 October pass moved
+the Node 24 CI pin to 24.22.2. The current versions are the ones stated in the
+October upgrade section above, `.nvmrc`, `package.json`, and
+`.github/workflows/verify.yml`.
 
-This work is a draft PR for review. Push its named branch and inspect its exact
-head checks; do not push the draft to `main`, merge it, or use a hosting redeploy
-action as part of maintenance verification. `main` remains the automatic
-production deployment trigger. The topology above describes the confirmed live
-16.3.8 release, not an assumed deployment of the maintenance candidate.
+Maintenance branches still go through a reviewed PR: push the named branch and
+check its exact head, never push it to `main` directly, merge it, or use a
+hosting redeploy as part of maintenance verification. `main` remains the
+automatic production deployment trigger, so confirm the deployed SHA in
+Hostinger after every merge.
 
 See [maintenance decisions](docs/maintenance-2026-10.md) for official version
-sources, compatibility constraints, and local/CI verification requirements.
+sources, compatibility constraints, and the record of each pass.
 
 ## Public design release
 

@@ -1,6 +1,8 @@
 # October 2026 maintenance candidate
 
-This draft starts from live release `1b42c6e2d2f7b310ec991e30ffbd354a0b2fe917`.
+This section is historical: the candidate merged into `main` as PR #1 on
+2026-10-09, and later passes below supersede its versions. The draft started
+from live release `1b42c6e2d2f7b310ec991e30ffbd354a0b2fe917`.
 It updates the frontend framework, backend client and verification action in a
 separate branch. It does not deploy production, change database contracts,
 enable new framework caching flags, or update POS/Kawave projects.
@@ -118,3 +120,41 @@ legacy ESLint peer overrides are still required: `@next/eslint-plugin-next`
 16.4.3 pins `fast-glob` 3.3.1, and the three plugins' ESLint peers stop at 9.
 `actions/checkout` 7.0.1, `actions/setup-node` 7.1.0, and `tinyglobby` 0.2.17
 are already the latest releases.
+
+## 29 October dependency pass
+
+`npm outdated` reported one in-range release and one held major. The lockfile
+was then refreshed with `npm update`, which moves transitive packages to the
+newest version in their existing ranges (Babel 7.29.12, `@babel/runtime`
+8.0.10 and similar patches). The repository has no release-age quarantine
+setting, so the newest registry releases were eligible.
+
+| Component | Before | After |
+|---|---|---|
+| lucide-react | 1.63.0 | 1.64.0 |
+| Node (CI matrix) | 22.23.4 / 24.22.1 | 22.23.4 / 24.22.2 |
+| Node (`.nvmrc`) | 22.23.4 | 22.23.4 (newest Node 22 patch) |
+| @types/node | 22.20.5 | 22.20.5 (held; latest is 26.x) |
+
+`@types/node` stays on 22.20.5, the newest 22.x declarations. Node 26 became
+an LTS line (Lithium) with 26.13.0 on 28 October, but `engines` still accepts
+Node 22.22.2 and later. Declarations must not exceed the lowest supported
+runtime, or type checking would accept APIs that Node 22 lacks. Revisit this
+when the Node 22 floor is dropped.
+
+`.nvmrc` already selects 22.23.4, the newest Node 22 release. It is the local
+and CI floor only: Hostinger takes its Node version from the Web App settings
+(Node 24.x), not from `.nvmrc`, so this file does not change production.
+The Node 24 CI pin moves to 24.22.2, the newest Krypton patch and the line
+Hostinger runs.
+
+`actions/checkout` 7.0.1 and `actions/setup-node` 7.1.0 remain the latest
+releases and keep their full commit SHA pins. `tinyglobby` 0.2.17 is current,
+and the override rationale above is unchanged: `@next/eslint-plugin-next`
+16.4.3 still pins `fast-glob` 3.3.1, the three legacy plugins' ESLint peers
+still stop at 9, and typescript-eslint 8.72.1 still requires TypeScript below
+6.1.
+
+GitHub Actions cannot run for this repository while the account billing block
+is in place. The Verify job sequence was replayed locally on Node 22.23.4 and
+24.22.2; the PR records the results.
