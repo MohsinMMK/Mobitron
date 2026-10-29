@@ -21,6 +21,28 @@ Web App was recreated from the private GitHub repository so every push to
 `main` now starts a Hostinger build automatically. The Business plan uses all
 five available Web App slots; recheck capacity before creating another Web App.
 
+## Continuous Integration
+
+`.github/workflows/verify.yml` runs on one self-hosted runner,
+`khanect-vps-mobitron` (label `mobitron-vps`), on the Khanect VPS (SSH alias
+`khanect-vps`), not on GitHub-hosted runners. It was added on 2026-10-29
+because GitHub-hosted jobs for this private repository were refused by an
+account billing block.
+
+- Runs as system user `mobitron-runner` from `/home/mobitron-runner/actions-runner`:
+  no login shell, no sudo, not in the `docker` group, no production secrets.
+- Service `actions.runner.MohsinMMK-Mobitron.khanect-vps-mobitron.service`. The
+  drop-in `limits.conf` caps it at one CPU and 3 GB of memory, at nice 10 and
+  idle I/O priority, because the VPS is a 2-CPU host shared with production
+  services. One runner takes one job at a time, so the Node 22 and 24 matrix
+  legs run one after the other, and the smoke server's port 3005 never clashes.
+- The runner updates itself. `actions/setup-node` downloads Node into the
+  runner's tool cache; the host only needs `git` and `curl`.
+- Status: `sudo systemctl status actions.runner.MohsinMMK-Mobitron.khanect-vps-mobitron.service`.
+  Remove: stop and uninstall the service with `sudo ./svc.sh uninstall` from the
+  runner folder, then `./config.sh remove` as `mobitron-runner` with a removal
+  token from `gh api -X POST repos/MohsinMMK/Mobitron/actions/runners/remove-token`.
+
 ## Runtime Configuration
 
 Hostinger and the previous Vercel project had no environment variables at the
