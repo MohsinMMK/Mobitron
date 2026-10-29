@@ -159,3 +159,11 @@ still stop at 9, and typescript-eslint 8.72.1 still requires TypeScript below
 GitHub Actions cannot run for this repository while the account billing block
 is in place. The Verify job sequence was replayed locally on Node 22.23.4 and
 24.22.2; the PR records the results.
+
+## Next dependency pass
+
+Recorded 30 Oct 2026. Run `npm outdated` and take what it reports. `motion`
+14.8.0 was released after the 29 October pass. Keep `@types/node` on 22.x and
+`typescript` on the TypeScript 6 compatibility package until the conditions
+above change (the minimum supported Node moves, and typescript-eslint supports
+TypeScript 7). Remove what lands.
