@@ -115,8 +115,10 @@ root. A run:
 3. finds the newest successful `verify.yml` push run on `main` whose commit
    is strictly ahead of the current release. Older, re-run and diverged
    commits are skipped;
-4. skips a commit that already has an outcome record. A failed commit is
-   never rebuilt on its own; the next commit on `main` replaces it;
+4. skips a commit recorded as `deployed` or `failed`. A failed commit is
+   never rebuilt on its own; the next commit on `main` replaces it. A switch
+   cut short by a service stop or reboot is rolled back, recorded as
+   `interrupted` and retried on the next run;
 5. downloads that commit's source archive from GitHub and builds
    `mobitron:<sha>` with the limits in [VPS container](#vps-container)
    (classic builder, `--memory 3g --memory-swap 3g --cpu-quota 100000`, at
@@ -143,7 +145,7 @@ database migration.
 | `/etc/khanect/mobitron-autodeploy.token` | Read-only GitHub token, `root:root 0600` |
 | `/etc/khanect/mobitron-autodeploy.env` | Optional `MOBITRON_DEPLOY_*` overrides |
 | `/etc/khanect/mobitron-build.env` | Optional `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` build values; no other keys are accepted |
-| `/var/lib/mobitron-autodeploy/outcomes/<sha>.json` | One record per commit: `deployed` or `failed`, with the reason |
+| `/var/lib/mobitron-autodeploy/outcomes/<sha>.json` | One record per commit: `deployed`, `failed` or `interrupted`, with the reason |
 | `/var/lib/mobitron-autodeploy/last.json` | The latest record |
 | `/var/lib/mobitron-autodeploy/logs/<sha>.log` | Build output (last 20 builds) |
 | `/var/lib/mobitron-autodeploy/inflight.json` | Switch marker; present only during a switch or after a failed rollback |
@@ -154,12 +156,17 @@ database migration.
 `MohsinMMK/Mobitron`, and repository permissions **Actions: Read-only** and
 **Contents: Read-only** (Metadata: Read-only is added automatically). A
 deploy key will not do: it cannot read Actions runs. Install it without it
-ever appearing in shell history or a process list:
+ever appearing in shell history or a process list. Log in first with
+`ssh -t khanect-vps` (the prompt needs a terminal), then run this, paste the
+token at the `Token:` prompt and press Enter. It uses `bash`, because the
+host's `/bin/sh` is dash, whose `read` has no `-s`:
 
 ```bash
-sudo install -m 0600 -o root -g root /dev/null /etc/khanect/mobitron-autodeploy.token
-sudo sh -c 'read -rs t && printf "%s\n" "$t" > /etc/khanect/mobitron-autodeploy.token'   # paste, then Enter
+sudo bash -c 'umask 077; IFS= read -rsp "Token: " t && printf "%s\n" "$t" > /etc/khanect/mobitron-autodeploy.token'
 ```
+
+Check it without printing it: `sudo stat -c '%U:%G %a %s bytes' /etc/khanect/mobitron-autodeploy.token`
+should show `root:root 600` and a non-zero size.
 
 When the token expires, every run logs `GitHub ... returned HTTP 401` and
 the service fails. Production keeps running the current release. Replace

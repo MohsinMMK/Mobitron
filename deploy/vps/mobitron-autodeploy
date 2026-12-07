@@ -13,8 +13,10 @@ Each run (systemd timer, every few minutes):
 4. finds the newest successful `verify.yml` push run on `main` whose commit
    is strictly ahead of the current release (re-runs, behind and diverged
    commits are skipped, and a diverged current release is reported);
-5. skips a commit that already has a recorded outcome, so a commit whose
-   build or health check failed is never retried automatically;
+5. skips a commit already recorded as `deployed` or `failed`, so a commit
+   whose build or health check failed is never retried automatically (a
+   switch cut short by a stop or reboot is recorded `interrupted` and is
+   retried);
 6. downloads that commit's source with a read-only GitHub token, builds
    `mobitron:<sha>` with the documented CPU and memory caps, and checks the
    image's SOURCE_COMMIT;
@@ -93,6 +95,10 @@ class DeployError(Exception):
 
 class BuildError(DeployError):
     """The commit itself does not build. Recorded and never retried."""
+
+
+class Interrupted(DeployError):
+    """The service was stopped (SIGTERM). Rolled back, but the commit stays retryable."""
 
 
 def log(message: str) -> None:
@@ -515,7 +521,7 @@ def clear_inflight() -> None:
     inflight_path().unlink(missing_ok=True)
 
 
-def roll_back(sha: str, previous: str, error: str) -> int:
+def roll_back(sha: str, previous: str, error: str, outcome: str = "failed") -> int:
     """Bring previous back after sha failed; record the outcome. Returns the exit code."""
     log(f"rolling back to {previous[:7]}: {error}")
     try:
@@ -524,7 +530,7 @@ def roll_back(sha: str, previous: str, error: str) -> int:
     except (DeployError, OSError) as rollback_error:
         log(f"rollback failed: {rollback_error}")
         recovered = False
-    record(sha, "failed", f"{error}; rolled back to {previous[:7]}"
+    record(sha, outcome, f"{error}; rolled back to {previous[:7]}"
            + ("" if recovered else "; PREVIOUS RELEASE IS NOT HEALTHY"))
     if recovered:
         clear_inflight()
@@ -555,7 +561,7 @@ def recover_interrupted(current: str) -> int | None:
         if current == sha:
             record(sha, "deployed", f"verified after an interrupted switch; previous {previous[:7]}")
         elif current == previous:
-            record(sha, "failed", f"switch was interrupted; {previous[:7]} is back and healthy")
+            record(sha, "interrupted", f"switch was cut short; {previous[:7]} is back and healthy")
         else:
             log(f"clearing a stale switch marker for {sha[:7]}")
         clear_inflight()
@@ -568,7 +574,7 @@ def recover_interrupted(current: str) -> int | None:
 
 
 def _on_sigterm(signum, frame) -> None:  # noqa: ANN001
-    raise DeployError("deploy interrupted")
+    raise Interrupted("deploy interrupted (SIGTERM)")
 
 
 # ------------------------------------------------------------------- deploy
@@ -597,6 +603,8 @@ def deploy(dry_run: bool, assume_current: str | None) -> int:
         token = TOKEN_FILE.read_text().strip()
     except FileNotFoundError:
         raise DeployError(f"{TOKEN_FILE} is missing; see OPERATIONS.md, Automatic deploys") from None
+    if not token:
+        raise DeployError(f"{TOKEN_FILE} is empty; see OPERATIONS.md, Automatic deploys")
     busy = ci_busy(token)
     if busy and not dry_run:
         log(f"waiting: {busy}")
@@ -610,7 +618,9 @@ def deploy(dry_run: bool, assume_current: str | None) -> int:
         return 0
     sha = candidate["sha"]
     outcome = read_outcome(sha)
-    if outcome is not None:
+    if outcome is not None and outcome.get("outcome") == "interrupted":
+        log(f"retrying {sha[:7]}: the last attempt was interrupted")
+    elif outcome is not None:
         log(f"already handled {sha[:7]}: {outcome.get('outcome')} ({outcome.get('detail')});"
             f" remove {STATE_DIR / 'outcomes' / (sha + '.json')} to retry")
         return 0
@@ -642,7 +652,8 @@ def deploy(dry_run: bool, assume_current: str | None) -> int:
     try:
         compose_up(sha)
     except (DeployError, OSError) as error:
-        return roll_back(sha, current, str(error))
+        return roll_back(sha, current, str(error),
+                         "interrupted" if isinstance(error, Interrupted) else "failed")
     record(sha, "deployed", f"from run {candidate['run_id']}; previous {current[:7]}")
     clear_inflight()
     public_check(sha)
