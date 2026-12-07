@@ -5,26 +5,21 @@ Updated: 2026-12-07 (UTC)
 ## Production Topology
 
 - **Canonical site:** [https://mobitron.in](https://mobitron.in)
-- **Runtime:** Hostinger Business Web Hosting, Web App, Next.js on
-  Node.js 24 (version pinned in `package.json`)
-- **DNS and delivery:** Hostinger nameservers and CDN, with SSL enabled
-- **Deployment source:** private GitHub repository `MohsinMMK/Mobitron`, branch
-  `main`, with Hostinger auto-deployment enabled
-- **Confirmed live release:** `08e29db01add6af62fe245ff890727b3995f10d6`
-  (merge of PR #3, 2026-10-29). Confirmed from outside: the Next.js build id
-  changed after the merge, 10 of the 13 home-page chunks are byte-identical to
-  a local Node 24.22.2 build of the same tree (the other 3 differ only in
-  minifier names and module ids, which depend on the build path), and
-  `scripts/smoke-check.mjs` and `scripts/search-check.mjs` pass against
-  https://mobitron.in. The earlier `1b42c6e2` release was confirmed in the
-  Hostinger deployment dashboard with a clean provider security scan.
+- **Runtime (since 2026-12-07):** a container on the Khanect VPS
+  (srv1222580, `194.164.149.3`), stack `/srv/khanect/stacks/mobitron`,
+  listening on `127.0.0.1:3032` behind Caddy. See [VPS container](#vps-container).
+- **DNS and delivery:** Cloudflare, proxied. See [Cloudflare](#cloudflare).
+- **Live release on 2026-12-07:** `90ebf2026ecafcc8bcf2ced35da76c09e936eb9e`
+  (the PR #7 branch), confirmed by `/api/health`. `scripts/smoke-check.mjs`
+  (79 routes) and `scripts/search-check.mjs` (73 canonical pages, 612 noindex
+  pages) pass against https://mobitron.in.
 - **Rollback reference:** [https://mobitron.vercel.app](https://mobitron.vercel.app)
   remains available but is not the canonical production host.
 
-The initial Hostinger migration used a clean Git archive. On 2026-09-04, the
-Web App was recreated from the private GitHub repository so every push to
-`main` now starts a Hostinger build automatically. The Business plan uses all
-five available Web App slots; recheck capacity before creating another Web App.
+Until 2026-12-07 the site ran as a Hostinger Business Web Hosting Web App that
+built every push to `main`. That plan ends on 2026-12-11 and is not renewed.
+Its Git auto-deployment was turned off on 2026-12-07, so pushes to `main` no
+longer build there.
 
 ## Continuous Integration
 
@@ -65,9 +60,8 @@ and migrations before enabling persistent production workflows.
 
 ## VPS container
 
-Hostinger Business Web Hosting ends on 2026-12-11. mobitron.in then moves to
-a container on the Khanect VPS, behind Cloudflare's proxy, until this section
-and the production topology above are updated after the DNS switch.
+mobitron.in has run from this container, behind Cloudflare's proxy, since
+2026-12-07.
 
 - **Image:** the root `Dockerfile` builds a Next.js standalone server on Node
   22.23.4 (matching `.nvmrc`). It sets `BUILD_STANDALONE=1`, which is the only
@@ -129,25 +123,25 @@ and the production topology above are updated after the DNS switch.
    git diff --check
    ```
 
-3. Push the verified commit to `origin/main`:
+3. Merge the reviewed PR into `main` and note the merge commit's full SHA.
+   Nothing deploys automatically yet: the CI runner on the VPS has no Docker
+   access, so releases are deployed by hand until deploy-on-push is set up.
+
+4. Copy that exact commit to the VPS and build the image (see
+   [VPS container](#vps-container) for the build limits):
 
    ```bash
-   git push origin main
+   sha=$(git rev-parse origin/main)
+   git archive --format=tar "$sha" | ssh khanect-vps "mkdir -p /tmp/mobitron-$sha && tar -x -C /tmp/mobitron-$sha"
+   ssh khanect-vps "cd /tmp/mobitron-$sha && sudo docker build --memory 3g --memory-swap 3g --cpu-quota 100000 --build-arg SOURCE_COMMIT=$sha -t mobitron:$sha ."
    ```
 
-4. Hostinger automatically builds the pushed `main` commit. Confirm the
-   deployment uses these settings:
-
-   - Framework: Next.js
-   - Node version: 24.x
-   - Root directory: `./`
-   - Build and output settings: Next.js defaults
-
-5. In **Websites → mobitron.in**, wait for Hostinger to report the deployment as
-   **Completed**, the app as **Running**, and the displayed commit SHA as the
-   pushed commit. If the CDN still serves older content, clear the site cache
-   from the Mobitron dashboard. The dashboard's **Redeploy** action may be used
-   to rebuild the currently selected GitHub branch without creating a ZIP.
+5. In `/srv/khanect/stacks/mobitron/.env`, set `MOBITRON_IMAGE=mobitron:<sha>`
+   and `MOBITRON_SOURCE_SHA=<sha>` (keep a copy of the old file), then run
+   `sudo docker compose up -d --wait` in that folder. Confirm
+   `https://mobitron.in/api/health` reports the new commit, then remove
+   `/tmp/mobitron-<sha>`. Images are kept for 30 days, so the previous one
+   stays available for a rollback.
 
 6. Verify production independently. At minimum, require `200` responses for:
 
@@ -162,21 +156,52 @@ and the production topology above are updated after the DNS switch.
    - `/robots.txt`
    - `/sitemap.xml`
 
+   Run `node scripts/smoke-check.mjs https://mobitron.in` and
+   `node scripts/search-check.mjs https://mobitron.in`.
    Also confirm that protected APIs reject anonymous requests, pages have no
    broken images or horizontal overflow, and desktop/mobile browser sessions
    have no console errors.
 
+## Cloudflare
+
+- **DNS:** proxied `A` records for `mobitron.in` and `www.mobitron.in` to
+  `194.164.149.3`. Caddy redirects `www` to the apex with a 308.
+- **TLS:** SSL mode Full (strict). Caddy serves a Cloudflare Origin CA
+  certificate (`/etc/caddy/certs/mobitron.in.pem`, valid to 2041-12-03).
+  Caddy answers 403 to any client that is not a Cloudflare address, so the
+  site cannot be reached by IP.
+- **Visitor address:** Caddy sets `X-Forwarded-For` and `X-Real-IP` to
+  `CF-Connecting-IP`. Caddy 2.6 cannot log the client IP as a field; the
+  visitor address is the logged `Cf-Connecting-Ip` request header.
+- **Zone settings changed on 2026-12-07:** Always Use HTTPS on, minimum TLS
+  1.2, Browser Cache TTL "Respect existing headers", and Email Address
+  Obfuscation off. Obfuscation rewrites `mailto:` links into
+  `/cdn-cgi/l/email-protection`, which fails `scripts/search-check.mjs`;
+  keep it off.
+- **Caching:** never cache HTML; pages send `s-maxage=31536000`, which a
+  cache rule would honour for a year. The one cache rule, "Next.js static
+  assets and images only (never HTML)", makes only paths starting with
+  `/_next/static/`, `/_next/image` or `/mobitron/` eligible, with origin TTLs
+  respected. `/mobitron/*` files send `max-age=0`, so in practice only
+  `/_next/static` and `/_next/image` are cached at the edge.
+- **Purging:** the migration API token cannot edit cache rules or purge.
+  Use the dashboard: Caching > Configuration > Purge Everything. A release
+  does not need a purge: static asset names change with every build and HTML
+  is never cached.
+- **Rollback to Hostinger:** not possible after 2026-12-11.
+
 ## DNS and Email Safety
 
-The website records use Hostinger CDN targets. Mobitron email uses Zoho MX, SPF,
-and DKIM records in the same DNS zone. A website release must not reset the DNS
-zone or replace the Zoho mail records. After any DNS change, verify both website
-routing and mail records before considering the change complete.
+Mobitron email uses Zoho MX, SPF (`v=spf1 include:zoho.in ~all`) and DKIM
+(`zoho._domainkey`) records in the Cloudflare zone, plus a monitoring-only
+DMARC record (`_dmarc`, `p=none`) added on 2026-12-07. A website release must
+not change these. After any DNS change, verify both website routing and mail
+records before considering the change complete.
 
 ## Release Reporting
 
 Do not treat a successful build alone as production acceptance. A release
-report must identify the exact Git SHA and Hostinger deployment, confirm that
+report must identify the exact Git SHA and the commit `/api/health` reports, confirm that
 the public domain serves the intended Mobitron application, list the checks
 performed, and call out any missing environment or operational dependency.
 
@@ -253,9 +278,8 @@ October upgrade section above, `.nvmrc`, `package.json`, and
 
 Maintenance branches still go through a reviewed PR: push the named branch and
 check its exact head, never push it to `main` directly, merge it, or use a
-hosting redeploy as part of maintenance verification. `main` remains the
-automatic production deployment trigger, so confirm the deployed SHA in
-Hostinger after every merge.
+hosting redeploy as part of maintenance verification. After every merge, deploy
+`main` with the Release Procedure and confirm the SHA `/api/health` reports.
 
 See [maintenance decisions](docs/maintenance-2026-10.md) for official version
 sources, compatibility constraints, and the record of each pass.
