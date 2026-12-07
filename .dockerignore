@@ -1,0 +1,21 @@
+# Keep the build context to what `npm ci` and `npm run build` need.
+.git
+.github
+.next
+node_modules
+out
+build
+coverage
+output
+verification
+graphify-out
+.codex-audit
+.impeccable
+.playwright-cli
+.vercel
+.env*
+!.env.example
+*.pem
+*.log
+Dockerfile
+.dockerignore

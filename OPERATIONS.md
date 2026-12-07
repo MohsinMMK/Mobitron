@@ -63,6 +63,37 @@ Configure all three together. Never expose the service-role key to browser code
 or prefix it with `NEXT_PUBLIC_`. Review and apply the checked-in Supabase schema
 and migrations before enabling persistent production workflows.
 
+## VPS container
+
+Hostinger Business Web Hosting ends on 2026-12-11. mobitron.in then moves to
+a container on the Khanect VPS, behind Cloudflare's proxy, until this section
+and the production topology above are updated after the DNS switch.
+
+- **Image:** the root `Dockerfile` builds a Next.js standalone server on Node
+  22.23.4 (matching `.nvmrc`). It sets `BUILD_STANDALONE=1`, which is the only
+  build that uses `output: "standalone"`. CI and any `next start` build keep
+  the default output. The image runs as UID 10001, and only `/app/.next/cache`
+  is writable.
+- **Build on the VPS:** it has no BuildKit. Build from a `git archive` of the
+  reviewed commit, with the classic builder capped so production keeps its
+  CPU and memory:
+
+  ```bash
+  docker build --memory 3g --cpu-quota 100000 \
+    --build-arg SOURCE_COMMIT=<sha> -t mobitron:<sha> .
+  ```
+
+- **Health:** `GET /api/health` returns `{"status":"ok","commit":"<sha>"}`
+  with `Cache-Control: no-store`. The container health check compares
+  `commit` with the expected release.
+- **Supabase:** `NEXT_PUBLIC_*` values are compiled into the build, so
+  enabling Supabase means passing them at image build time, as well as
+  providing the server-only key at run time. Production has none today.
+- **Client address:** the public rate limiter reads the first
+  `X-Forwarded-For` value. The reverse proxy in front of the container must set
+  it to the real visitor address (Cloudflare's `CF-Connecting-IP`), not to the
+  Cloudflare edge address.
+
 ## Release Procedure
 
 1. Confirm the intended release is committed, pushed, and clean:
