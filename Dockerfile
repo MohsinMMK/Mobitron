@@ -11,13 +11,22 @@ FROM node:22.23.4-bookworm-slim AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1 \
     BUILD_STANDALONE=1
+# Next.js inlines NEXT_PUBLIC_* values at build time. Pass all three with
+# --build-arg when Supabase is enabled; unset, they stay unset here too.
+ARG NEXT_PUBLIC_SUPABASE_URL
+ARG NEXT_PUBLIC_SUPABASE_ANON_KEY
+ARG NEXT_PUBLIC_SITE_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
 
 FROM node:22.23.4-bookworm-slim AS runner
 WORKDIR /app
+# The full 40-character commit SHA; the container health check compares it
+# with the release the stack expects.
 ARG SOURCE_COMMIT=unknown
+RUN test "$SOURCE_COMMIT" != unknown \
+ || { echo "Pass --build-arg SOURCE_COMMIT=\$(git rev-parse HEAD)" >&2; exit 1; }
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \

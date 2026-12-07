@@ -1,12 +1,12 @@
 # Mobitron Operations
 
-Updated: 2026-10-29 (UTC)
+Updated: 2026-12-07 (UTC)
 
 ## Production Topology
 
 - **Canonical site:** [https://mobitron.in](https://mobitron.in)
-- **Runtime:** Hostinger Business Web Hosting, Web App, Next.js 16.4.3 on
-  Node.js 24
+- **Runtime:** Hostinger Business Web Hosting, Web App, Next.js on
+  Node.js 24 (version pinned in `package.json`)
 - **DNS and delivery:** Hostinger nameservers and CDN, with SSL enabled
 - **Deployment source:** private GitHub repository `MohsinMMK/Mobitron`, branch
   `main`, with Hostinger auto-deployment enabled
@@ -76,23 +76,38 @@ and the production topology above are updated after the DNS switch.
   is writable.
 - **Build on the VPS:** it has no BuildKit. Build from a `git archive` of the
   reviewed commit, with the classic builder capped so production keeps its
-  CPU and memory:
+  CPU and memory. Use the full 40-character SHA (`git rev-parse HEAD`)
+  everywhere; the build stops if `SOURCE_COMMIT` is missing. The repository's
+  CI runner shares the VPS, so build when no CI run is in progress:
 
   ```bash
-  docker build --memory 3g --cpu-quota 100000 \
-    --build-arg SOURCE_COMMIT=<sha> -t mobitron:<sha> .
+  docker build --memory 3g --memory-swap 3g --cpu-quota 100000 \
+    --build-arg SOURCE_COMMIT=<full-sha> -t mobitron:<full-sha> .
   ```
+
+- **Deploy:** the stack is `/srv/khanect/stacks/mobitron`. Its `.env` holds
+  `MOBITRON_IMAGE=mobitron:<full-sha>` and `MOBITRON_SOURCE_SHA=<full-sha>`;
+  change both together. Runtime secrets live in `/etc/khanect/mobitron.env`
+  (the file must exist, even when empty). Then run
+  `docker compose up -d --wait` in the stack folder. It returns only once the
+  health check passes; a container that reports another commit never becomes
+  healthy.
+- **Rollback:** put the previous SHA back in both `.env` values and run
+  `docker compose up -d --wait` again. This needs the previous image, so do
+  not remove it until the new release is confirmed.
 
 - **Health:** `GET /api/health` returns `{"status":"ok","commit":"<sha>"}`
   with `Cache-Control: no-store`. The container health check compares
   `commit` with the expected release.
-- **Supabase:** `NEXT_PUBLIC_*` values are compiled into the build, so
-  enabling Supabase means passing them at image build time, as well as
-  providing the server-only key at run time. Production has none today.
+- **Supabase:** `NEXT_PUBLIC_*` values are compiled into the build. Enabling
+  Supabase means passing `NEXT_PUBLIC_SUPABASE_URL`,
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SITE_URL` as `--build-arg`
+  values and putting all three Supabase variables in the runtime env file;
+  run-time values alone leave sign-in disabled. Production has none today.
 - **Client address:** the public rate limiter reads the first
-  `X-Forwarded-For` value. The reverse proxy in front of the container must set
-  it to the real visitor address (Cloudflare's `CF-Connecting-IP`), not to the
-  Cloudflare edge address.
+  `X-Forwarded-For` value, then `X-Real-IP`. The reverse proxy in front of the
+  container must set both to the real visitor address (Cloudflare's
+  `CF-Connecting-IP`), replacing anything the client sent.
 
 ## Release Procedure
 
