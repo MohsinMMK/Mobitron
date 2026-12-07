@@ -15,8 +15,8 @@ concurrency:
 
 jobs:
   verify:
-    # Self-hosted runner on the Khanect VPS; see OPERATIONS.md "Continuous Integration".
-    runs-on: [self-hosted, mobitron-vps]
+    # GitHub-hosted (free for public repositories); see OPERATIONS.md "Continuous Integration".
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         node: [22.23.4, 24.22.2]

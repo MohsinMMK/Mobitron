@@ -23,25 +23,16 @@ longer build there.
 
 ## Continuous Integration
 
-`.github/workflows/verify.yml` runs on one self-hosted runner,
-`khanect-vps-mobitron` (label `mobitron-vps`), on the Khanect VPS (SSH alias
-`khanect-vps`), not on GitHub-hosted runners. It was added on 2026-10-29
-because GitHub-hosted jobs for this private repository were refused by an
-account billing block.
+`.github/workflows/verify.yml` runs on GitHub-hosted `ubuntu-24.04` runners,
+free now that the repository is public. Both legs of the Node 22 and 24 matrix
+run in parallel, each on its own machine.
 
-- Runs as system user `mobitron-runner` from `/home/mobitron-runner/actions-runner`:
-  no login shell, no sudo, not in the `docker` group, no production secrets.
-- Service `actions.runner.MohsinMMK-Mobitron.khanect-vps-mobitron.service`. The
-  drop-in `limits.conf` caps it at one CPU and 3 GB of memory, at nice 10 and
-  idle I/O priority, because the VPS is a 2-CPU host shared with production
-  services. One runner takes one job at a time, so the Node 22 and 24 matrix
-  legs run one after the other, and the smoke server's port 3005 never clashes.
-- The runner updates itself. `actions/setup-node` downloads Node into the
-  runner's tool cache; the host only needs `git` and `curl`.
-- Status: `sudo systemctl status actions.runner.MohsinMMK-Mobitron.khanect-vps-mobitron.service`.
-  Remove: stop and uninstall the service with `sudo ./svc.sh uninstall` from the
-  runner folder, then `./config.sh remove` as `mobitron-runner` with a removal
-  token from `gh api -X POST repos/MohsinMMK/Mobitron/actions/runners/remove-token`.
+From 2026-10-29 to 2026-12-07 it ran on a self-hosted runner on the Khanect VPS
+(`khanect-vps-mobitron`), because hosted jobs for the then-private repository
+were refused by an account billing block. That runner, its service and its
+`mobitron-runner` system user were removed before the repository was made
+public: a public repository must never use self-hosted runners, because a pull
+request from a fork could run code on the host.
 
 ## Runtime Configuration
 
@@ -71,8 +62,8 @@ mobitron.in has run from this container, behind Cloudflare's proxy, since
 - **Build on the VPS:** it has no BuildKit. Build from a `git archive` of the
   reviewed commit, with the classic builder capped so production keeps its
   CPU and memory. Use the full 40-character SHA (`git rev-parse HEAD`)
-  everywhere; the build stops if `SOURCE_COMMIT` is missing. The repository's
-  CI runner shares the VPS, so build when no CI run is in progress:
+  everywhere; the build stops if `SOURCE_COMMIT` is missing. CI no longer
+  runs on the VPS, so a build only competes with production:
 
   ```bash
   docker build --memory 3g --memory-swap 3g --cpu-quota 100000 \
@@ -124,8 +115,8 @@ mobitron.in has run from this container, behind Cloudflare's proxy, since
    ```
 
 3. Merge the reviewed PR into `main` and note the merge commit's full SHA.
-   Nothing deploys automatically yet: the CI runner on the VPS has no Docker
-   access, so releases are deployed by hand until deploy-on-push is set up.
+   Nothing deploys automatically yet, so releases are deployed by hand until
+   deploy-on-push is set up.
 
 4. Copy that exact commit to the VPS and build the image (see
    [VPS container](#vps-container) for the build limits):
