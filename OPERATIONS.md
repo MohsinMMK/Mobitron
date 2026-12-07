@@ -19,7 +19,8 @@ Updated: 2026-12-07 (UTC)
 Until 2026-12-07 the site ran as a Hostinger Business Web Hosting Web App that
 built every push to `main`. That plan ends on 2026-12-11 and is not renewed.
 Its Git auto-deployment was turned off on 2026-12-07, so pushes to `main` no
-longer build there.
+longer build there. Merges to `main` now reach the VPS through
+[Automatic deploys](#automatic-deploys) once that timer is enabled.
 
 ## Continuous Integration
 
@@ -94,6 +95,112 @@ mobitron.in has run from this container, behind Cloudflare's proxy, since
   container must set both to the real visitor address (Cloudflare's
   `CF-Connecting-IP`), replacing anything the client sent.
 
+## Automatic deploys
+
+`mobitron-autodeploy.timer` on the VPS deploys every commit on `main` whose
+`Verify` run passed. It is pull-based because the CI runner has no Docker
+access and no production secrets. Source: `deploy/vps/` in this repository.
+It follows the same design as Kawave's `khanect-kawave-autodeploy`.
+
+Every 5 minutes the timer starts `/usr/local/sbin/mobitron-autodeploy` as
+root. A run:
+
+1. reads the current release from `MOBITRON_SOURCE_SHA` in
+   `/srv/khanect/stacks/mobitron/.env`. It does nothing if
+   `http://127.0.0.1:3032/api/health` reports a different commit, because a
+   manual change may be in progress;
+2. waits, and records nothing, while any workflow run of the repository is
+   queued or in progress (pushes and pull requests alike), or the local
+   runner is running a job. The build and CI share the VPS's 2 CPUs;
+3. finds the newest successful `verify.yml` push run on `main` whose commit
+   is strictly ahead of the current release. Older, re-run and diverged
+   commits are skipped;
+4. skips a commit that already has an outcome record. A failed commit is
+   never rebuilt on its own; the next commit on `main` replaces it;
+5. downloads that commit's source archive from GitHub and builds
+   `mobitron:<sha>` with the limits in [VPS container](#vps-container)
+   (classic builder, `--memory 3g --memory-swap 3g --cpu-quota 100000`, at
+   most 40 minutes). It then checks that the image's `SOURCE_COMMIT` is that
+   commit. An image that already exists with the right `SOURCE_COMMIT` (a
+   manual build, say) is reused;
+6. writes a switch marker, sets both `.env` values and runs
+   `docker compose up -d --wait`. It then requires `/api/health` to report
+   the new commit;
+7. on any failure, including the service being stopped, puts the previous
+   SHA back in `.env`, brings the previous image up and checks it. If the
+   previous release is not healthy either, the marker stays and every
+   later run re-checks it and deploys nothing until it is healthy;
+8. on success keeps the five newest `mobitron:<sha>` images, plus the
+   current and previous ones, and removes older ones.
+
+It never touches Caddy or `/etc/khanect/mobitron.env`, and it never runs a
+database migration.
+
+| Path | Purpose |
+| --- | --- |
+| `/usr/local/sbin/mobitron-autodeploy` | The deployer (`deploy/vps/mobitron-autodeploy`) |
+| `/etc/systemd/system/mobitron-autodeploy.{service,timer}` | Units (`deploy/vps/`) |
+| `/etc/khanect/mobitron-autodeploy.token` | Read-only GitHub token, `root:root 0600` |
+| `/etc/khanect/mobitron-autodeploy.env` | Optional `MOBITRON_DEPLOY_*` overrides |
+| `/etc/khanect/mobitron-build.env` | Optional `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` build values; no other keys are accepted |
+| `/var/lib/mobitron-autodeploy/outcomes/<sha>.json` | One record per commit: `deployed` or `failed`, with the reason |
+| `/var/lib/mobitron-autodeploy/last.json` | The latest record |
+| `/var/lib/mobitron-autodeploy/logs/<sha>.log` | Build output (last 20 builds) |
+| `/var/lib/mobitron-autodeploy/inflight.json` | Switch marker; present only during a switch or after a failed rollback |
+| `/var/lib/mobitron-autodeploy/paused` | Pause file |
+
+**Token.** Use a fine-grained personal access token with resource owner
+`MohsinMMK`, repository access *Only select repositories* →
+`MohsinMMK/Mobitron`, and repository permissions **Actions: Read-only** and
+**Contents: Read-only** (Metadata: Read-only is added automatically). A
+deploy key will not do: it cannot read Actions runs. Install it without it
+ever appearing in shell history or a process list:
+
+```bash
+sudo install -m 0600 -o root -g root /dev/null /etc/khanect/mobitron-autodeploy.token
+sudo sh -c 'read -rs t && printf "%s\n" "$t" > /etc/khanect/mobitron-autodeploy.token'   # paste, then Enter
+```
+
+When the token expires, every run logs `GitHub ... returned HTTP 401` and
+the service fails. Production keeps running the current release. Replace
+the file the same way.
+
+**Install or update** (from a checkout of `main` on your machine):
+
+```bash
+scp deploy/vps/mobitron-autodeploy deploy/vps/mobitron-autodeploy.service deploy/vps/mobitron-autodeploy.timer khanect-vps:/tmp/
+ssh khanect-vps 'sudo install -m 0755 -o root -g root /tmp/mobitron-autodeploy /usr/local/sbin/ && sudo install -m 0644 -o root -g root /tmp/mobitron-autodeploy.service /tmp/mobitron-autodeploy.timer /etc/systemd/system/ && sudo systemctl daemon-reload'
+ssh khanect-vps 'sudo /usr/local/sbin/mobitron-autodeploy --dry-run'
+ssh khanect-vps 'sudo systemctl enable --now mobitron-autodeploy.timer'
+```
+
+`--dry-run` changes nothing and builds nothing. It reports the current
+release, whether CI is busy and which commit a run would deploy, and
+downloads and unpacks that commit's source to prove the token works. Add
+`--assume-current <full-sha>` to see what it would pick if another commit
+were live.
+
+**Operate:**
+
+- Status: `systemctl list-timers mobitron-autodeploy.timer` and
+  `journalctl -u mobitron-autodeploy.service -n 50`.
+- Pause: `sudo touch /var/lib/mobitron-autodeploy/paused`. Resume:
+  `sudo rm /var/lib/mobitron-autodeploy/paused`. Pause before any manual
+  release or rollback.
+- Retry a failed commit: fix the cause, then
+  `sudo rm /var/lib/mobitron-autodeploy/outcomes/<sha>.json`. Usually it is
+  simpler to merge the fix, which deploys as the next commit.
+- Manual rollback: pause first, then follow the rollback steps in
+  [VPS container](#vps-container). The deployer will not redeploy a commit
+  that already has a `deployed` record, so a rollback stays in place until
+  the next commit on `main`. Resume after that commit is merged.
+- A diverged current release (for example after deploying a branch by hand)
+  makes every run log a warning and deploy nothing. Deploy the head of
+  `main` by hand once, and the timer takes over again.
+- After a failed rollback (`inflight.json` with `"restoring": true`), fix the
+  stack by hand. The next run that finds the `.env` release healthy clears
+  the marker.
+
 ## Release Procedure
 
 1. Confirm the intended release is committed, pushed, and clean:
@@ -115,11 +222,17 @@ mobitron.in has run from this container, behind Cloudflare's proxy, since
    ```
 
 3. Merge the reviewed PR into `main` and note the merge commit's full SHA.
-   Nothing deploys automatically yet, so releases are deployed by hand until
-   deploy-on-push is set up.
+   Once `Verify` passes on that commit, `mobitron-autodeploy.timer` builds and
+   deploys it within about 5 minutes (plus the build time); see
+   [Automatic deploys](#automatic-deploys). Check the outcome with
+   `sudo cat /var/lib/mobitron-autodeploy/last.json`, then go to step 6.
+   Steps 4 and 5 are the manual path, for when the timer is paused or a
+   release has to go out by hand.
 
 4. Copy that exact commit to the VPS and build the image (see
-   [VPS container](#vps-container) for the build limits):
+   [VPS container](#vps-container) for the build limits). Pause the automatic
+   deployer first (`sudo touch /var/lib/mobitron-autodeploy/paused`) so it
+   does not switch the stack while you work:
 
    ```bash
    sha=$(git rev-parse origin/main)
@@ -132,7 +245,7 @@ mobitron.in has run from this container, behind Cloudflare's proxy, since
    `sudo docker compose up -d --wait` in that folder. Confirm
    `https://mobitron.in/api/health` reports the new commit, then remove
    `/tmp/mobitron-<sha>`. Images are kept for 30 days, so the previous one
-   stays available for a rollback.
+   stays available for a rollback. Remove the pause file when you are done.
 
 6. Verify production independently. At minimum, require `200` responses for:
 
