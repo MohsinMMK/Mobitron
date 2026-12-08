@@ -1,0 +1,20 @@
+[Unit]
+Description=Build and deploy new verified mobitron.in releases from GitHub main
+Documentation=https://github.com/MohsinMMK/Mobitron/blob/main/OPERATIONS.md#automatic-deploys
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/sbin/mobitron-autodeploy
+EnvironmentFile=-/etc/khanect/mobitron-autodeploy.env
+UMask=0022
+Nice=10
+# A build is capped at one CPU and 3 GB and stops itself after 40 minutes;
+# the switch and a rollback need up to about 10 minutes more.
+TimeoutStartSec=55min
+# SIGTERM runs the rollback path (compose up plus up to 180 s of health
+# checks); give it room before SIGKILL. See TimeoutStopSec= in systemd.service(5).
+TimeoutStopSec=8min
+PrivateTmp=yes

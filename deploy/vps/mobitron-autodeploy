@@ -1,0 +1,767 @@
+#!/usr/bin/env python3
+"""Pull-based production deployer for mobitron.in (runs on the Khanect VPS as root).
+
+Each run (systemd timer, every few minutes):
+1. finishes the previous run's work first: a leftover switch marker means a
+   switch was interrupted, so the release in the stack `.env` is re-checked
+   and rolled back to the marker's previous release if it is not healthy;
+   while a rolled-back release is still unhealthy, nothing new is deployed;
+2. refuses to act when the running container's `/api/health` commit differs
+   from `MOBITRON_SOURCE_SHA` in the stack `.env` (a hand edit in progress);
+3. asks GitHub (`git ls-remote`, which does not use the REST API) for the head
+   of `main` and stops when it is the current release or was already handled;
+4. finds the newest successful `verify.yml` push run on `main` whose commit
+   is strictly ahead of the current release (re-runs, behind and diverged
+   commits are skipped, and a diverged current release is reported);
+5. skips a commit already recorded as `deployed` or `failed`, so a commit
+   whose build or health check failed is never retried automatically (a
+   switch cut short by a stop or reboot is recorded `interrupted` and is
+   retried);
+6. downloads that commit's source from the public repository, builds
+   `mobitron:<sha>` with the documented CPU and memory caps, and checks the
+   image's SOURCE_COMMIT;
+7. writes a switch marker, points the stack `.env` at the new image,
+   runs `docker compose up -d --wait` and requires `/api/health` to report
+   the new commit;
+8. on any failure (including SIGTERM) puts the previous `.env` back, brings
+   the previous image up again and checks it, then records the outcome.
+
+`--dry-run` changes nothing and builds nothing: it reports the current
+release and which commit a run would deploy, and checks that the source
+download works.
+
+The repository is public, so nothing here needs a GitHub token. Unauthenticated
+REST calls are limited to 60 an hour per IP address, which the host shares with
+other services, so a run spends none while nothing is new, and at most a few
+(run list, cached compare checks) otherwise.
+
+Caddy is never touched. Each commit's outcome is recorded under
+STATE_DIR/outcomes. Pause with `touch STATE_DIR/paused`.
+See OPERATIONS.md, "Automatic deploys".
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import fcntl
+import io
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.error
+import urllib.request
+import zlib
+from pathlib import Path, PurePosixPath
+
+REPO = os.environ.get("MOBITRON_DEPLOY_REPO", "MohsinMMK/Mobitron")
+WORKFLOW = os.environ.get("MOBITRON_DEPLOY_WORKFLOW", "verify.yml")
+BUILD_ENV_FILE = Path(os.environ.get("MOBITRON_DEPLOY_BUILD_ENV_FILE",
+                                     "/etc/khanect/mobitron-build.env"))
+STACK_DIR = Path(os.environ.get("MOBITRON_DEPLOY_STACK_DIR", "/srv/khanect/stacks/mobitron"))
+STATE_DIR = Path(os.environ.get("MOBITRON_DEPLOY_STATE_DIR", "/var/lib/mobitron-autodeploy"))
+HEALTH_URL = os.environ.get("MOBITRON_DEPLOY_HEALTH_URL", "http://127.0.0.1:3032/api/health")
+PUBLIC_URL = os.environ.get("MOBITRON_DEPLOY_PUBLIC_URL", "https://mobitron.in/api/health")
+IMAGE_REPO = "mobitron"
+KEEP_IMAGES = int(os.environ.get("MOBITRON_DEPLOY_KEEP_IMAGES", "5"))
+KEEP_LOGS = 20
+HEALTH_SECONDS = 180
+BUILD_SECONDS = 40 * 60
+MAX_DOWNLOAD_BYTES = 300 * 1024 * 1024
+RUNS_PER_PAGE = 30
+MAX_RUN_PAGES = 3
+# GitHub allows 60 unauthenticated REST calls an hour per IP address, shared
+# with whatever else runs on this host. A run makes at most this many fresh
+# compare calls (verdicts are cached) and stops when GitHub reports fewer
+# than MIN_RATE_REMAINING calls left.
+MAX_COMPARES_PER_RUN = 8
+MIN_RATE_REMAINING = 8
+COMPARE_CACHE = "compare-cache.json"
+COMPARE_CACHE_ENTRIES = 200
+# Main only moves forward, so a run of consecutive runs behind the current
+# release means everything older is behind too. A few are tolerated so one
+# odd run (a re-run of an old commit) never hides a newer release.
+BEHIND_RUNS_BEFORE_STOP = 5
+# Only these may be passed to `docker build` from BUILD_ENV_FILE. They are
+# public values compiled into the browser bundle; never put a secret here.
+BUILD_ARGS = ("NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "NEXT_PUBLIC_SITE_URL")
+INFLIGHT_NAME = "inflight.json"
+SHA_RE = re.compile(r"[0-9a-f]{40}")
+ENV_KEYS = ("MOBITRON_IMAGE", "MOBITRON_SOURCE_SHA")
+
+
+class DeployError(Exception):
+    """A step failed; nothing is switched, or the switch is rolled back."""
+
+
+class BuildError(DeployError):
+    """The commit itself does not build. Recorded and never retried."""
+
+
+class RateLimited(DeployError):
+    """GitHub's unauthenticated rate limit is (nearly) used up; try again later."""
+
+
+class Interrupted(DeployError):
+    """The service was stopped (SIGTERM). Rolled back, but the commit stays retryable."""
+
+
+def log(message: str) -> None:
+    print(message, flush=True)
+
+
+def now_iso() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+
+
+# ---------------------------------------------------------------- GitHub API
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):  # noqa: ANN002, ANN003
+        return None
+
+
+def _read_limited(response) -> bytes:  # noqa: ANN001
+    body = response.read(MAX_DOWNLOAD_BYTES + 1)
+    if len(body) > MAX_DOWNLOAD_BYTES:
+        raise DeployError("download exceeds the size limit")
+    return body
+
+
+_api_calls = 0
+_rate_remaining: int | None = None
+
+
+def _note_rate_limit(headers) -> None:  # noqa: ANN001
+    global _rate_remaining
+    value = headers.get("X-RateLimit-Remaining") if headers is not None else None
+    if value is not None and value.isdigit():
+        _rate_remaining = int(value)
+
+
+def github(path: str, *, raw: bool = False):  # noqa: ANN201
+    """Unauthenticated GitHub REST call (the repository is public)."""
+    global _api_calls
+    if not raw and _rate_remaining is not None and _rate_remaining < MIN_RATE_REMAINING:
+        raise RateLimited(f"only {_rate_remaining} unauthenticated GitHub API calls left this hour")
+    request = urllib.request.Request(
+        "https://api.github.com" + path,
+        headers={"Accept": "application/vnd.github+json",
+                 "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "mobitron-autodeploy"},
+    )
+    _api_calls += 1
+    try:
+        with urllib.request.build_opener(_NoRedirect).open(request, timeout=60) as response:
+            _note_rate_limit(response.headers)
+            body = _read_limited(response)
+    except urllib.error.HTTPError as error:
+        _note_rate_limit(error.headers)
+        if not (raw and error.code in (301, 302, 303, 307, 308)):
+            if error.code in (403, 429) and _rate_remaining == 0:
+                raise RateLimited("GitHub's unauthenticated rate limit is used up"
+                                  f" (resets at {error.headers.get('X-RateLimit-Reset', '?')} epoch)") from None
+            raise DeployError(f"GitHub {path.split('?')[0]} returned HTTP {error.code}") from None
+        # Source archives redirect to codeload.github.com.
+        location = error.headers.get("Location", "")
+        if not location.startswith("https://"):
+            raise DeployError("source archive redirect is not HTTPS") from None
+        request = urllib.request.Request(location, headers={"User-Agent": "mobitron-autodeploy"})
+        with urllib.request.urlopen(request, timeout=300) as response:
+            body = _read_limited(response)
+    except (urllib.error.URLError, TimeoutError) as error:
+        raise DeployError(f"GitHub {path.split('?')[0]} unreachable ({error.__class__.__name__})") from None
+    return body if raw else json.loads(body)
+
+
+def remote_head() -> str:
+    """Head commit of main from the git protocol; it does not use the REST API budget."""
+    try:
+        completed = subprocess.run(
+            ["git", "ls-remote", f"https://github.com/{REPO}.git", "refs/heads/main"],
+            capture_output=True, text=True, timeout=60,
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+    except (subprocess.TimeoutExpired, OSError) as error:
+        raise DeployError(f"cannot ask GitHub for the head of main ({error.__class__.__name__})") from None
+    fields = completed.stdout.split()
+    if completed.returncode != 0 or len(fields) < 2 or not SHA_RE.fullmatch(fields[0]):
+        raise DeployError("cannot read the head of main from GitHub")
+    return fields[0]
+
+
+def _load_compare_cache() -> dict:
+    try:
+        data = json.loads((STATE_DIR / COMPARE_CACHE).read_text())
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _save_compare_cache(cache: dict) -> None:
+    while len(cache) > COMPARE_CACHE_ENTRIES:
+        cache.pop(next(iter(cache)))
+    tmp = STATE_DIR / (COMPARE_CACHE + ".tmp")
+    tmp.write_text(json.dumps(cache) + "\n")
+    os.replace(tmp, STATE_DIR / COMPARE_CACHE)
+
+
+def compare_status(current_commit: str, sha: str, cache: dict, budget: list[int]) -> str | None:
+    """How sha relates to the current release. A verdict never changes, so it is cached.
+
+    Returns None, without calling GitHub, when this run's compare budget is spent.
+    """
+    key = f"{current_commit}...{sha}"
+    if key in cache:
+        return cache[key]
+    if budget[0] <= 0:
+        return None
+    budget[0] -= 1
+    try:
+        status = github(f"/repos/{REPO}/compare/{key}").get("status")
+    except DeployError as error:
+        if "HTTP 404" in str(error) or "HTTP 422" in str(error):
+            raise DeployError(f"GitHub cannot compare against the current release {current_commit[:7]}"
+                              " (not on GitHub?); deploy the next release by hand") from None
+        raise
+    if status in ("ahead", "behind", "identical", "diverged"):
+        cache[key] = status
+        _save_compare_cache(cache)
+    return status
+
+
+def find_candidate(current_commit: str) -> dict | None:
+    """Newest successful main push run whose commit is strictly ahead of the release.
+
+    A re-run of the current commit, or a run that is behind or diverged,
+    never hides an older run that is strictly ahead. The scan stops after
+    BEHIND_RUNS_BEFORE_STOP consecutive behind runs, and at most
+    MAX_COMPARES_PER_RUN fresh compare calls are made per run, so a run costs
+    a handful of API calls however long the history is.
+    """
+    cache = _load_compare_cache()
+    budget = [MAX_COMPARES_PER_RUN]
+    page = 1
+    behind_in_a_row = 0
+    diverged = 0
+    while True:
+        runs = github(f"/repos/{REPO}/actions/workflows/{WORKFLOW}/runs"
+                      f"?branch=main&event=push&status=success&per_page={RUNS_PER_PAGE}&page={page}"
+                      )["workflow_runs"]
+        if not runs:
+            break
+        for run in sorted(runs, key=lambda r: r["created_at"], reverse=True):
+            sha = run["head_sha"]
+            if not SHA_RE.fullmatch(sha) or run.get("conclusion") != "success":
+                continue
+            if sha == current_commit:
+                log(f"run {run['id']} is the current release ({sha[:7]})")
+                behind_in_a_row += 1
+                continue
+            status = compare_status(current_commit, sha, cache, budget)
+            if status is None:
+                log("compare budget for this run is spent; continuing on the next run")
+                return None
+            if status == "ahead":
+                return {"sha": sha, "run_id": run["id"]}
+            if status == "behind" or status == "identical":
+                behind_in_a_row += 1
+            else:
+                behind_in_a_row = 0
+                diverged += 1
+                log(f"skipping run {run['id']} ({sha[:7]}): {status} of the current release")
+            if behind_in_a_row >= BEHIND_RUNS_BEFORE_STOP:
+                break
+        else:
+            if len(runs) < RUNS_PER_PAGE or page >= MAX_RUN_PAGES:
+                break
+            page += 1
+            continue
+        break
+    if diverged:
+        log(f"WARNING: the current release {current_commit[:7]} is not an ancestor of main;"
+            " nothing will deploy until a release from main is deployed by hand"
+            " (see OPERATIONS.md, Automatic deploys)")
+    return None
+
+
+def download_source(sha: str) -> bytes:
+    return github(f"/repos/{REPO}/tarball/{sha}", raw=True)
+
+
+def extract_source(tarball: bytes, destination: Path) -> int:
+    """Extract GitHub's source tarball without its top folder.
+
+    Regular files and directories only; links, devices and path escapes are
+    rejected (the repository has no symlinks). Returns the file count.
+    """
+    destination.mkdir(mode=0o755, parents=True)
+    count = 0
+    try:
+        with tarfile.open(fileobj=io.BytesIO(tarball), mode="r:gz") as archive:
+            prefix = None
+            for member in archive.getmembers():
+                path = PurePosixPath(member.name)
+                if path.is_absolute() or ".." in path.parts or not path.parts:
+                    raise BuildError(f"unsafe path in source archive: {member.name}")
+                if prefix is None:
+                    prefix = path.parts[0]
+                if path.parts[0] != prefix:
+                    raise BuildError("source archive has more than one top folder")
+                rest = path.parts[1:]
+                if not rest:
+                    continue
+                target = destination.joinpath(*rest)
+                if member.isdir():
+                    target.mkdir(mode=0o755, parents=True, exist_ok=True)
+                elif member.isfile():
+                    target.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+                    source = archive.extractfile(member)
+                    if source is None:
+                        raise BuildError(f"unreadable entry in source archive: {member.name}")
+                    with source, open(target, "xb") as output:
+                        shutil.copyfileobj(source, output)
+                    os.chmod(target, 0o755 if member.mode & 0o111 else 0o644)
+                    count += 1
+                else:
+                    raise BuildError(f"source archive contains a non-regular entry: {member.name}")
+    except FileExistsError as error:
+        raise BuildError(f"duplicate entry in source archive: {error.filename}") from None
+    except (tarfile.TarError, zlib.error, EOFError) as error:
+        raise DeployError(f"source archive is unreadable ({error.__class__.__name__})") from None
+    if not (destination / "Dockerfile").is_file():
+        raise BuildError("source has no Dockerfile")
+    return count
+
+
+# ------------------------------------------------------------- host actions
+
+def run(command: list[str], *, timeout: int | None = None, env: dict | None = None,
+        cwd: Path | None = None) -> str:
+    try:
+        completed = subprocess.run(command, capture_output=True, text=True, timeout=timeout,
+                                   env=env, cwd=cwd)
+    except subprocess.TimeoutExpired:
+        raise DeployError(f"{' '.join(command[:3])} timed out") from None
+    if completed.returncode != 0:
+        lines = [line.strip() for line in completed.stderr.splitlines() if line.strip()]
+        reason = f": {lines[-1][:200]}" if lines else ""
+        raise DeployError(f"{' '.join(command[:3])} failed (exit {completed.returncode}){reason}")
+    return completed.stdout
+
+
+def read_env() -> dict[str, str]:
+    values: dict[str, str] = {}
+    for line in (STACK_DIR / ".env").read_text().splitlines():
+        key, sep, value = line.partition("=")
+        if sep and not key.lstrip().startswith("#"):
+            values[key.strip()] = value.strip()
+    return values
+
+
+def current_release() -> str:
+    values = read_env()
+    sha = values.get("MOBITRON_SOURCE_SHA", "")
+    if not SHA_RE.fullmatch(sha) or values.get("MOBITRON_IMAGE") != f"{IMAGE_REPO}:{sha}":
+        raise DeployError("stack .env does not name one release in MOBITRON_IMAGE"
+                          " and MOBITRON_SOURCE_SHA; fix it by hand")
+    return sha
+
+
+def write_env(sha: str) -> None:
+    """Point the stack at mobitron:<sha>, keeping any other lines as they are."""
+    path = STACK_DIR / ".env"
+    lines = path.read_text().splitlines()
+    wanted = {"MOBITRON_IMAGE": f"{IMAGE_REPO}:{sha}", "MOBITRON_SOURCE_SHA": sha}
+    seen = set()
+    output = []
+    for line in lines:
+        key = line.partition("=")[0].strip()
+        if key in wanted:
+            output.append(f"{key}={wanted[key]}")
+            seen.add(key)
+        else:
+            output.append(line)
+    output.extend(f"{key}={wanted[key]}" for key in ENV_KEYS if key not in seen)
+    tmp = STACK_DIR / ".env.autodeploy-tmp"
+    tmp.write_text("\n".join(output) + "\n")
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+
+
+def live_commit() -> str | None:
+    """The commit the local container reports, or None when it does not answer."""
+    try:
+        with urllib.request.urlopen(HEALTH_URL, timeout=5) as response:
+            body = json.loads(response.read(64 * 1024))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(body, dict) or body.get("status") != "ok":
+        return None
+    commit = body.get("commit")
+    return commit if isinstance(commit, str) else None
+
+
+def wait_healthy(sha: str) -> bool:
+    for _ in range(HEALTH_SECONDS // 2):
+        if live_commit() == sha:
+            return True
+        time.sleep(2)
+    return False
+
+
+def compose_up(sha: str) -> None:
+    """Point the stack at sha and start it; raise DeployError unless it reports sha."""
+    write_env(sha)
+    run(["docker", "compose", "up", "-d", "--wait", "--wait-timeout", str(HEALTH_SECONDS)],
+        cwd=STACK_DIR, timeout=HEALTH_SECONDS + 120)
+    if not wait_healthy(sha):
+        raise DeployError(f"/api/health does not report {sha[:7]}")
+
+
+def image_commit(sha: str) -> str | None:
+    """SOURCE_COMMIT baked into mobitron:<sha>, or None when the image is absent."""
+    completed = subprocess.run(
+        ["docker", "image", "inspect", f"{IMAGE_REPO}:{sha}", "--format", "{{json .Config.Env}}"],
+        capture_output=True, text=True)
+    if completed.returncode != 0:
+        return None
+    try:
+        env = json.loads(completed.stdout)
+    except ValueError:
+        return None
+    for item in env or []:
+        if item.startswith("SOURCE_COMMIT="):
+            return item.partition("=")[2]
+    return None
+
+
+def build_args_env() -> tuple[list[str], dict]:
+    """`--build-arg NAME` flags plus an environment carrying their values.
+
+    Values travel in the environment, so they never appear in a process list.
+    """
+    env = {key: value for key, value in os.environ.items() if key not in BUILD_ARGS}
+    env["DOCKER_BUILDKIT"] = "0"
+    flags: list[str] = []
+    if not BUILD_ENV_FILE.exists():
+        return flags, env
+    for line in BUILD_ENV_FILE.read_text().splitlines():
+        key, sep, value = line.partition("=")
+        key = key.strip()
+        if not sep or key.startswith("#"):
+            continue
+        if key not in BUILD_ARGS:
+            raise DeployError(f"{BUILD_ENV_FILE} may only set {', '.join(BUILD_ARGS)}")
+        env[key] = value.strip().strip('"').strip("'")
+        flags += ["--build-arg", key]
+    return flags, env
+
+
+def build_image(sha: str) -> None:
+    """Build mobitron:<sha> from GitHub's source archive of that commit."""
+    workdir = STATE_DIR / "build" / sha
+    if workdir.exists():
+        shutil.rmtree(workdir)
+    logs = STATE_DIR / "logs"
+    logs.mkdir(mode=0o700, parents=True, exist_ok=True)
+    build_log = logs / f"{sha}.log"
+    try:
+        files = extract_source(download_source(sha), workdir)
+        log(f"downloaded {files} source files for {sha[:7]}")
+        flags, env = build_args_env()
+        command = ["docker", "build", "--memory", "3g", "--memory-swap", "3g",
+                   "--cpu-quota", "100000", "--build-arg", f"SOURCE_COMMIT={sha}", *flags,
+                   "--label", f"org.opencontainers.image.revision={sha}",
+                   "-t", f"{IMAGE_REPO}:{sha}", "."]
+        log(f"building {IMAGE_REPO}:{sha[:7]} (log: {build_log})")
+        started = time.monotonic()
+        with open(build_log, "w") as output:
+            try:
+                completed = subprocess.run(command, cwd=workdir, env=env, stdout=output,
+                                           stderr=subprocess.STDOUT, timeout=BUILD_SECONDS)
+            except subprocess.TimeoutExpired:
+                raise BuildError(f"build exceeded {BUILD_SECONDS // 60} minutes") from None
+        if completed.returncode != 0:
+            tail = build_log.read_text(errors="replace").splitlines()[-15:]
+            for line in tail:
+                log(f"  | {line[:200]}")
+            raise BuildError(f"docker build failed (exit {completed.returncode})")
+        log(f"built in {int(time.monotonic() - started)}s")
+    finally:
+        if workdir.exists():
+            shutil.rmtree(workdir)
+        prune_logs()
+    if image_commit(sha) != sha:
+        raise BuildError("built image does not carry SOURCE_COMMIT for this commit")
+
+
+def prune_logs() -> None:
+    logs = sorted((STATE_DIR / "logs").glob("*.log"), key=lambda p: p.stat().st_mtime,
+                  reverse=True)
+    for old in logs[KEEP_LOGS:]:
+        old.unlink(missing_ok=True)
+
+
+def prune_images(keep: set[str]) -> None:
+    """Keep the newest KEEP_IMAGES mobitron:<sha> images plus the ones named in keep.
+
+    The host's daily `docker image prune` also removes unused images after 30 days.
+    """
+    output = run(["docker", "image", "ls", IMAGE_REPO, "--format", "{{.Tag}}\t{{.CreatedAt}}"])
+    tagged = []
+    for line in output.splitlines():
+        tag, _, created = line.partition("\t")
+        if SHA_RE.fullmatch(tag):
+            tagged.append((created, tag))
+    for _, tag in sorted(tagged, reverse=True)[KEEP_IMAGES:]:
+        if tag in keep:
+            continue
+        removed = subprocess.run(["docker", "image", "rm", f"{IMAGE_REPO}:{tag}"],
+                                 capture_output=True, text=True)
+        if removed.returncode == 0:
+            log(f"removed old image {IMAGE_REPO}:{tag[:7]}")
+
+
+def public_check(sha: str) -> None:
+    """Warn-only: the public name goes through Cloudflare and may be unreachable from here."""
+    try:
+        request = urllib.request.Request(PUBLIC_URL, headers={"User-Agent": "mobitron-autodeploy",
+                                                              "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(request, timeout=15) as response:
+            commit = json.loads(response.read(64 * 1024)).get("commit")
+        log(f"public health {'reports' if commit == sha else 'DIFFERS from'} {sha[:7]}")
+    except (OSError, ValueError, AttributeError) as error:
+        log(f"warning: public check skipped ({error.__class__.__name__})")
+
+
+# ------------------------------------------------------------ state records
+
+def record(sha: str, outcome: str, detail: str) -> None:
+    entry = {"sha": sha, "outcome": outcome, "detail": detail, "at": now_iso()}
+    text = json.dumps(entry)
+    (STATE_DIR / "outcomes").mkdir(mode=0o700, parents=True, exist_ok=True)
+    (STATE_DIR / "outcomes" / f"{sha}.json").write_text(text + "\n")
+    (STATE_DIR / "last.json").write_text(text + "\n")
+    log(f"{outcome}: {sha[:7]} {detail}")
+
+
+def read_outcome(sha: str) -> dict | None:
+    try:
+        data = json.loads((STATE_DIR / "outcomes" / f"{sha}.json").read_text())
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def inflight_path() -> Path:
+    return STATE_DIR / INFLIGHT_NAME
+
+
+def write_inflight(sha: str, previous: str, restoring: bool = False) -> None:
+    """Durable marker for a switch in progress; cleared only after record()."""
+    tmp = STATE_DIR / (INFLIGHT_NAME + ".tmp")
+    marker = {"sha": sha, "previous": previous, "at": now_iso()}
+    if restoring:
+        marker["restoring"] = True
+    tmp.write_text(json.dumps(marker) + "\n")
+    os.replace(tmp, inflight_path())
+
+
+def read_inflight() -> dict | None:
+    try:
+        data = json.loads(inflight_path().read_text())
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        return {"corrupt": True}
+    return data if isinstance(data, dict) else {"corrupt": True}
+
+
+def clear_inflight() -> None:
+    inflight_path().unlink(missing_ok=True)
+
+
+def roll_back(sha: str, previous: str, error: str, outcome: str = "failed") -> int:
+    """Bring previous back after sha failed; record the outcome. Returns the exit code."""
+    log(f"rolling back to {previous[:7]}: {error}")
+    try:
+        compose_up(previous)
+        recovered = True
+    except (DeployError, OSError) as rollback_error:
+        log(f"rollback failed: {rollback_error}")
+        recovered = False
+    record(sha, outcome, f"{error}; rolled back to {previous[:7]}"
+           + ("" if recovered else "; PREVIOUS RELEASE IS NOT HEALTHY"))
+    if recovered:
+        clear_inflight()
+    else:
+        write_inflight(sha, previous, restoring=True)
+    return 1
+
+
+def recover_interrupted(current: str) -> int | None:
+    """Finish or undo a switch an earlier run did not settle. None means carry on."""
+    marker = read_inflight()
+    if marker is None:
+        return None
+    sha, previous = marker.get("sha"), marker.get("previous")
+    if not (isinstance(sha, str) and SHA_RE.fullmatch(sha)
+            and isinstance(previous, str) and SHA_RE.fullmatch(previous)):
+        log(f"switch marker {inflight_path()} is unreadable; fix the stack by hand and remove it")
+        return 1
+    if marker.get("restoring"):
+        if wait_healthy(current):
+            log(f"release {current[:7]} is healthy again after the rollback")
+            clear_inflight()
+            return None
+        log(f"release {current[:7]} is still not healthy after a rollback;"
+            " no deploys until it is (see OPERATIONS.md, Automatic deploys)")
+        return 1
+    if wait_healthy(current):
+        if current == sha:
+            record(sha, "deployed", f"verified after an interrupted switch; previous {previous[:7]}")
+        elif current == previous:
+            record(sha, "interrupted", f"switch was cut short; {previous[:7]} is back and healthy")
+        else:
+            log(f"clearing a stale switch marker for {sha[:7]}")
+        clear_inflight()
+        return None
+    if current == previous:
+        write_inflight(sha, previous, restoring=True)
+        log(f"release {current[:7]} is not healthy after an interrupted rollback")
+        return 1
+    return roll_back(sha, previous, "interrupted switch is not healthy")
+
+
+def _on_sigterm(signum, frame) -> None:  # noqa: ANN001
+    raise Interrupted("deploy interrupted (SIGTERM)")
+
+
+# ------------------------------------------------------------------- deploy
+
+def deploy(dry_run: bool, assume_current: str | None) -> int:
+    current = current_release()
+    live = live_commit()
+    log(f"current release {current[:7]} (container reports"
+        f" {live[:7] if live else 'no healthy answer'})")
+    if dry_run:
+        if read_inflight() is not None:
+            log("dry run: a switch marker is present; the next real run checks it first")
+        if assume_current:
+            log(f"dry run: treating {assume_current[:7]} as the current release")
+            current = assume_current
+    else:
+        recovered = recover_interrupted(current)
+        if recovered is not None:
+            return recovered
+        if live_commit() != current:
+            log(f"the container does not report {current[:7]} from .env; a manual change"
+                " may be in progress, so nothing is deployed")
+            return 1
+
+    head = remote_head()
+    if head == current:
+        log(f"up to date: main is at the current release {current[:7]}")
+        return 0
+    head_outcome = read_outcome(head)
+    if head_outcome is not None and head_outcome.get("outcome") != "interrupted":
+        log(f"main is at {head[:7]}, already handled: {head_outcome.get('outcome')}"
+            f" ({head_outcome.get('detail')})")
+        return 0
+    log(f"main is at {head[:7]}; looking for the newest verified commit ahead of {current[:7]}")
+
+    try:
+        candidate = find_candidate(current)
+    except RateLimited as error:
+        log(f"waiting: {error}")
+        return 0
+    if candidate is None:
+        log("nothing newer has passed CI yet")
+        return 0
+    sha = candidate["sha"]
+    outcome = read_outcome(sha)
+    if outcome is not None and outcome.get("outcome") == "interrupted":
+        log(f"retrying {sha[:7]}: the last attempt was interrupted")
+    elif outcome is not None:
+        log(f"already handled {sha[:7]}: {outcome.get('outcome')} ({outcome.get('detail')});"
+            f" remove {STATE_DIR / 'outcomes' / (sha + '.json')} to retry")
+        return 0
+    log(f"candidate {sha} from run {candidate['run_id']}")
+
+    if dry_run:
+        archive = download_source(sha)
+        with tempfile.TemporaryDirectory(prefix="mobitron-dry-run-") as scratch:
+            files = extract_source(archive, Path(scratch) / "src")
+        log(f"dry run: source archive for {sha[:7]} downloads and extracts"
+            f" ({len(archive) // 1024} KiB, {files} files)")
+        if image_commit(sha) == sha:
+            log(f"dry run: a real run would reuse {IMAGE_REPO}:{sha[:7]} and switch from {current[:7]}")
+        else:
+            log(f"dry run: a real run would build {IMAGE_REPO}:{sha[:7]} and switch from {current[:7]}")
+        return 0
+
+    if image_commit(sha) == sha:
+        log(f"reusing the existing image {IMAGE_REPO}:{sha[:7]}")
+    else:
+        try:
+            build_image(sha)
+        except BuildError as error:
+            record(sha, "failed", str(error))
+            return 1
+
+    write_inflight(sha, current)
+    log(f"switching {current[:7]} -> {sha[:7]}")
+    try:
+        compose_up(sha)
+    except (DeployError, OSError) as error:
+        return roll_back(sha, current, str(error),
+                         "interrupted" if isinstance(error, Interrupted) else "failed")
+    record(sha, "deployed", f"from run {candidate['run_id']}; previous {current[:7]}")
+    clear_inflight()
+    public_check(sha)
+    prune_images({sha, current})
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--dry-run", action="store_true",
+                        help="report what a run would do; changes and builds nothing")
+    parser.add_argument("--assume-current", metavar="SHA",
+                        help="with --dry-run: pretend this full SHA is the current release")
+    arguments = parser.parse_args()
+    if arguments.assume_current and not (arguments.dry_run
+                                         and SHA_RE.fullmatch(arguments.assume_current)):
+        parser.error("--assume-current needs --dry-run and a full 40-character SHA")
+    signal.signal(signal.SIGTERM, _on_sigterm)
+    if os.geteuid() != 0:
+        log("must run as root")
+        return 2
+    STATE_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if (STATE_DIR / "paused").exists() and not arguments.dry_run:
+        log(f"paused: remove {STATE_DIR / 'paused'} to resume")
+        return 0
+    with open(STATE_DIR / "lock", "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            log("another deploy is running")
+            return 0
+        try:
+            return deploy(arguments.dry_run, arguments.assume_current)
+        except (DeployError, OSError, KeyError, ValueError) as error:
+            log(f"error: {error}")
+            return 1
+        finally:
+            left = "unknown" if _rate_remaining is None else str(_rate_remaining)
+            log(f"GitHub REST calls this run: {_api_calls} (unauthenticated budget left: {left})")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
