@@ -98,28 +98,31 @@ mobitron.in has run from this container, behind Cloudflare's proxy, since
 ## Automatic deploys
 
 `mobitron-autodeploy.timer` on the VPS deploys every commit on `main` whose
-`Verify` run passed. It is pull-based because the CI runner has no Docker
-access and no production secrets. Source: `deploy/vps/` in this repository.
-It follows the same design as Kawave's `khanect-kawave-autodeploy`.
+`Verify` run passed. It is pull-based because CI runs on GitHub's hosted
+runners, which have no access to the VPS, Docker or production secrets. Source:
+`deploy/vps/` in this repository. It follows the same design as Kawave's
+`khanect-kawave-autodeploy`, except that it needs no GitHub token: the
+repository is public.
 
-Every 5 minutes the timer starts `/usr/local/sbin/mobitron-autodeploy` as
+Every 10 minutes the timer starts `/usr/local/sbin/mobitron-autodeploy` as
 root. A run:
 
 1. reads the current release from `MOBITRON_SOURCE_SHA` in
    `/srv/khanect/stacks/mobitron/.env`. It does nothing if
    `http://127.0.0.1:3032/api/health` reports a different commit, because a
    manual change may be in progress;
-2. waits, and records nothing, while any workflow run of the repository is
-   queued or in progress (pushes and pull requests alike), or the local
-   runner is running a job. The build and CI share the VPS's 2 CPUs;
+2. asks GitHub for the head of `main` with `git ls-remote` and stops
+   when it is the current release or was already handled. This costs no
+   GitHub API calls, so a run with nothing new spends none;
 3. finds the newest successful `verify.yml` push run on `main` whose commit
    is strictly ahead of the current release. Older, re-run and diverged
-   commits are skipped;
+   commits are skipped. If `Verify` has not passed on the head yet, nothing
+   happens until it does;
 4. skips a commit recorded as `deployed` or `failed`. A failed commit is
    never rebuilt on its own; the next commit on `main` replaces it. A switch
    cut short by a service stop or reboot is rolled back, recorded as
    `interrupted` and retried on the next run;
-5. downloads that commit's source archive from GitHub and builds
+5. downloads that commit's source archive from the public repository and builds
    `mobitron:<sha>` with the limits in [VPS container](#vps-container)
    (classic builder, `--memory 3g --memory-swap 3g --cpu-quota 100000`, at
    most 40 minutes). It then checks that the image's `SOURCE_COMMIT` is that
@@ -142,35 +145,25 @@ database migration.
 | --- | --- |
 | `/usr/local/sbin/mobitron-autodeploy` | The deployer (`deploy/vps/mobitron-autodeploy`) |
 | `/etc/systemd/system/mobitron-autodeploy.{service,timer}` | Units (`deploy/vps/`) |
-| `/etc/khanect/mobitron-autodeploy.token` | Read-only GitHub token, `root:root 0600` |
 | `/etc/khanect/mobitron-autodeploy.env` | Optional `MOBITRON_DEPLOY_*` overrides |
 | `/etc/khanect/mobitron-build.env` | Optional `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL` build values; no other keys are accepted |
 | `/var/lib/mobitron-autodeploy/outcomes/<sha>.json` | One record per commit: `deployed`, `failed` or `interrupted`, with the reason |
 | `/var/lib/mobitron-autodeploy/last.json` | The latest record |
+| `/var/lib/mobitron-autodeploy/compare-cache.json` | Cached "ahead/behind" verdicts, so repeated runs do not re-ask GitHub |
 | `/var/lib/mobitron-autodeploy/logs/<sha>.log` | Build output (last 20 builds) |
 | `/var/lib/mobitron-autodeploy/inflight.json` | Switch marker; present only during a switch or after a failed rollback |
 | `/var/lib/mobitron-autodeploy/paused` | Pause file |
 
-**Token.** Use a fine-grained personal access token with resource owner
-`MohsinMMK`, repository access *Only select repositories* →
-`MohsinMMK/Mobitron`, and repository permissions **Actions: Read-only** and
-**Contents: Read-only** (Metadata: Read-only is added automatically). A
-deploy key will not do: it cannot read Actions runs. Install it without it
-ever appearing in shell history or a process list. Log in first with
-`ssh -t khanect-vps` (the prompt needs a terminal), then run this, paste the
-token at the `Token:` prompt and press Enter. It uses `bash`, because the
-host's `/bin/sh` is dash, whose `read` has no `-s`:
-
-```bash
-sudo bash -c 'umask 077; IFS= read -rsp "Token: " t && printf "%s\n" "$t" > /etc/khanect/mobitron-autodeploy.token'
-```
-
-Check it without printing it: `sudo stat -c '%U:%G %a %s bytes' /etc/khanect/mobitron-autodeploy.token`
-should show `root:root 600` and a non-zero size.
-
-When the token expires, every run logs `GitHub ... returned HTTP 401` and
-the service fails. Production keeps running the current release. Replace
-the file the same way.
+**GitHub rate limit.** The deployer sends no credentials. GitHub allows 60
+unauthenticated REST calls an hour per IP address, and the VPS's address is
+shared with its other services. A run with nothing new makes no call. While
+`Verify` has not passed on the head of `main` it makes one (the run list), and a
+run that has to compare commits makes up to eight more, whose verdicts are
+cached. Each run logs its call count and the remaining budget. It stops quietly
+when fewer than eight calls are left, and when GitHub answers 403 or 429 it
+waits for the next run. The source download and `git ls-remote` do not count
+against the limit. If the repository ever becomes private again, the deployer
+needs a read-only token and this section must be rewritten.
 
 **Install or update** (from a checkout of `main` on your machine):
 
@@ -182,8 +175,8 @@ ssh khanect-vps 'sudo systemctl enable --now mobitron-autodeploy.timer'
 ```
 
 `--dry-run` changes nothing and builds nothing. It reports the current
-release, whether CI is busy and which commit a run would deploy, and
-downloads and unpacks that commit's source to prove the token works. Add
+release and which commit a run would deploy, and downloads and unpacks that
+commit's source to prove the download works. Add
 `--assume-current <full-sha>` to see what it would pick if another commit
 were live.
 
@@ -230,7 +223,7 @@ were live.
 
 3. Merge the reviewed PR into `main` and note the merge commit's full SHA.
    Once `Verify` passes on that commit, `mobitron-autodeploy.timer` builds and
-   deploys it within about 5 minutes (plus the build time); see
+   deploys it within about 10 minutes (plus the build time); see
    [Automatic deploys](#automatic-deploys). Check the outcome with
    `sudo cat /var/lib/mobitron-autodeploy/last.json`, then go to step 6.
    Steps 4 and 5 are the manual path, for when the timer is paused or a
