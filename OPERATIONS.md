@@ -25,7 +25,7 @@ longer build there. Merges to `main` now reach the VPS through
 ## Continuous Integration
 
 `.github/workflows/verify.yml` runs on GitHub-hosted `ubuntu-24.04` runners,
-free now that the repository is public. Both legs of the Node 22 and 24 matrix
+free now that the repository is public. All legs of the Node 22, 24 and 26 matrix
 run in parallel, each on its own machine.
 
 From 2026-10-29 to 2026-12-07 it ran on a self-hosted runner on the Khanect VPS
@@ -325,7 +325,7 @@ name is aliased to Microsoft's `@typescript/typescript6` compatibility package
 because the TypeScript ESLint parser's supported range is below 6.1 and
 TypeScript 7 does not expose the JavaScript compiler API. `next build` resolves
 that package and type-checks with its `tsc6` CLI. Node types target the minimum
-supported Node 22 major; CI verifies Node 22 and 24.
+supported Node 22 major; CI verifies Node 22, 24 and 26.
 
 ESLint uses the official `@eslint/compat` adapter to preserve Next, React,
 import, and accessibility rule coverage on ESLint 10. The three legacy plugins'
@@ -339,7 +339,7 @@ or adding monorepo root patterns. No advisories are hidden or excluded.
 The minimum supported toolchain Node version is 22.22.2; `.nvmrc` selects
 22.23.4. GitHub Verify runs clean installs, dependency-tree validation, lint,
 types, tests, the full production build, and production HTTP smoke checks on
-Node 22.23.4 and 24.22.2. The default Turbopack build and explicit Webpack build
+Node 22.23.4, 24.22.2 and 26.13.0. The default Turbopack build and explicit Webpack build
 were both checked locally. Production uses the explicit Webpack build because
 Hostinger's Turbopack CSS worker exited before connecting during the first
 release attempt. Hostinger was moved from its outdated Node 22.18.0 image to

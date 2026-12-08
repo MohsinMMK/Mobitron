@@ -135,7 +135,7 @@ Navigation exposes these destinations directly. `public-pages.json` assigns arti
 
 Use Node 22.23.4 (`.nvmrc`) or a supported newer LTS runtime. `npm run check`
 runs lint, type checking, tests, and the full dependency audit. GitHub Verify
-checks clean installs and production routes on Node 22 and 24. For a built local
+checks clean installs and production routes on Node 22, 24 and 26. For a built local
 server, run `node scripts/smoke-check.mjs http://127.0.0.1:3005` and
 `node scripts/search-check.mjs http://127.0.0.1:3005`. The second checker crawls all
 73 information pages and 612 noindex request presets; CI runs both checkers.
